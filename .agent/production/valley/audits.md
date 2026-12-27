@@ -21,3 +21,9 @@ The three columns below describe the questions reopened for each complete audit.
 | 15 Audit | Confirm coverage | Compare with A1 | Compare all three records |
 
 Each cycle also runs both five-night Standard campaigns, the long-term journey, an independent strategy matrix, camera limits, blocked storage, save corruption, upgrade costs, retry, audio decode, the 0.0.7 domain checks and the previous-release save fixture. The full live browser route includes separate near-end fixtures for victory and defeat. Targeted live routes start from actual midgame saves with all three slots occupied.
+
+## A1 · Reopened after viewing the live orchard
+
+[First deployed build](evidence/A1-initial.json) · [Before repair](evidence/ridges-initial.json) · [After repair](evidence/ridges-fixed.json)
+
+All 41 files on Pages matched d3b84eb and both scripted outcomes were reachable. The first live day capture revealed a foreground ridge projecting over the south rows. The new camera test measured all 60 ridge shapes over 512 seed layouts. In the first build, 134 of 5,120 placements could project over the usable strip. Moving the southern ridges out 21 metres and protecting the pine perimeter removed those intrusions. No seed draws, playable trees, inventory or combat values changed. Repeat the affected P3–P5 checks here and use the repaired release for each audit’s final comparison.

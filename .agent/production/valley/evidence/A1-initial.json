@@ -1,0 +1,746 @@
+{
+  "base": "d3b84ebcaadac7049b5d98d4521c060bab0c88c3",
+  "build": "8ffc5fa4334c2c78a105d1204432c7a839c1f975ed8f67b7d7e88b4537fde804",
+  "kitFiles": 2366,
+  "workflowChanges": 0,
+  "host": [
+    {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 1,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2460,
+      "ended": "won",
+      "frames": 3548,
+      "simSeconds": 118.26666666666667,
+      "elapsedMs": 1307.48,
+      "headlessTickP95ms": 1.243
+    },
+    {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 14,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2620,
+      "ended": "won",
+      "frames": 4690,
+      "simSeconds": 156.33333333333334,
+      "elapsedMs": 1115.06,
+      "headlessTickP95ms": 1.4
+    }
+  ],
+  "checks": [
+    "Smoke passed",
+    "Campaign, market, clock, recovery and replay passed.",
+    "Pinned bundles, malformed saves, store boundaries and 750 scenery variants passed",
+    "63 boundary projections passed",
+    "Model Sequence reproduced 1510 variants",
+    "Valley \u00b7 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
+    "Historical save resumed and resaved. Corrupt departures, legacy boundary, fallback routes and harvest supply passed."
+  ],
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 6,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "browser": {
+    "title": {
+      "frame": 2,
+      "calls": 41,
+      "triangles": 158046,
+      "points": 380,
+      "lines": 0,
+      "models": 41,
+      "geometries": 41,
+      "textures": 14
+    },
+    "day": {
+      "frame": 4,
+      "calls": 95,
+      "triangles": 217106,
+      "points": 406,
+      "lines": 0,
+      "models": 38,
+      "geometries": 83,
+      "textures": 15
+    },
+    "night": {
+      "frame": 6,
+      "calls": 81,
+      "triangles": 131946,
+      "points": 405,
+      "lines": 0,
+      "models": 39,
+      "geometries": 63,
+      "textures": 14
+    },
+    "gateMatchesSpawn": true,
+    "compact": {
+      "frame": 7,
+      "calls": 54,
+      "triangles": 115496,
+      "points": 405,
+      "lines": 0,
+      "models": 39,
+      "geometries": 66,
+      "textures": 15
+    },
+    "view-568": {
+      "frame": 11,
+      "calls": 85,
+      "triangles": 142076,
+      "points": 405,
+      "lines": 0,
+      "models": 40,
+      "geometries": 69,
+      "textures": 15
+    },
+    "view-320": {
+      "frame": 13,
+      "calls": 47,
+      "triangles": 103694,
+      "points": 405,
+      "lines": 0,
+      "models": 40,
+      "geometries": 69,
+      "textures": 15
+    },
+    "portrait": {
+      "frame": 14,
+      "calls": 22,
+      "triangles": 98036,
+      "points": 380,
+      "lines": 0,
+      "models": 40,
+      "geometries": 80,
+      "textures": 15
+    },
+    "won": {
+      "frame": 2,
+      "calls": 89,
+      "triangles": 166682,
+      "points": 1056,
+      "lines": 0,
+      "models": 41,
+      "geometries": 66,
+      "textures": 17
+    },
+    "valley-won": {
+      "frame": 2,
+      "calls": 89,
+      "triangles": 166682,
+      "points": 1056,
+      "lines": 0,
+      "models": 41,
+      "geometries": 66,
+      "textures": 17
+    },
+    "heart": {
+      "frame": 2,
+      "calls": 98,
+      "triangles": 184526,
+      "points": 406,
+      "lines": 0,
+      "models": 43,
+      "geometries": 72,
+      "textures": 19
+    },
+    "valley-heart": {
+      "frame": 2,
+      "calls": 98,
+      "triangles": 184526,
+      "points": 406,
+      "lines": 0,
+      "models": 43,
+      "geometries": 72,
+      "textures": 19
+    },
+    "outcomes": [
+      "victory and retry",
+      "heart defeat and retry"
+    ],
+    "sound": [
+      32,
+      32
+    ],
+    "tested": [
+      "render",
+      "keyboard",
+      "touch",
+      "settings",
+      "pause",
+      "reload plot 2",
+      "store",
+      "tool",
+      "menus",
+      "night wave",
+      "mobile",
+      "audio decode"
+    ],
+    "errors": [],
+    "browser": "143.0.7499.0",
+    "compactViewports": [
+      [
+        390,
+        844
+      ],
+      [
+        568,
+        320
+      ],
+      [
+        320,
+        568
+      ]
+    ]
+  },
+  "campaigns": {
+    "worlds": {
+      "starts": 800,
+      "regions": [
+        134,
+        134,
+        133,
+        133,
+        133,
+        133
+      ],
+      "minTrees": 38,
+      "maxTrees": 49,
+      "repeats": 0
+    },
+    "sessions": 96,
+    "ticks": 442045,
+    "resolvedEvents": 174,
+    "groups": {
+      "gentle/harvest": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/fortify": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/crew": {
+        "won": 7,
+        "keeper": 1,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/combat": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/harvest": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/fortify": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/crew": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/combat": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/harvest": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/fortify": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/crew": {
+        "won": 2,
+        "keeper": 6,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/combat": {
+        "won": 1,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      }
+    },
+    "stalls": 0,
+    "examples": []
+  },
+  "domain": {
+    "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+    "build": {
+      "src": "sha256:9a3c5a8670bd79db8f4224ff1619fdc580d92fdbe7a035ba01bfaf261f276046",
+      "files": 40,
+      "comparedToDist": true
+    },
+    "composition": {
+      "registeredKits": 22,
+      "projectKits": 2
+    },
+    "authoring": {
+      "actors": 6,
+      "parts": 12,
+      "triangles": 49666,
+      "variants": 440,
+      "maximumSoleErrorMm": 1,
+      "scope": "Topology of base costumes and tools. Pose checks cover all 440 skinned designs."
+    },
+    "camel": {
+      "runtime": "WASM",
+      "affordableTowers": 1,
+      "blockedDoubleSpend": true
+    },
+    "harness": {
+      "route": "harvest",
+      "writeDenied": true
+    },
+    "mcp": {
+      "localResource": "orchard://trial/harvest",
+      "fruit": 26
+    },
+    "compute": {
+      "provider": "javascript-compute",
+      "distances": 26
+    },
+    "inference": {
+      "adapter": "local-1nn",
+      "selectedFruit": 1
+    },
+    "xr": {
+      "simulated": true,
+      "targetId": "1",
+      "duplicateSuppressed": true
+    },
+    "network": {
+      "loopbackFrames": 1,
+      "collected": "1",
+      "duplicateSnapshotRejected": true
+    },
+    "agent": {
+      "goal": "orchard-harvest",
+      "status": "verified",
+      "changedSource": "stale"
+    }
+  },
+  "live": {
+    "base": "https://luminarylabs-publish.github.io/ZombieOrchard/",
+    "expectedCommit": "d3b84ebcaadac7049b5d98d4521c060bab0c88c3",
+    "checked": 41,
+    "matched": 41,
+    "files": [
+      {
+        "file": "index.html",
+        "ok": true,
+        "bytes": 1088,
+        "sha256": "22496b23d74c8672da9e05e9966bdffb999a7dd1c45398652170efd76695348d",
+        "error": ""
+      },
+      {
+        "file": "src/apple.svg",
+        "ok": true,
+        "bytes": 324,
+        "sha256": "e174a1f5deca59ef6c2a3bc1796f816d79945df4cd77e42d57773fef15ca9622",
+        "error": ""
+      },
+      {
+        "file": "src/art/actorFaces.js",
+        "ok": true,
+        "bytes": 13435,
+        "sha256": "20fb6ea0d4e84bef30bffc99946538efb9016b7948480db6b9ca51fdf9fca10b",
+        "error": ""
+      },
+      {
+        "file": "src/art/actorSurface.js",
+        "ok": true,
+        "bytes": 9688,
+        "sha256": "f904948a664bde896bab1391cd0e5d70807caf7eb8eccda9ea33b51786854e43",
+        "error": ""
+      },
+      {
+        "file": "src/art/actorTools.js",
+        "ok": true,
+        "bytes": 3307,
+        "sha256": "feae31ebdc903a10ae164d9bd6fa0f004bfaf0ddde04d36d529f4b8b940c094d",
+        "error": ""
+      },
+      {
+        "file": "src/art/actorWardrobe.js",
+        "ok": true,
+        "bytes": 25739,
+        "sha256": "2fdda682002102b38a1b5a8628ff3638d1063b187c4363f112dfff4b6babb656",
+        "error": ""
+      },
+      {
+        "file": "src/art/farmMaterials.js",
+        "ok": true,
+        "bytes": 9921,
+        "sha256": "e9bbbf14b706da7bd5f09f2f59443a59cc3eda8129ef62f96f23ceb246ab7605",
+        "error": ""
+      },
+      {
+        "file": "src/art/field.js",
+        "ok": true,
+        "bytes": 15499,
+        "sha256": "03cfb3ea18d1fe9a72e78bc4f4f9e4a862001969090b1adca4e7243fdc4bbb61",
+        "error": ""
+      },
+      {
+        "file": "src/art/figures.js",
+        "ok": true,
+        "bytes": 7951,
+        "sha256": "dfc5728216dc2b98dd5caac8e86f3bd1ea6f8a090ff0f76bfa1d22e7c6818006",
+        "error": ""
+      },
+      {
+        "file": "src/art/landscape.js",
+        "ok": true,
+        "bytes": 30091,
+        "sha256": "8b7e7ed9ea5dd2e996d3a063c324473917c7397192d67baf9f44ae7e757b12aa",
+        "error": ""
+      },
+      {
+        "file": "src/art/scenery.js",
+        "ok": true,
+        "bytes": 68907,
+        "sha256": "042de0a8feab14869d3ff40587feaab1e05dd393672225afd9e61b8e77887ba6",
+        "error": ""
+      },
+      {
+        "file": "src/art/workshop.js",
+        "ok": true,
+        "bytes": 3236,
+        "sha256": "e212e7335c821421d01835cf3920e76480fe7fae898631d841246e8a2cfc3861",
+        "error": ""
+      },
+      {
+        "file": "src/audio/day.mp3",
+        "ok": true,
+        "bytes": 448940,
+        "sha256": "d9b963b1ed6fafd34ae0f96bd3db4371093ae914616a0c3d8ecef0d9f7e2e318",
+        "error": ""
+      },
+      {
+        "file": "src/audio/mixer.js",
+        "ok": true,
+        "bytes": 2983,
+        "sha256": "42424e777f6d89734deb149829915ca4733d3988ef107b92046055b6c6158207",
+        "error": ""
+      },
+      {
+        "file": "src/audio/night.mp3",
+        "ok": true,
+        "bytes": 448940,
+        "sha256": "8c3ab532b3576364b7a23d925ae189344ddf27b706d32ec7b939e658a32d0607",
+        "error": ""
+      },
+      {
+        "file": "src/boot.js",
+        "ok": true,
+        "bytes": 1649,
+        "sha256": "1d8c667edcfa837428b89989d88ee15c215fae43276ec385f531d480232226f4",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/bungee-LICENSE.txt",
+        "ok": true,
+        "bytes": 4380,
+        "sha256": "ff43f39d2143afa2ef0a7009629d25f62de23f0614ecdaea6dd07f6c58c5d2b1",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/bungee.woff2",
+        "ok": true,
+        "bytes": 13912,
+        "sha256": "a3fec78e48d6e11c9dd4f2e7d60692b334c30a23075a07e473992b1ac1700ecc",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/lilita-one-LICENSE.txt",
+        "ok": true,
+        "bytes": 4392,
+        "sha256": "255d5debbb80eb2ea762644311f266a279e8778f00156655a516e2b7781a63e1",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/lilita-one.woff2",
+        "ok": true,
+        "bytes": 10388,
+        "sha256": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/nunito-sans-LICENSE.txt",
+        "ok": true,
+        "bytes": 4393,
+        "sha256": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b",
+        "error": ""
+      },
+      {
+        "file": "src/fonts/nunito-sans.woff2",
+        "ok": true,
+        "bytes": 14708,
+        "sha256": "391a11628a55b6c9b919e16528ce7d9f2a4bc34d29fee815ecd826d5116ceb14",
+        "error": ""
+      },
+      {
+        "file": "src/game.js",
+        "ok": true,
+        "bytes": 16356,
+        "sha256": "df7780f9d74edae7ac396a8b2cdc3b95b07ee6e8068fa8d908ec1bf9dc417d5e",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/brief.json",
+        "ok": true,
+        "bytes": 2727,
+        "sha256": "acbed89bd94b48cc25b738af954d4a559d781975858758d7fd0832456241330a",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/collection.nexus",
+        "ok": true,
+        "bytes": 657,
+        "sha256": "f78cc9bb85e9368a1f9ec4529ff2fcfe5c7a830a35dddaca4cea6ae1dd518c42",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/estate.js",
+        "ok": true,
+        "bytes": 4730,
+        "sha256": "b115d84af67675ad54962b94ff5838ecfde464f1b831ed1096dd9b7962f71f6e",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/estate.nexus",
+        "ok": true,
+        "bytes": 282,
+        "sha256": "c3608f4405a8a3bd738dbbb68e88e68de66da9bcdd683a69d167adb8531e6cdc",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/factory.js",
+        "ok": true,
+        "bytes": 7134,
+        "sha256": "9ed3450cbd40650e84149166ba6bd363bed917a7de4b2a2416e0e0b782d5776a",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/models.nexus",
+        "ok": true,
+        "bytes": 271,
+        "sha256": "e70a1adf1947359f9118d23c222c16b79a067a0493f12ab597e2de41e93b955d",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/rules.js",
+        "ok": true,
+        "bytes": 23805,
+        "sha256": "e6824aeb1dad356aadfcaffb113a5c84e58085e65b8388f9b64880c97b7d38f7",
+        "error": ""
+      },
+      {
+        "file": "src/orchard/valley.js",
+        "ok": true,
+        "bytes": 10356,
+        "sha256": "7e417379b19ff50bfbc7fa915e9393c3952bf7a76766f0b7a3bc7c2c05e3ac32",
+        "error": ""
+      },
+      {
+        "file": "src/renderer/camera.js",
+        "ok": true,
+        "bytes": 505,
+        "sha256": "4d2e5c7f6c48d735f41a6a029105bee1fa2c649657f30305ca99d1b3ea600ea0",
+        "error": ""
+      },
+      {
+        "file": "src/renderer/journal.js",
+        "ok": true,
+        "bytes": 5408,
+        "sha256": "e604e61564c7a39ee0ae80325adf1fed9cc8c6d134a2e9366d6c76da26a72d79",
+        "error": ""
+      },
+      {
+        "file": "src/renderer/ui.js",
+        "ok": true,
+        "bytes": 25802,
+        "sha256": "ad6cc0a7fc27e09871d7946232ef81f4608d38c26258c7ff596b66cda0e538e3",
+        "error": ""
+      },
+      {
+        "file": "src/renderer/world.js",
+        "ok": true,
+        "bytes": 24574,
+        "sha256": "b0a5e6c622fe2e13eb6f2658b27755a8ab2ecd2a0e60555be6f580394b3292f8",
+        "error": ""
+      },
+      {
+        "file": "src/styles.css",
+        "ok": true,
+        "bytes": 18274,
+        "sha256": "c635b7326ea9b4cf6e3b802c6cbc922d34d715dc9b13f7d53ebfb2eff3613b07",
+        "error": ""
+      },
+      {
+        "file": "src/vendor/NexusEngine-LICENSE.txt",
+        "ok": true,
+        "bytes": 1070,
+        "sha256": "4a0ae6ed06f277f289a4b0c20b6949640aa02bc491f0cb46b2be24d843256ca7",
+        "error": ""
+      },
+      {
+        "file": "src/vendor/Three-LICENSE.txt",
+        "ok": true,
+        "bytes": 1081,
+        "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+        "error": ""
+      },
+      {
+        "file": "src/vendor/nexus.js",
+        "ok": true,
+        "bytes": 2265887,
+        "sha256": "66b392f445fe7224d70d5fafa2848351842f255f7a9763d267a437a756a7ade6",
+        "error": ""
+      },
+      {
+        "file": "src/vendor/three.js",
+        "ok": true,
+        "bytes": 699778,
+        "sha256": "6621de6eb4be5ce181e8a8da502cbe215446bfd5fd93dc4c31916f0ef39f896d",
+        "error": ""
+      },
+      {
+        "file": "src/vendor/versions.json",
+        "ok": true,
+        "bytes": 425,
+        "sha256": "41a4013aba586236e1f161b1b420c1704e3c3f56460e9277880cc0ed5319b3c2",
+        "error": ""
+      }
+    ]
+  },
+  "framework": {
+    "tracker": "2026-12-27T22:22:29.505Z",
+    "sharedDrive": true,
+    "documents": {
+      "Master": {
+        "length": 30865,
+        "unchanged": true
+      },
+      "Strategy": {
+        "length": 14871,
+        "unchanged": true
+      },
+      "GUIDE-011": {
+        "length": 24303,
+        "unchanged": true
+      },
+      "GUIDE-033": {
+        "length": 21470,
+        "unchanged": true
+      },
+      "GUIDE-140": {
+        "length": 27606,
+        "unchanged": true
+      },
+      "GUIDE-150": {
+        "length": 12745,
+        "unchanged": true
+      },
+      "GUIDE-199": {
+        "length": 34613,
+        "unchanged": true
+      },
+      "GUIDE-200": {
+        "length": 24181,
+        "unchanged": true
+      },
+      "GUIDE-201": {
+        "length": 30836,
+        "unchanged": true
+      },
+      "GUIDE-203": {
+        "length": 41174,
+        "unchanged": true
+      }
+    }
+  }
+}

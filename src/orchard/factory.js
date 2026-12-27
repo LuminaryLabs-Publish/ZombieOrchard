@@ -45,6 +45,12 @@ export const plant = {
       [X, Z] = brief.extent;
     function add(kind, x, z, scale = 1, yaw = 0, y = 0) {
       if (!models[kind]) throw Error("Missing model " + kind);
+      // Orthographic play looks north. South ridges and pines can project
+      // over the usable rows even if their bases are well beyond the fence.
+      // Allow the full rotated footprint and projected height at max scale.
+      if (kind === "pine" && z > 21 && Math.abs(x) < 23) z = Math.max(z, 28);
+      if (kind === "pine" && Math.abs(x) > 20 && Math.abs(x) < 23)
+        x = 23 * Math.sign(x);
       props.push({
         kind,
         x,
@@ -106,7 +112,7 @@ export const plant = {
         add(
           "hill",
           i * 10 - 45,
-          side * (33 + rand() * 9),
+          side * ((side > 0 ? 54 : 33) + rand() * 9),
           1 + rand() * 2,
           rand(),
         );
