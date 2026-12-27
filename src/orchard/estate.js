@@ -67,6 +67,34 @@ export function freshSeed(input, site, history) {
 }
 // The central cross and two safe return lanes are reserved before planting.
 // Variable curved, staggered and diagonal rows retain a minimum trunk gap.
+export function safeRows(trees) {
+  // A clear central cross leaves three continuous approaches. The south opening
+  // contains one guaranteed fruit tree with space to step to either side.
+  return (
+    trees.length >= 26 &&
+    trees[0].x === 0 &&
+    trees[0].z === 5.75 &&
+    trees.every(
+      ({ x, z }, i) =>
+        Number.isFinite(x + z) &&
+        Math.abs(x) <= 16.5 &&
+        Math.abs(z) <= 12.5 &&
+        x * x + z * z >= 32 &&
+        (!i || (Math.abs(x) >= 1.25 && Math.abs(z) >= 1.2)),
+    ) &&
+    // The furthest permitted detour, out and back along both axes on foot.
+    (2 * (16.5 + 12.5 + 4)) / 5.25 < 40
+  );
+}
+export function reserveRows(trees) {
+  if (safeRows(trees)) return trees;
+  const reserve = [{ x: 0, z: 5.75 }];
+  for (const x of [-15, -11, -7, -3, 3, 7, 11, 15])
+    for (const z of [-11, -7, -3, 3, 7, 11])
+      if (x * x + z * z >= 32) reserve.push({ x, z });
+  if (!safeRows(reserve)) throw Error("Reserve grove unavailable");
+  return reserve;
+}
 export function grow(seed, site) {
   const r = stream(seed, 18),
     biome = lands[site % 6],
@@ -111,7 +139,7 @@ export function grow(seed, site) {
     site,
     biome,
     layout,
-    trees,
+    trees: reserveRows(trees),
     itinerary: schedule(seed, site),
     gate: mix(seed, 14) % 4,
     pattern: mix(seed, 70) % 3,

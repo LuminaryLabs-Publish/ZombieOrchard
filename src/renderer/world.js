@@ -73,6 +73,9 @@ export function createWorld(canvas, game, studio, clock) {
     rings = [],
     glows = [],
     trees = [],
+    chunks = [],
+    clip = new T.Frustum(),
+    cameraTransform = new T.Matrix4(),
     props = new T.Group(),
     softMap = soft();
   scene.add(props);
@@ -136,10 +139,19 @@ export function createWorld(canvas, game, studio, clock) {
       if (sample.customDepthMaterial)
         m.customDepthMaterial = sample.customDepthMaterial;
       m.receiveShadow = sample.receiveShadow;
-      list.forEach(({ mat, p }, i) => {
-        m.setMatrixAt(i, mat);
-        if (p.kind === "tree") trees.push({ m, i, mat, p, small: false });
-      });
+      m.frustumCulled = false;
+      if (!sample.geometry.boundingSphere)
+        sample.geometry.computeBoundingSphere();
+      for (const item of list) {
+        item.sphere = sample.geometry.boundingSphere
+          .clone()
+          .applyMatrix4(item.mat);
+        if (item.p.kind === "tree") {
+          item.shrunk = item.mat.clone().scale(new T.Vector3(0.68, 0.48, 0.68));
+          trees.push(item);
+        }
+      }
+      chunks.push({ m, list });
       props.add(m);
     }
   }
@@ -282,7 +294,7 @@ export function createWorld(canvas, game, studio, clock) {
       if (o.isSprite || o.parent?.userData?.fieldLocal) o.material?.dispose();
     });
     props.clear();
-    trees.length = glows.length = 0;
+    chunks.length = trees.length = glows.length = 0;
     for (const b of baskets)
       for (const { mesh } of b.parts) {
         actorLayer.remove(mesh);
@@ -551,19 +563,53 @@ export function createWorld(canvas, game, studio, clock) {
     flash.instanceMatrix.needsUpdate = true;
     if (flash.instanceColor) flash.instanceColor.needsUpdate = true;
     for (const tr of trees) {
-      const { m, i, mat, p: v } = tr;
-      const small = [p, ...s.pests].some(
+      const v = tr.p;
+      tr.small = [p, ...s.pests].some(
         (a) =>
           Math.abs(v.x - a.x) < 1.26 && v.z - a.z > -0.55 && v.z - a.z < 2.1,
       );
-      if (small !== tr.small) {
-        tr.small = small;
-        m.setMatrixAt(
-          i,
-          small ? mat.clone().scale(size.set(0.68, 0.48, 0.68)) : mat,
-        );
-        m.instanceMatrix.needsUpdate = true;
+    }
+  }
+  // Compact visible instances in their original material batches. Include
+  // nearby shadow casters and never shrink the conservative full-size bounds.
+  function selectScenery(camera, isTitle) {
+    camera.updateMatrixWorld();
+    clip.setFromProjectionMatrix(
+      cameraTransform.multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse,
+      ),
+    );
+    if (quality === "high")
+      for (const plane of clip.planes) plane.constant += 4.5;
+    for (const { m, list } of chunks) {
+      let count = 0,
+        changed = false;
+      for (const item of list) {
+        const p = item.p;
+        if (
+          !clip.intersectsSphere(item.sphere) ||
+          (isTitle &&
+            p.kind === "tree" &&
+            p.z < 0 &&
+            p.z > -12 &&
+            Math.abs(p.x) < 6)
+        ) {
+          item.slot = -1;
+          continue;
+        }
+        const transform = !isTitle && item.small ? item.shrunk : item.mat;
+        if (item.slot !== count || item.last !== transform) {
+          item.slot = count;
+          item.last = transform;
+          m.setMatrixAt(count, transform);
+          changed = true;
+        }
+        count++;
       }
+      m.visible = count > 0;
+      m.count = count;
+      if (changed) m.instanceMatrix.needsUpdate = true;
     }
   }
   function draw(dt) {
@@ -611,18 +657,6 @@ export function createWorld(canvas, game, studio, clock) {
     if (transition) {
       title.visible = isTitle;
       actorLayer.visible = !isTitle;
-      if (isTitle) {
-        for (const tr of trees) {
-          tr.m.setMatrixAt(
-            tr.i,
-            tr.p.z < 0 && tr.p.z > -12 && Math.abs(tr.p.x) < 6
-              ? tr.mat.clone().scale(size.set(0, 0, 0))
-              : tr.mat,
-          );
-          tr.m.instanceMatrix.needsUpdate = true;
-          tr.small = null;
-        }
-      }
       focus.set(p.x, 0, p.z);
       lastTitle = isTitle;
     }
@@ -637,7 +671,7 @@ export function createWorld(canvas, game, studio, clock) {
       transition || opts.reduced ? 1 : 1 - Math.exp(-dt * 2.3),
     );
     const n = night.value;
-    const weather = s.itinerary?.[s.day - 2]?.kind;
+    const weather = isTitle ? null : s.itinerary?.[s.day - 2]?.kind;
     const rain =
       weather === "ford" || (!isTitle && estate.biome === "river" && s.day > 1);
     const snow = weather === "frost";
@@ -721,6 +755,7 @@ export function createWorld(canvas, game, studio, clock) {
       cam.lookAt(focus);
     }
     const active = isTitle ? menuCam : cam;
+    selectScenery(active, isTitle);
     horizon.position.copy(active.position);
     renderer.render(scene, active);
     if (frames % 180 === 0)

@@ -1,7 +1,7 @@
 {
-  "count": 740,
-  "unique": 740,
-  "materials": 4,
+  "count": 750,
+  "unique": 750,
+  "materials": 5,
   "summary": {
     "barn": {
       "generated": 60,
@@ -41,6 +41,16 @@
         3.017,
         1.332,
         0.348
+      ]
+    },
+    "ford": {
+      "generated": 10,
+      "maxTris": 3908,
+      "maxDraws": 3,
+      "span": [
+        2.603,
+        0.632,
+        6.777
       ]
     },
     "pumpkin": {

@@ -35,11 +35,11 @@ export const facilities = [
 export const strains = ["Wild", "Honeycrisp", "Wintergold", "Ember"];
 export const events = {
   rescue: ["Lantern in the dark", "Free the stranded worker", "lantern"],
-  ford: ["Flooded ford", "Bridge the shortcut", "fence"],
-  press: ["Cider press", "Press cider and lure runners", "shed"],
-  rot: ["Black leaves", "Treat the root or cut the tree", "tree"],
-  frost: ["First frost", "Light the brazier", "lantern"],
-  ruin: ["Abandoned mill", "Salvage the machinery", "crate"],
+  ford: ["Flooded ford", "Bridge · faster route, extra attackers", "fence"],
+  press: ["Cider press", "Two heals · attracts runners", "shed"],
+  rot: ["Black leaves", "Treat for cuttings or cut for wood", "tree"],
+  frost: ["First frost", "Light a fire to slow the horde", "lantern"],
+  ruin: ["Abandoned mill", "Salvage wood and valley timber", "crate"],
 };
 export const actions = {
   rescue: [{ wood: 3 }, "Rescue"],
@@ -100,6 +100,8 @@ export function validValley(v) {
     validSet(v.works, 5) &&
     validSet(v.outbreak, TOTAL) &&
     validSet(v.mastery, 4) &&
+    Number.isInteger(v.hero) &&
+    Number.isInteger(v.route) &&
     int(v.hero + 1, 60) &&
     int(v.route + 1, TOTAL) &&
     int(v.crop, 3) &&
@@ -312,7 +314,15 @@ export function validExpedition(s) {
     int(w.site, 17) &&
     validSet(w.roles, 6) &&
     validSet(w.works, 5) &&
+    Number.isInteger(w.hero) &&
     int(w.hero + 1, 60) &&
+    int(s.hero, 59) &&
+    int(s.pattern, 2) &&
+    int(s.gate, 3) &&
+    s.ticket > 0 &&
+    ["mill", "tempered", "bridge", "fire", "cleared", "lure"].every(
+      (k) => s[k] === undefined || typeof s[k] === "boolean",
+    ) &&
     int(w.job, 5) &&
     int(w.mutation, 2) &&
     int(w.year) &&
@@ -339,6 +349,13 @@ export function validExpedition(s) {
     ) &&
     Array.isArray(s.solved) &&
     s.solved.length === 4 &&
-    s.solved.every((k) => !k || Object.hasOwn(actions, k))
+    s.solved.every(
+      (k, i) =>
+        k === "" ||
+        (typeof k === "string" &&
+          i <= s.day - 2 &&
+          (k === s.itinerary[i].kind ||
+            (k === "cut" && s.itinerary[i].kind === "rot"))),
+    )
   );
 }

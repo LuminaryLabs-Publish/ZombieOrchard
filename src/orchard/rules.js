@@ -206,6 +206,31 @@ export function validateSave(v, field) {
     v.day > DAYS
   )
     throw Error("Invalid season");
+  if (
+    v.version === 2 &&
+    [
+      "voyage",
+      "hero",
+      "itinerary",
+      "ticket",
+      "bridge",
+      "fire",
+      "pattern",
+      "gate",
+    ].some((k) => k in v)
+  )
+    throw Error("Unexpected expedition fields");
+  if (
+    v.version === 3 &&
+    (v.voyage.site !== field.site ||
+      v.seed !== field.seed ||
+      v.pattern !== field.pattern ||
+      v.gate !== field.gate ||
+      v.itinerary.some((o, i) =>
+        ["kind", "x", "z"].some((k) => o[k] !== field.itinerary[i][k]),
+      ))
+  )
+    throw Error("Departure differs from generated farm");
   const template = fresh(field);
   function check(o, shape) {
     for (const [k, val] of Object.entries(shape)) {
@@ -325,7 +350,8 @@ export function validateSave(v, field) {
       hp: 0,
     });
   for (const e of v.pests)
-    if (e.kind === "king") {
+    if (e.mutant && !v.voyage) throw Error("Invalid mutant");
+    else if (e.kind === "king") {
       check(e, { slam: 0 });
       if (e.mark) check(e.mark, { x: 0, z: 0 });
     }

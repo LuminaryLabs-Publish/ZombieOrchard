@@ -1,0 +1,36 @@
+{
+  "entry": {
+    "frame": 2,
+    "calls": 29,
+    "triangles": 112084,
+    "points": 380,
+    "lines": 0,
+    "models": 41,
+    "geometries": 28,
+    "textures": 12
+  },
+  "frost": {
+    "frame": 3,
+    "calls": 88,
+    "triangles": 176852,
+    "points": 406,
+    "lines": 0,
+    "models": 40,
+    "geometries": 68,
+    "textures": 14
+  },
+  "tested": [
+    "full plot protection",
+    "field action frost",
+    "action persisted",
+    "all journal tabs",
+    "restored map",
+    "audio decode"
+  ],
+  "sound": [
+    32,
+    32
+  ],
+  "errors": [],
+  "browser": "143.0.7499.0"
+}

@@ -118,7 +118,7 @@ assert.equal(
   Object.keys(manifest).length,
   Object.values(draw.product.models).reduce((n, m) => n + m.count, 0),
 );
-assert.equal(Object.keys(manifest).length, 1500);
+assert.equal(Object.keys(manifest).length, 1510);
 assert.equal(studio.size(), 0);
 for (const { id, count } of Object.values(draw.product.models)) {
   for (const i of [0, count - 1]) assert(studio.copy(id + i).isObject3D);

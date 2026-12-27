@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "python -m http.server 5173",
-    "test": "node tests/smoke.mjs && node tests/campaign.mjs && node tests/integrity.mjs && node tests/valley.mjs",
+    "test": "node tests/smoke.mjs && node tests/campaign.mjs && node tests/integrity.mjs && node tests/valley.mjs && node tests/recovery.mjs",
     "check:models": "node tests/farm.mjs && node tests/field.mjs && node tests/actors.mjs && node tests/models.mjs",
     "check:campaigns": "node tests/expeditions.mjs 500",
     "build": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html && cp -R src dist/src",

@@ -19,11 +19,15 @@ for (const [key, m] of Object.entries(out)) {
   counts[m.family] = (counts[m.family] || 0) + 1;
   types[m.id] = (types[m.id] || 0) + 1;
 }
-assert.deepEqual(counts, { actor: 440, scenery: 740, field: 320 });
+assert.deepEqual(counts, { actor: 440, scenery: 750, field: 320 });
 assert.equal(Object.keys(types).length, 24);
-assert.equal(stamps.size, 1500);
+assert.equal(types.fence, 70);
+assert.equal(types.ford, 10);
+assert.equal(stamps.size, 1510);
 const report = {
   designs: stamps.size,
+  planned: stamps.size - types.ford,
+  additionalCrossings: types.ford,
   counts,
   types,
   reproduced: true,

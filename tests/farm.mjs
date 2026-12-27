@@ -6,7 +6,7 @@ const expected = {
   barn: 60,
   tree: 100,
   pine: 60,
-  fence: 60,
+  fence: 70,
   ford: 10,
   pumpkin: 50,
   stone: 60,
@@ -127,8 +127,8 @@ for (const [kind, n] of Object.entries(expected)) {
     kind + " geometry budget",
   );
 }
-assert.equal(count, 740);
-assert.equal(shapes.size, 740);
+assert.equal(count, 750);
+assert.equal(shapes.size, 750);
 assert.equal(finishes.size, 5);
 console.log(
   JSON.stringify(
