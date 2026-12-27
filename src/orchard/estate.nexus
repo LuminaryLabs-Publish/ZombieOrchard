@@ -1,0 +1,7 @@
+{
+  "id":"orchard-estate","version":"1",
+  "inputs":{"brief":"object","models":"object"},
+  "steps":[{"id":"plant","use":"orchard.plant","version":"1","bind":{"brief":"input.brief","models":"input.models"}}],
+  "outputs":{"estate":"object"},
+  "publish":{"estate":"plant.estate"}
+}

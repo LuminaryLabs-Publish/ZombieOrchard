@@ -1,3 +1,4 @@
+import { grow, decorate } from "./estate.js";
 import * as N from "../vendor/nexus.js";
 export function random(seed) {
   return () =>
@@ -17,7 +18,7 @@ const forms = {
           ![w, h, d].every((v) => Number.isFinite(v) && v > 0) ||
           !Number.isInteger(count) ||
           count < 1 ||
-          count > 20 ||
+          count > 100 ||
           Object.hasOwn(models, id)
         )
           throw Error("Invalid family " + id);
@@ -31,7 +32,7 @@ const forms = {
     return { models, light: brief.sun, burst: brief.burst };
   },
 };
-const plant = {
+export const plant = {
   id: "orchard.plant",
   version: "1",
   pure: true,
@@ -54,16 +55,23 @@ const plant = {
         variant: Math.floor(rand() * models[kind].count),
       });
     }
-    for (let i = -4; i <= 4; i++)
-      for (let j = -3; j <= 3; j++) {
-        const x = i * brief.spacing[0],
-          z = j * brief.spacing[1];
-        if (Math.hypot(x, z) < brief.clearing || (Math.abs(x) < 1 && j < 0))
-          continue;
-        const t = { x: x + rand() * 0.55 - 0.28, z: z + rand() * 0.6 - 0.3 };
+    const layout = brief.site == null ? null : grow(brief.seed, brief.site);
+    if (layout) {
+      for (const t of layout.trees) {
         trees.push(t);
-        add("tree", t.x, t.z, 0.78 + rand() * 0.28, rand() * 6);
+        add("tree", t.x, t.z, 0.85 + rand() * 0.18, rand() * 6.28);
       }
+    } else
+      for (let i = -4; i <= 4; i++)
+        for (let j = -3; j <= 3; j++) {
+          const x = i * brief.spacing[0],
+            z = j * brief.spacing[1];
+          if (Math.hypot(x, z) < brief.clearing || (Math.abs(x) < 1 && j < 0))
+            continue;
+          const t = { x: x + rand() * 0.55 - 0.28, z: z + rand() * 0.6 - 0.3 };
+          trees.push(t);
+          add("tree", t.x, t.z, 0.78 + rand() * 0.28, rand() * 6);
+        }
     add("barn", 3, -20, 1.22, -0.13);
     add("heart", 0, 0);
     add("ground", 0, 0);
@@ -115,9 +123,16 @@ const plant = {
       );
       add("pumpkin", 6 + i * 1.18, -14.15, 0.64 + rand() * 0.22, i);
     }
-    return {
-      estate: { trees, props, extent: brief.extent, palette: brief.palette },
+    const estate = {
+      ...layout,
+      seed: brief.seed,
+      biome: layout?.biome || "old",
+      trees,
+      props,
+      extent: brief.extent,
+      palette: brief.palette,
     };
+    return { estate: layout ? decorate(estate, models) : estate };
   },
 };
 export function createCore(extra = [], operations = []) {

@@ -104,7 +104,7 @@ export function validValley(v) {
     int(v.route + 1, TOTAL) &&
     int(v.crop, 3) &&
     v.recent.length <= 10 &&
-    v.recent.every((i) => int(i, 4294967295)) &&
+    v.recent.every((i) => typeof i === "string" && i.length < 64) &&
     v.logs.length <= 6 &&
     v.logs.every((l) => typeof l === "string" && l.length < 180)
   );
