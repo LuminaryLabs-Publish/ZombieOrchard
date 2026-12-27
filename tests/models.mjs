@@ -20,7 +20,7 @@ for (const [key, m] of Object.entries(out)) {
   types[m.id] = (types[m.id] || 0) + 1;
 }
 assert.deepEqual(counts, { actor: 440, scenery: 740, field: 320 });
-assert.equal(Object.keys(types).length, 23);
+assert.equal(Object.keys(types).length, 24);
 assert.equal(stamps.size, 1500);
 const report = {
   designs: stamps.size,

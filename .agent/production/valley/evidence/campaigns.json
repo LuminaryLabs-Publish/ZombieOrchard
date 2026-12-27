@@ -14,12 +14,12 @@
     "repeats": 0
   },
   "sessions": 6000,
-  "ticks": 28568224,
-  "resolvedEvents": 10806,
+  "ticks": 28573673,
+  "resolvedEvents": 10802,
   "groups": {
     "gentle/harvest": {
-      "won": 485,
-      "keeper": 15,
+      "won": 489,
+      "keeper": 11,
       "heart": 0,
       "stuck": 0
     },
@@ -30,8 +30,8 @@
       "stuck": 0
     },
     "gentle/crew": {
-      "won": 488,
-      "keeper": 12,
+      "won": 490,
+      "keeper": 10,
       "heart": 0,
       "stuck": 0
     },
@@ -42,8 +42,8 @@
       "stuck": 0
     },
     "standard/harvest": {
-      "won": 270,
-      "keeper": 230,
+      "won": 265,
+      "keeper": 235,
       "heart": 0,
       "stuck": 0
     },
@@ -54,8 +54,8 @@
       "stuck": 0
     },
     "standard/crew": {
-      "won": 267,
-      "keeper": 233,
+      "won": 257,
+      "keeper": 243,
       "heart": 0,
       "stuck": 0
     },
@@ -66,8 +66,8 @@
       "stuck": 0
     },
     "blight/harvest": {
-      "won": 139,
-      "keeper": 361,
+      "won": 131,
+      "keeper": 369,
       "heart": 0,
       "stuck": 0
     },
@@ -78,8 +78,8 @@
       "stuck": 0
     },
     "blight/crew": {
-      "won": 131,
-      "keeper": 369,
+      "won": 128,
+      "keeper": 372,
       "heart": 0,
       "stuck": 0
     },

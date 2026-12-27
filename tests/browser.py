@@ -69,6 +69,7 @@ with sync_playwright() as p:
   if focus=='rescue':page.keyboard.press('f')
   else:click('event-'+focus)
   assert state()['solved'][idx]==focus
+  if focus=='ford':proof('bridge')
   click('interrupt');click('journal');route('journal')
   assert '18 / 18' in page.locator('.valley').inner_text()
   if focus=='ford':proof('restored')

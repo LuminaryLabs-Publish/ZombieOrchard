@@ -6,7 +6,8 @@ const expected = {
   barn: 60,
   tree: 100,
   pine: 60,
-  fence: 70,
+  fence: 60,
+  ford: 10,
   pumpkin: 50,
   stone: 60,
   crate: 50,
@@ -120,7 +121,7 @@ for (const [kind, n] of Object.entries(expected)) {
     result.generated++;
     count++;
   }
-  assert(result.maxDraws <= 2, kind + " draw count");
+  assert(result.maxDraws <= (kind === "ford" ? 3 : 2), kind + " draw count");
   assert(
     result.maxTris <= (kind === "barn" ? 13500 : 5000),
     kind + " geometry budget",
@@ -128,7 +129,7 @@ for (const [kind, n] of Object.entries(expected)) {
 }
 assert.equal(count, 740);
 assert.equal(shapes.size, 740);
-assert.equal(finishes.size, 4);
+assert.equal(finishes.size, 5);
 console.log(
   JSON.stringify(
     { count, unique: shapes.size, materials: finishes.size, summary },

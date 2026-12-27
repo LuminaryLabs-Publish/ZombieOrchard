@@ -17,3 +17,17 @@ On the P1 build an outbreak did not affect a caravan’s income. The dawn summar
 Plan to withhold a share of caravan income for each broken link, pay a defense bonus, calculate the actual dawn gains, show the cost on the map and name winters consistently. Validate the changed economy from both sides of a defense and repeat the complete progression and input checks.
 
 Result in [P2](evidence/P2.json). With three links an outbreak cut dawn income from three coins to two. Winning the defense returned six timber and restored the third coin for the next run. A departure already in progress retained its original budget. The journal identifies the impact and dawn shows the true gains. Confirmed 18 restored farms in the browser and 95 nights through the host. The rainy ford capture exposed a rectangular water plane, unmodeled planks and little tactical reason to cross. Carry those into P3.
+
+## P3 · The flooded crossing
+
+The P2 rain capture showed a flat blue rectangle. The bridge gave inventory rewards and added a second approach, but never made the intended shortcut faster. Mutated enemies shared a normal approach ring. The title ignored the appearance preference.
+
+Plan to put a complete ford into the scenery factory, budget ten shapes by reallocating ten fence designs, animate ripples, add bank clutter, build the deck and show the actual shortcut. Add a local wading penalty and a dry crossing, support reduced motion, distinguish mutant and attacking enemies, and show the selected keeper on return to the title. Compare the same rainy save before and after, regenerate the whole catalog and repeat both strategy sweeps.
+
+Result in [P3](evidence/P3.json). Reopened the same flooded save. Both banks now follow the channel. A fitted timber deck with fasteners appears on repair. Wading takes place at 51 percent of normal speed and a straight crossing at 123 percent. Tested all four orientations and the delivery of the extra attack approach. A recorded action survived a reload. The rebuilt 1,500-design candidate regenerated with distinct geometry. The full matrix completed 28,573,673 ticks and 10,802 event resolutions with zero stalls. The revised Gentle, Standard and Blight win counts were 1,972, 1,030 and 544 out of 2,000 each. The initial counts remain historical. Preserve the crossings and reconcile the original allocation in P4.
+
+## P4 · Recovery and performance
+
+The initial campaign allocation called for all 70 fence designs. Reassigning ten fords removed existing variations. A save could specify an invalid keeper or a different map pattern, and there was no durable old-save regression. The camera still submitted all members of a batch even with most objects outside the play area. A field shortcut needs a clear cost preview before commitment.
+
+Restore the 70 fences and treat the ten working crossings as additional assemblies. Keep the planned 1,500 in their 23 types. Compare version 2 and 3 continuations, reject corrupt departures, check reduced motion, measure conservative culling at the same view and report costs and consequences of the events. Verify traversable approaches, healing stock and fallback at generation time. Repeat the campaign, design and browser tests on the amended build.

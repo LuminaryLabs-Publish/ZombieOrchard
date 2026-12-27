@@ -276,3 +276,27 @@ export function setFarmAtmosphere(time, wetness = 0) {
   leaf.roughness = needles.roughness = 0.78 - 0.42 * t;
 }
 export { lit, lamp, leaf, needles };
+
+// Clear shallow water uses the same wet timber normal atlas, with a moving
+// capillary wave on top. Freeze its time uniform with reduced motion.
+export const streamWater = lit.clone();
+streamWater.name = "Orchard • stream";
+streamWater.color.setScalar(1.6);
+streamWater.metalness = 0.15;
+streamWater.roughness = 0.29;
+streamWater.normalScale.set(0.09, 0.09);
+streamWater.onBeforeCompile = (shader) => {
+  shader.uniforms.fordTime = pulse;
+  shader.fragmentShader =
+    "uniform float fordTime;\n" +
+    shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      `
+ #include <normal_fragment_maps>
+ float u=dot(vMapUv,vec2(15.,21.))+2.6*fordTime;
+ float r=sin(u+1.7*cos(vMapUv.x*8.-fordTime))*cos(vMapUv.y*37.+fordTime);
+ normal=normalize(normal+vec3(r*.09,sin(u*.51)*.06,0.));
+ diffuseColor.rgb+=vec3(.115,.21,.25)*(.63+.37*r);
+ `,
+    );
+};

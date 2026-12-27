@@ -110,3 +110,16 @@ assert(
 assert.equal(tradeRoute.bank, 6);
 assert.equal(caravan(depart(tradeRoute)), 3);
 assert.equal(caravan(defense), 2);
+import { footing } from "../src/orchard/rules.js";
+for (const [x, z] of [
+  [0, 4],
+  [-4, 0],
+  [4, 0],
+  [0, -4],
+]) {
+  const trail = { day: 2, phase: "day", itinerary: [{ kind: "ford", x, z }] };
+  assert(footing(trail, { x, z }) < 1);
+  assert.equal(footing(trail, { x: 0, z: 0 }), 1);
+  trail.bridge = true;
+  assert(footing(trail, { x, z }) > 1);
+}

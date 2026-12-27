@@ -31,7 +31,7 @@ Choose **The valley** at the results screen, from pause or on the title after a 
 * Restore the sawmill, forge, nursery, caravan and bell tower. Rescue the smith to temper axes and the orchardist to graft Honeycrisp, Wintergold and Ember. Pick stock for your next run in Seeds.
 * Later regions introduce mutations. Once the valley is restored, future winters bring new attacks on settled ground.
 
-The 1,500 procedural 3D designs comprise 440 rigged characters, 740 scenery and construction models and 320 field models across 23 families. The editable [brief](src/orchard/brief.json) and [Sequence documents](src/orchard/) drive the [model factories](src/art/). Play builds the selected variants on demand. The full model audit generates each mesh twice and checks position signatures independently of material color.
+The 1,500 procedural 3D designs comprise 440 rigged characters, 740 scenery and construction models and 320 field models across 24 families. The editable [brief](src/orchard/brief.json) and [Sequence documents](src/orchard/) drive the [model factories](src/art/). Play builds the selected variants on demand. The full model audit generates each mesh twice and checks position signatures independently of material color.
 
 ## Run and verify
 

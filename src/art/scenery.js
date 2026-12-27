@@ -2,7 +2,7 @@ import * as T from "../vendor/three.js";
 
 // Orchard scenery producers. Local +Y is up, +Z is the front, X/Z are ground units.
 // Each model uses one physical surface and an optional light or botanical overlay.
-import { lit, lamp, leaf, needles } from "./farmMaterials.js";
+import { streamWater, lit, lamp, leaf, needles } from "./farmMaterials.js";
 export { setFarmAtmosphere } from "./farmMaterials.js";
 const TAU = Math.PI * 2;
 const { sin, cos } = Math;
@@ -2156,7 +2156,100 @@ const producers = {
   turret,
   barricade,
 };
+// Each crossing has permanent banks and water. The deck is erected in place.
+// Run coordinates are rotated onto the east-west axis by the renderer.
+function crossing(v) {
+  const bank = atelier(4919 * (v + 1), "ford"),
+    deck = atelier(1709 * (v + 1), "deck"),
+    channel = atelier(3671 * (v + 1), "water");
+  const row = [];
+  for (let j = 0; j <= 32; j++) {
+    const z = j * 0.2 - 3.2,
+      r =
+        (0.83 + bank.range(-0.06, 0.06)) *
+        Math.min(1, 0.13 + Math.sin((j * Math.PI) / 32) * 2.7);
+    const x = 0.11 * Math.sin(z * (1.35 + v * 0.051));
+    const line = [x - r, x - r * 0.75, x + r * 0.75, x + r];
+    row.push(line.map((q, i) => [q, 0.034 + 0.004 * Math.cos(4 * z + i), z]));
+    if (j)
+      for (let i = 0; i < 3; i++)
+        channel.face(
+          [0x76afa0, 0x346572, 0x699a96][i],
+          row[j - 1][i],
+          row[j][i],
+          row[j][i + 1],
+          row[j - 1][i + 1],
+        );
+    for (const side of [-1, 1]) {
+      if (Math.abs(z) < 0.8) continue;
+      const a = x + r * side,
+        rad = bank.range(0.07, 0.21);
+      bank.at(a, 0, z, bank.range(-0.45, 0.45), () =>
+        bank.turn(bank.pick([0x746854, 0x545040, 0x645443]), 7, [
+          [0, rad],
+          [rad * 0.48, rad * 0.95],
+          [rad * 0.77, rad * 0.6],
+        ]),
+      );
+      if (j % 3 === v % 3)
+        for (let i = -2; i <= 2; i++)
+          bank.rod(
+            0x737342,
+            [a, 0, z],
+            [a + 0.056 * i, bank.range(0.19, 0.45), z + i * 0.025],
+            0.018,
+            0.004,
+            4,
+          );
+    }
+  }
+  const n = 8 + (v % 4),
+    w = 2.6 / n;
+  for (const s of [-1, 1]) {
+    deck.box(bark, 0, 0.058, 0.47 * s, 2.56, 0.11, 0.12);
+    for (const k of [-1, 1]) {
+      const x = 1.08 * s,
+        z = k * 0.71,
+        h = 0.42 + 0.053 * (v % 5);
+      deck.rod(timber, [x, 0, z], [x, h, z], 0.092, 0.072, 8);
+      deck.rod(iron, [x, h - 0.08, z], [x, h - 0.03, z], 0.081, 0.081, 8);
+    }
+    deck.beam(timber, [-1.07, 0.33, 0.71 * s], [1.07, 0.33, 0.71 * s], 0.061);
+  }
+  for (let j = 0; j < n; j++) {
+    const x = (j + 0.5) * w - 1.3;
+    deck.at(x, 0, 0, deck.range(-0.018, 0.018), () => {
+      deck.box(
+        deck.pick([light, timber, 0x926d4f]),
+        0,
+        0.139,
+        0,
+        w - 0.018,
+        0.078,
+        deck.range(1.27, 1.38),
+      );
+      for (const k of [-1, 1])
+        deck.rod(
+          iron,
+          [0, 0.178, 0.47 * k],
+          [0, 0.192, 0.47 * k],
+          0.029,
+          0.023,
+          7,
+        );
+    });
+  }
+  const g = bank.finish("ford", v),
+    water = channel.finish("water", v).children[0];
+  water.material = streamWater;
+  water.castShadow = false;
+  g.add(water, deck.finish("deck", v).children[0]);
+  g.userData.recipe = ["ford", n, v % 5];
+  return g;
+}
+
 export function scenery(kind, variant = 0) {
+  if (kind === "ford") return crossing(variant);
   if (!Object.hasOwn(producers, kind))
     throw new RangeError("Unknown orchard scenery: " + kind);
   const index = Math.abs(Math.trunc(Number(variant) || 0)) >>> 0;

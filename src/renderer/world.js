@@ -163,8 +163,8 @@ export function createWorld(canvas, game, studio, clock) {
   scene.add(dust);
   const title = new T.Group();
   scene.add(title);
-  const hero = model("keeper"),
-    foe = model("walker"),
+  let hero = model("keeper");
+  const foe = model("walker"),
     hound = model("runner"),
     fruit = model("apple", 1);
   title.add(hero, foe, hound, fruit);
@@ -268,31 +268,6 @@ export function createWorld(canvas, game, studio, clock) {
   actorLayer.add(shower);
   const eventLight = new T.PointLight(0xffb953, 0, 5, 1.5);
   actorLayer.add(eventLight);
-  const ford = new T.Mesh(
-    new T.PlaneGeometry(1.5, 6.6),
-    new T.MeshStandardMaterial({
-      color: 0x55858c,
-      roughness: 0.21,
-      metalness: 0.3,
-      transparent: true,
-      opacity: 0.84,
-    }),
-  );
-  ford.receiveShadow = true;
-  ford.rotation.x = -Math.PI / 2;
-  actorLayer.add(ford);
-  const bridge = new T.Group();
-  const plank = new T.BoxGeometry(0.25, 0.09, 1.25),
-    wood = new T.MeshStandardMaterial({ color: 0x815232, roughness: 0.86 });
-  for (let j = 0; j < 8; j++) {
-    let block = new T.Mesh(plank, wood);
-    block.position.set((j - 3.5) * 0.275, 0.09, 0);
-    block.rotation.y = 0.022 * Math.cos(j);
-    block.receiveShadow = true;
-    block.castShadow = true;
-    bridge.add(block);
-  }
-  actorLayer.add(bridge);
   const remove = (o) => {
     actorLayer.remove(o);
     o.getObjectByName("actor-surface")?.skeleton?.dispose();
@@ -406,15 +381,12 @@ export function createWorld(canvas, game, studio, clock) {
     body("keeper", "keeper", p, s.hero ?? 0);
     const task = opportunity(s);
     eventLight.intensity = 0;
-    ford.visible = bridge.visible = false;
+
     const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
     if (bridgeSite && (s.bridge || task?.kind === "ford")) {
-      ford.visible = true;
-      bridge.visible = !!s.bridge;
-      ford.position.set(bridgeSite.x, 0.025, bridgeSite.z);
-      bridge.position.set(bridgeSite.x, 0, bridgeSite.z);
-      ford.rotation.z = bridge.rotation.y =
-        bridgeSite.z !== 0 ? Math.PI * 0.5 : 0;
+      const water = get("stream", "ford", bridgeSite, estate.seed % 10);
+      water.rotation.y = bridgeSite.z !== 0 ? Math.PI * 0.5 : 0;
+      water.getObjectByName("deck.surface").visible = !!s.bridge;
     }
     if (task && !task.done) {
       const id = task.kind,
@@ -524,7 +496,11 @@ export function createWorld(canvas, game, studio, clock) {
         v.x,
         v.z,
         v.wind ? 1.6 : 0.61,
-        v.wind ? 0xff4b34 : 0xcafb41,
+        v.wind
+          ? 0xff4b34
+          : v.mutant
+            ? [0xd98bfc, 0x6cf6ff, 0xffb45a][s.voyage.mutation]
+            : 0xcafb41,
         0.06,
         v.wind ? 0.9 : 0.65,
       );
@@ -697,6 +673,14 @@ export function createWorld(canvas, game, studio, clock) {
     );
     dust.material.size = isTitle ? 0.12 : 0.21;
     if (isTitle) {
+      const look = Math.max(0, game.valley.hero);
+      if (hero.userData.variant !== look) {
+        title.remove(hero);
+        hero.getObjectByName("actor-surface")?.skeleton?.dispose();
+        hero = model("keeper", look);
+        hero.rotation.y = -0.42;
+        title.add(hero);
+      }
       const wide = aspect > 1.04,
         shift = wide ? Math.min(3.8, aspect * 0.83) : 0;
       menuCam.position.set(

@@ -590,6 +590,15 @@ function resolve(s, p, field, radii) {
   p.x = clamp(p.x, -field.extent[0], field.extent[0]);
   p.z = clamp(p.z, -field.extent[1], field.extent[1]);
 }
+export function footing(s, p) {
+  const f = s.itinerary?.find((o) => o.kind === "ford");
+  if (!f || (!s.bridge && (s.phase !== "day" || s.itinerary[s.day - 2] !== f)))
+    return 1;
+  const across = Math.abs(f.x ? p.x - f.x : p.z - f.z),
+    along = Math.abs(f.x ? p.z : p.x);
+  if (s.bridge && along < 0.66 && across < 1.3) return 1.23;
+  return across < 0.76 && along < 2.98 ? 0.51 : 1;
+}
 export function advance(s, input, ctx) {
   const { field, radii, limits, emit } = ctx,
     p = s.player,
@@ -616,7 +625,7 @@ export function advance(s, input, ctx) {
     walk(
       p,
       { x: p.x + input.x, z: p.z + input.z },
-      dt * (run ? 8.7 : 5.25) * Math.min(len, 1),
+      dt * (run ? 8.7 : 5.25) * Math.min(len, 1) * footing(s, p),
     );
   resolve(s, p, field, radii);
   if (input.collect || input.auto) pick(s, p, emit, input.collect ? 2.1 : 1.4);
