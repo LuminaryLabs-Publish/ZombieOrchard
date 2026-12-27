@@ -1,0 +1,24 @@
+{
+  "kind": "producer",
+  "id": "asset-shared-multiview-gate",
+  "version": "1",
+  "inputs": {
+    "capture": "object"
+  },
+  "outputs": {
+    "gate": "object"
+  },
+  "steps": [
+    {
+      "id": "validate",
+      "use": "asset-validate-multiview",
+      "version": "1",
+      "bind": {
+        "capture": "input.capture"
+      }
+    }
+  ],
+  "publish": {
+    "gate": "validate.gate"
+  }
+}
