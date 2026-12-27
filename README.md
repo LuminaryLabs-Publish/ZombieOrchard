@@ -41,3 +41,16 @@ To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and t
 ## Credits
 
 Original character, scenery and field producers live in src/art. Day and night are two original 32-second instrumental loops generated for this game. Game events drive the effects mix. NexusEngine and Three.js retain their MIT notices in src/vendor. Bungee, Lilita One and Nunito Sans retain their font licenses in src/fonts.
+
+## Extended regression
+
+Run `node tests/seasons.mjs` for 24 seeded sessions spanning Gentle, Standard and Blight. To include the last playable frame before victory and defeat in the browser check, use an empty scratch directory for ORCHARD_FIXTURES during both commands.
+
+```sh
+export ORCHARD_FIXTURES="$(mktemp -d)"
+npm test
+npm run build
+python tests/browser.py
+```
+
+The harness uses saves reached through regular controls. It loads these into an isolated browser, advances the final ticks and presses Play again. Screenshots and draw counts describe the tested views. They cannot predict frame rate on a phone or desktop GPU.

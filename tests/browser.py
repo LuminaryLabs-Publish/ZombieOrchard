@@ -70,13 +70,32 @@ with sync_playwright() as p:
  def touch(event,points):client.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
  before=state()['player']['x'];touch('touchStart',[{'x':x,'y':y}]);touch('touchMove',[{'x':x-33,'y':y}]);frame(2);touch('touchEnd',[])
  assert state()['player']['x']<before
+ for w,h in [(568,320),(320,568)]:
+  page.set_viewport_size({'width':w,'height':h})
+  frame()
+  assert page.evaluate("""()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth).every(b=>{let r=b.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b})"""),(w,h)
+  proof('view-'+str(w))
+ page.set_viewport_size({'width':390,'height':844})
  click('interrupt');click('title');proof('portrait')
+ page.set_viewport_size({'width':984,'height':640})
+ # Reopen the unedited simulation state from the frame before each outcome.
+ if os.getenv('ORCHARD_FIXTURES'):
+  for ending in ['won','heart']:
+   data=json.loads((Path(os.environ['ORCHARD_FIXTURES'])/(ending+'.json')).read_text())
+   assert data and not data['ended']
+   page.evaluate("value=>{localStorage.setItem('zombieOrchard.2.3',JSON.stringify(value));localStorage.setItem('orchard.latest','[3,2,1]')}",data)
+   boot();click('load-3');route('active-session');frame(2)
+   route('outcome');assert state()['ended']==ending
+   proof(ending);click('retry');route('active-session');assert state()['day']==1 and state()['kills']==0
+   frame();click('interrupt');click('title')
+  report['outcomes']=['victory and retry','heart defeat and retry']
  report['sound']=page.evaluate("""async()=>{const context=new AudioContext();const durations=[];
  for(const file of ['day','night']){const r=await fetch('./src/audio/'+file+'.mp3');const buf=await context.decodeAudioData(await r.arrayBuffer());durations.push(+buf.duration.toFixed(2))}await context.close();return durations}""")
  assert all(31.9<=d<=32.1 for d in report['sound'])
  report['tested']=['render','keyboard','touch','settings','pause','reload plot 2','store','tool','menus','night wave','mobile','audio decode']
  report['errors']=errors
  report['browser']=browser.version
+ report['compactViewports']=[[390,844],[568,320],[320,568]]
  browser.close()
 host.shutdown()
 print(json.dumps(report))

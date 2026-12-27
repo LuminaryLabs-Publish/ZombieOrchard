@@ -797,3 +797,69 @@ kbd {
 .reduced * {
   transition: none !important;
 }
+@media (max-width: 480px) {
+  #prompt {
+    max-width: 73%;
+    left: 3%;
+    transform: none;
+    top: 124px;
+  }
+  #rush {
+    top: 142px;
+  }
+  .panel .row button {
+    font-size: 15px;
+  }
+  .panel .row {
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  #phase {
+    left: 57%;
+    font-size: 16px;
+  }
+  #prompt {
+    top: 134px;
+    max-width: 61%;
+  }
+  #rush {
+    right: 2%;
+    top: 144px;
+  }
+  #map {
+    width: 74px;
+  }
+  #stock {
+    font-size: 12px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .item {
+    font-size: 15px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #prompt {
+    top: 57px;
+    left: 54%;
+    max-width: 33%;
+    transform: translateX(-50%);
+    line-height: 1.1;
+  }
+  #rush {
+    top: 9px;
+    right: 13%;
+  }
+  #rush button {
+    font-size: 12px;
+    padding: 0.4em;
+  }
+  .dock {
+    bottom: 5px;
+  }
+  #phase {
+    left: 50%;
+  }
+}

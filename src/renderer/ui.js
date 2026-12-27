@@ -228,6 +228,9 @@ export function createUI(game, world, mix) {
           " slain</b><b>" +
           s.score +
           " points</b></div>" +
+          (game.best
+            ? "<small>Personal best · " + game.best + "</small>"
+            : "") +
           btn("retry", "Play again", "play", "primary") +
           btn("title", "Title", "back"),
         s.mode + " · " + s.phase + " " + s.day,
@@ -369,7 +372,8 @@ export function createUI(game, world, mix) {
     const day = s.phase === "day",
       p = s.player,
       secs = Math.ceil(s.left),
-      count = s.remaining + s.pests.length;
+      count = s.remaining + s.pests.length,
+      king = s.pests.find((a) => a.kind === "king");
     const key = [
       Math.ceil(p.hp),
       Math.ceil(s.heart.hp),
@@ -385,6 +389,7 @@ export function createUI(game, world, mix) {
       s.note > 0 ? s.message : "",
       s.picked,
       s.pressure,
+      king ? Math.ceil(king.hp) : 0,
     ].join("|");
     if (live !== key) {
       live = key;
@@ -423,11 +428,13 @@ export function createUI(game, world, mix) {
         ? s.message
         : day
           ? s.day === 1 && s.picked < 1
-            ? "Gather apples · walk near red fruit"
+            ? "Walk toward red apples"
             : secs < 10
               ? "Return to the golden heart"
               : "Pressure " + Math.round(s.pressure) + "% · Prepare for dusk"
-          : nights[s.day - 1];
+          : king
+            ? "King · " + Math.ceil(king.hp) + " HP · Dodge the red circles"
+            : nights[s.day - 1];
       notice.textContent = s.note ? s.message : "";
     }
     const map = el("map"),

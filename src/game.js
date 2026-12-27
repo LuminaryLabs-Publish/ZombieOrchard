@@ -181,6 +181,25 @@ export async function createOrchardGame({
     });
   }
   replace(fresh(field), "entry");
+  // Keep the order even after the newest plot ends. Accept the earlier single-ID record.
+  function recent() {
+    let stored = [];
+    try {
+      stored = JSON.parse(storage?.getItem("orchard.latest") ?? "[]");
+    } catch {}
+    return [
+      ...new Set(
+        [...[stored].flat(), 1, 2, 3].filter((i) => [1, 2, 3].includes(i)),
+      ),
+    ];
+  }
+  function remember(current) {
+    const others = recent().filter((i) => i !== slot);
+    storage?.setItem(
+      "orchard.latest",
+      JSON.stringify(current ? [slot, ...others] : others),
+    );
+  }
   function save() {
     if (!storage) {
       status = "Storage unavailable · keep this tab open";
@@ -189,7 +208,7 @@ export async function createOrchardGame({
     if (state().ended) return false;
     try {
       storage.setItem(key(slot), JSON.stringify(state()));
-      storage.setItem("orchard.latest", String(slot));
+      remember(true);
       status = "Saved to plot " + slot;
       return true;
     } catch {
@@ -335,6 +354,7 @@ export async function createOrchardGame({
       if (s.ended) {
         try {
           storage?.removeItem(key(slot));
+          remember(false);
           storage?.setItem(
             "orchard.record",
             String(
@@ -387,12 +407,15 @@ export async function createOrchardGame({
     product,
     settings,
     read,
-    get latest() {
+    get best() {
       try {
-        const i = Number(storage?.getItem("orchard.latest"));
-        if ([1, 2, 3].includes(i) && read(i)) return i;
+        const value = Number(storage?.getItem("orchard.record"));
+        if (Number.isSafeInteger(value) && value >= 0) return value;
       } catch {}
-      return [1, 2, 3].find((i) => read(i));
+      return 0;
+    },
+    get latest() {
+      return recent().find((i) => read(i));
     },
     get route() {
       return route;

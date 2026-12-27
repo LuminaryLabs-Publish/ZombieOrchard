@@ -23,6 +23,7 @@
       "elapsedMs": 742.01,
       "headlessTickP95ms": 0.703
     },
+    "harvestCampaign": null,
     "domainChecks": [
       "build",
       "composition",
@@ -67,6 +68,7 @@
       "elapsedMs": 645.28,
       "headlessTickP95ms": 0.535
     },
+    "harvestCampaign": null,
     "domainChecks": [
       "build",
       "composition",
@@ -112,6 +114,7 @@
       "elapsedMs": 523.87,
       "headlessTickP95ms": 0.413
     },
+    "harvestCampaign": null,
     "domainChecks": [
       "build",
       "composition",
@@ -158,6 +161,7 @@
       "elapsedMs": 489.11,
       "headlessTickP95ms": 0.46
     },
+    "harvestCampaign": null,
     "domainChecks": [
       "build",
       "composition",
@@ -204,6 +208,220 @@
       "simSeconds": 111.39999999999999,
       "elapsedMs": 860.37,
       "headlessTickP95ms": 1.058
+    },
+    "harvestCampaign": null,
+    "domainChecks": [
+      "build",
+      "composition",
+      "authoring",
+      "camel",
+      "harness",
+      "mcp",
+      "compute",
+      "inference",
+      "xr",
+      "network",
+      "agent"
+    ],
+    "kitTreesMatched": true,
+    "additional": [
+      "Smoke passed",
+      "Campaign, market, clock, recovery and replay passed.",
+      "Pinned bundles, malformed saves, store boundaries and 27 scenery variants passed",
+      "Stationary defense result keeper on night 5",
+      "63 boundary projections passed",
+      "Model Sequence reproduced 46 variants"
+    ]
+  },
+  {
+    "cycle": 6,
+    "sourceManifest": "sha256:cff83cfab444fd37a2871ea7640a0696ea26c762fe610d4603a05d2a452590c5",
+    "staged": true,
+    "campaign": {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 0,
+      "seed": 9182,
+      "waves": [
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 65,
+      "health": 22,
+      "heart": 100,
+      "score": 2500,
+      "ended": "won",
+      "frames": 3342,
+      "simSeconds": 111.39999999999999,
+      "elapsedMs": 474.78,
+      "headlessTickP95ms": 0.35
+    },
+    "harvestCampaign": {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 13,
+      "seed": 9182,
+      "waves": [
+        8,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 66,
+      "health": 17,
+      "heart": 100,
+      "score": 2685,
+      "ended": "won",
+      "frames": 4792,
+      "simSeconds": 159.73333333333332,
+      "elapsedMs": 540.84,
+      "headlessTickP95ms": 0.346
+    },
+    "domainChecks": [
+      "build",
+      "composition",
+      "authoring",
+      "camel",
+      "harness",
+      "mcp",
+      "compute",
+      "inference",
+      "xr",
+      "network",
+      "agent"
+    ],
+    "kitTreesMatched": true,
+    "additional": [
+      "Smoke passed",
+      "Campaign, market, clock, recovery and replay passed.",
+      "Pinned bundles, malformed saves, store boundaries and 27 scenery variants passed",
+      "Stationary defense result keeper on night 5",
+      "63 boundary projections passed",
+      "Model Sequence reproduced 46 variants"
+    ]
+  },
+  {
+    "cycle": 7,
+    "sourceManifest": "sha256:b7bc35b976d01210dd9d87b62ad468b443d7291e1106a75749390531d3b6d7de",
+    "staged": true,
+    "campaign": {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 0,
+      "seed": 9182,
+      "waves": [
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 65,
+      "health": 22,
+      "heart": 100,
+      "score": 2500,
+      "ended": "won",
+      "frames": 3342,
+      "simSeconds": 111.39999999999999,
+      "elapsedMs": 636.61,
+      "headlessTickP95ms": 0.699
+    },
+    "harvestCampaign": {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 13,
+      "seed": 9182,
+      "waves": [
+        8,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 66,
+      "health": 17,
+      "heart": 100,
+      "score": 2685,
+      "ended": "won",
+      "frames": 4792,
+      "simSeconds": 159.73333333333332,
+      "elapsedMs": 662.4,
+      "headlessTickP95ms": 0.566
+    },
+    "domainChecks": [
+      "build",
+      "composition",
+      "authoring",
+      "camel",
+      "harness",
+      "mcp",
+      "compute",
+      "inference",
+      "xr",
+      "network",
+      "agent"
+    ],
+    "kitTreesMatched": true,
+    "additional": [
+      "Smoke passed",
+      "Campaign, market, clock, recovery and replay passed.",
+      "Pinned bundles, malformed saves, store boundaries and 27 scenery variants passed",
+      "Stationary defense result keeper on night 5",
+      "63 boundary projections passed",
+      "Model Sequence reproduced 46 variants"
+    ]
+  },
+  {
+    "cycle": 8,
+    "sourceManifest": "sha256:b7bc35b976d01210dd9d87b62ad468b443d7291e1106a75749390531d3b6d7de",
+    "staged": true,
+    "campaign": {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 0,
+      "seed": 9182,
+      "waves": [
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 65,
+      "health": 22,
+      "heart": 100,
+      "score": 2500,
+      "ended": "won",
+      "frames": 3342,
+      "simSeconds": 111.39999999999999,
+      "elapsedMs": 810.73,
+      "headlessTickP95ms": 0.642
+    },
+    "harvestCampaign": {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 13,
+      "seed": 9182,
+      "waves": [
+        8,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 66,
+      "health": 17,
+      "heart": 100,
+      "score": 2685,
+      "ended": "won",
+      "frames": 4792,
+      "simSeconds": 159.73333333333332,
+      "elapsedMs": 778.16,
+      "headlessTickP95ms": 0.516
     },
     "domainChecks": [
       "build",

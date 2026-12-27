@@ -8,32 +8,64 @@
   },
   "day": {
     "frame": 3,
-    "calls": 87,
-    "triangles": 258944,
+    "calls": 83,
+    "triangles": 258560,
     "points": 406,
     "lines": 0
   },
   "night": {
     "frame": 6,
-    "calls": 94,
-    "triangles": 263370,
+    "calls": 87,
+    "triangles": 259026,
     "points": 406,
     "lines": 0
   },
   "compact": {
     "frame": 7,
-    "calls": 65,
-    "triangles": 256914,
+    "calls": 61,
+    "triangles": 256530,
+    "points": 406,
+    "lines": 0
+  },
+  "view-568": {
+    "frame": 11,
+    "calls": 100,
+    "triangles": 262464,
+    "points": 406,
+    "lines": 0
+  },
+  "view-320": {
+    "frame": 13,
+    "calls": 59,
+    "triangles": 256340,
     "points": 406,
     "lines": 0
   },
   "portrait": {
-    "frame": 10,
+    "frame": 14,
     "calls": 58,
     "triangles": 274436,
     "points": 380,
     "lines": 0
   },
+  "won": {
+    "frame": 2,
+    "calls": 103,
+    "triangles": 278212,
+    "points": 406,
+    "lines": 0
+  },
+  "heart": {
+    "frame": 2,
+    "calls": 122,
+    "triangles": 280674,
+    "points": 406,
+    "lines": 0
+  },
+  "outcomes": [
+    "victory and retry",
+    "heart defeat and retry"
+  ],
   "sound": [
     32,
     32
@@ -53,5 +85,19 @@
     "audio decode"
   ],
   "errors": [],
-  "browser": "143.0.7499.0"
+  "browser": "143.0.7499.0",
+  "compactViewports": [
+    [
+      390,
+      844
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      320,
+      568
+    ]
+  ]
 }

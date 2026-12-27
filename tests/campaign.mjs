@@ -1,3 +1,13 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+// With an explicit scratch directory, retain real pre-outcome states for browser tests.
+function fixture(label, previous) {
+  if (process.env.ORCHARD_FIXTURES)
+    writeFileSync(
+      join(process.env.ORCHARD_FIXTURES, label + ".json"),
+      JSON.stringify(previous),
+    );
+}
 // The driver can observe the orchard. All changes go through buttons or timed controls.
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
@@ -238,7 +248,12 @@ async function defeatAndRetry() {
   );
   const threats = game.view().remaining + game.view().pests.length;
   assert.equal(game.act("dusk"), false);
-  run(game, 1800);
+  let previous;
+  for (let i = 0; i < 1800 && !game.view().ended; i++) {
+    if (process.env.ORCHARD_FIXTURES) previous = structuredClone(game.view());
+    game.step(dt);
+  }
+  fixture("heart", previous);
   assert.equal(game.route, "outcome");
   assert.equal(game.view().ended, "heart");
   assert.equal(game.read(3), null);
@@ -263,7 +278,7 @@ async function defeatAndRetry() {
   assert.ok(game.view().pests.length);
 }
 
-async function campaign() {
+async function campaign(harvest = false) {
   const storage = memory(),
     game = await createOrchardGame({ storage, verify: true });
   const waves = [],
@@ -271,6 +286,14 @@ async function campaign() {
     times = [];
   start(game, { mode: "standard", seed: 9182 });
   const s = game.view();
+  if (harvest) {
+    trade(game, "hire");
+    run(game, 1200);
+    assert.ok(s.picked >= 5);
+    const money = s.money;
+    while (s.apples >= 5) trade(game, "sell");
+    assert(s.money > money);
+  }
   trade(game, "axe");
   const startTime = performance.now();
   for (let day = 1; day <= 5; day++) {
@@ -297,9 +320,14 @@ async function campaign() {
       }
       const x = target.x - s.player.x,
         z = target.z - s.player.z;
+      const previous =
+        process.env.ORCHARD_FIXTURES && day === 5 && s.remaining === 0
+          ? structuredClone(s)
+          : null;
       const before = performance.now();
       game.step(dt, Math.hypot(x, z) > 1.7 ? { x, z, run: true } : {});
       times.push(performance.now() - before);
+      if (harvest && s.ended === "won") fixture("won", previous);
       assert.ok(s.pests.length <= 18);
     }
     assert.equal(s.kills - kills, waves.at(-1), "unresolved night " + day);
@@ -320,6 +348,8 @@ async function campaign() {
   console.log(
     JSON.stringify({
       campaign: s.mode,
+      harvest,
+      picked: s.picked,
       seed: s.seed,
       waves,
       kills: s.kills,
@@ -341,4 +371,23 @@ await clockAndStorage();
 await market();
 await defeatAndRetry();
 await campaign();
+await campaign(true);
+async function recency() {
+  const saves = memory(),
+    g = await newGame(saves);
+  for (const plot of [1, 2, 3]) {
+    start(g, { plot });
+    assert.equal(g.latest, plot);
+    if (plot < 3) press(g, "title");
+  }
+  press(g, "dusk");
+  run(g, 2200);
+  assert.equal(g.route, "outcome");
+  assert.equal(g.latest, 2);
+  const reopened = await newGame(saves);
+  assert.equal(reopened.latest, 2);
+  saves.setItem("orchard.latest", "1");
+  assert.equal(reopened.latest, 1);
+}
+await recency();
 console.log("Campaign, market, clock, recovery and replay passed.");
