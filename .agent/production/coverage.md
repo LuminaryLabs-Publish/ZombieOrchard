@@ -13,7 +13,7 @@ Each column covers the same ten objectives after the first five integrated passe
 | Implementation | Ordered slots and compatible reads | Refined HUD and result view | Added generated checkpoints and retry checks |
 | Quality evidence | Campaign with trade, gear and 66 kills | 24 completed sessions and small control targets checked | Staged visual and input checks, see device limits below |
 | Five-pass audit | Revisited integrity and balance | Revisited camera, geometry and instancing | Revisited input, staging and all earlier regression checks |
-| Main and Pages | First deployment matched 31 files | Verified first public title and workflow identity | Compare the final Git tree and deployed files against the local hashes after push |
+| Main and Pages | First deployment matched 31 files | Verified first public title and workflow identity | [Remote tree, 31 files and live browser passed](evidence/verified-pages.json) |
 
 ## Source and evidence boundaries
 
