@@ -132,7 +132,7 @@ export const plant = {
       extent: brief.extent,
       palette: brief.palette,
     };
-    return { estate: layout ? decorate(estate, models) : estate };
+    return { estate: decorate(estate, models) };
   },
 };
 export function createCore(extra = [], operations = []) {

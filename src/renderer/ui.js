@@ -252,7 +252,13 @@ export function createUI(game, world, mix) {
           btn("journal", "The valley", "book") +
           btn("settings", "Settings", "settings") +
           btn("title", "Return to title", "back"),
-        "Plot " + game.slot + " · " + s.phase + " " + s.day,
+        (s.voyage ? town(s.voyage.site) + " · " : "") +
+          "Plot " +
+          game.slot +
+          " · " +
+          s.phase +
+          " " +
+          s.day,
       );
     if (r === "outcome")
       return panel(
@@ -278,7 +284,12 @@ export function createUI(game, world, mix) {
           btn("journal", "The valley", "book") +
           btn("retry", "Retry seed · practice", "back") +
           btn("title", "Title", "back"),
-        s.mode + " · " + s.phase + " " + s.day,
+        (s.voyage ? town(s.voyage.site) + " · " : "") +
+          s.mode +
+          " · " +
+          s.phase +
+          " " +
+          s.day,
       );
     if (r === "knowledge")
       return panel(
@@ -428,6 +439,9 @@ export function createUI(game, world, mix) {
       near,
       open,
       s.cider,
+      opts.auto,
+      s.tool,
+      s.built.length,
       Math.ceil(p.hp),
       Math.ceil(s.heart.hp),
       s.money,
@@ -505,24 +519,35 @@ export function createUI(game, world, mix) {
         ? s.message
         : day
           ? s.day === 1 && s.picked < 1
-            ? "Walk toward red apples"
-            : open && secs > 7
-              ? near
-                ? o.kind === "rescue"
-                  ? "Rescue the " + roles[s.voyage.job]
-                  : events[o.kind][1]
-                : events[o.kind][0] +
-                  " · " +
-                  (o.x > 0
-                    ? "East"
-                    : o.x < 0
-                      ? "West"
-                      : o.z < 0
-                        ? "North"
-                        : "South")
-              : secs < 10
-                ? "Return to the golden heart"
-                : "Pressure " + Math.round(s.pressure) + "% · Prepare for dusk"
+            ? opts.auto
+              ? "Walk toward red apples"
+              : "Hold E or tap the apple near fruit"
+            : s.day === 1 &&
+                s.tool === "branch" &&
+                !s.built.length &&
+                s.money >= 28 &&
+                s.scrap &&
+                secs > 10
+              ? "Market · Buy an axe before dusk"
+              : open && secs > 7
+                ? near
+                  ? o.kind === "rescue"
+                    ? "Rescue the " + roles[s.voyage.job]
+                    : events[o.kind][1]
+                  : events[o.kind][0] +
+                    " · " +
+                    (o.x > 0
+                      ? "East"
+                      : o.x < 0
+                        ? "West"
+                        : o.z < 0
+                          ? "North"
+                          : "South")
+                : secs < 10
+                  ? "Return to the golden heart"
+                  : "Pressure " +
+                    Math.round(s.pressure) +
+                    "% · Prepare for dusk"
           : king
             ? "King · " + Math.ceil(king.hp) + " HP · Dodge the red circles"
             : (s.voyage?.infected ? mutations[s.voyage.mutation] + " · " : "") +
@@ -623,6 +648,7 @@ export function createUI(game, world, mix) {
         game.act("start", {
           plot,
           mode,
+          autoSeed: true,
           seed: crypto.getRandomValues(new Uint32Array(1))[0],
         });
     } else if (k === "retry")

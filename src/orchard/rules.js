@@ -1,4 +1,4 @@
-import { validExpedition } from "./valley.js";
+import { validExpedition, caravan } from "./valley.js";
 import { mix } from "./estate.js";
 // Metres and seconds. All random choices advance the run's own saved stream.
 export const STEP = 1 / 30,
@@ -188,7 +188,7 @@ export function fresh(
       hero: voyage.hero < 0 ? mix(seed, 111) % 60 : voyage.hero,
     });
     s.wood += Math.min(4, voyage.rank);
-    if (voyage.works.includes(3)) s.money += Math.min(18, 2 * voyage.network);
+    s.money += caravan(voyage, true);
     s.fruit.push({ id: ++s.serial, x: 0, z: 4.45, tree: 0, gold: false });
   }
   replenish(s, field);
@@ -785,20 +785,19 @@ export function advance(s, input, ctx) {
       s.phase = "day";
       s.left = 40;
       s.age = 0;
-      s.wood += 4;
-      s.money += 10 + (shed ? 16 : 0);
+      const woodGain = s.voyage?.works.includes(0) ? 7 : 4,
+        pay = 10 + (shed ? 16 : 0) + caravan(s.voyage);
+      s.wood += woodGain;
+      s.money += pay;
       p.hp = Math.min(100, p.hp + 15 + (shed ? 15 : 0));
       s.score += 100;
       s.pressure = 0;
       replenish(s, field);
       if (s.voyage) {
         s.lure = s.fire = s.cleared = false;
-        if (s.voyage.works.includes(0)) s.wood += 3;
         if (s.voyage.roles.includes(3)) p.hp = Math.min(100, p.hp + 12);
-        if (s.voyage.works.includes(3))
-          s.money += Math.min(8, s.voyage.network);
       }
-      notice(s, "Dawn · +4 wood · +" + (shed ? 26 : 10) + " coins");
+      notice(s, "Dawn · +" + woodGain + " wood · +" + pay + " coins");
       emit("day", h);
     }
   }

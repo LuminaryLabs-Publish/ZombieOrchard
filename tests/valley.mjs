@@ -81,3 +81,32 @@ for (const kind of ["rescue", "ford", "frost", "rot", "cut", "press", "ruin"]) {
 console.log(
   "Valley · 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
 );
+import { caravan } from "../src/orchard/valley.js";
+const tradeRoute = newValley();
+tradeRoute.works = [3];
+tradeRoute.sites[0] = 2;
+tradeRoute.sites[1] = 1;
+assert.equal(caravan(depart(tradeRoute)), 3);
+tradeRoute.outbreak = [1];
+const defense = depart(tradeRoute, 1);
+assert.equal(caravan(defense, true), 4);
+assert.equal(caravan(defense), 2);
+assert.equal(caravan(depart(newValley())), 0);
+assert(
+  settle(
+    tradeRoute,
+    {
+      ticket: 1,
+      score: 100,
+      ended: "won",
+      voyage: defense,
+      picked: 0,
+      rescued: -1,
+      seed: 888,
+    },
+    1,
+  ),
+);
+assert.equal(tradeRoute.bank, 6);
+assert.equal(caravan(depart(tradeRoute)), 3);
+assert.equal(caravan(defense), 2);

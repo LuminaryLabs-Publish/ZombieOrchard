@@ -2,7 +2,8 @@ import {
   facilities,
   target,
   town,
-  places,
+  depart,
+  caravan,
   roles,
   jobs,
   strains,
@@ -91,7 +92,14 @@ export function journal(game, tab, btn, back) {
             v.bank < 3 * v.sites[id],
           )
         : "") +
-      '<p class="dim">Gold marks the next farm. Green farms can be defended again. Clear a red outbreak by defeating its king.</p>' +
+      '<p class="dim">Gold marks the next farm. Green farms can be defended again. Defeat a red farm’s king for 2 extra timber.</p>' +
+      (v.works.includes(3)
+        ? "<p>Caravan · +" +
+          caravan(depart(v), true) +
+          " coins on arrival, +" +
+          caravan(depart(v)) +
+          " at dawn. Each outbreak interrupts one trade route.</p>"
+        : "") +
       (home < 0
         ? "<p>All farms restored. Winter " +
           (v.year - 1) +

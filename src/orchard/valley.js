@@ -122,12 +122,21 @@ export function depart(v, site = target(v)) {
     crop: v.crop,
     hero: v.hero,
     network: v.sites.reduce((a, b) => a + b, 0),
+    losses: v.outbreak.length,
     year: v.year,
     infected: v.outbreak.includes(site),
     mutation: (v.year + site + v.won) % 3,
     rank: v.sites[site],
     job: [0, 1, 2, 3, 4, 5].find((i) => !v.roles.includes(i)) ?? site % 6,
   };
+}
+export function caravan(w, initial = false) {
+  if (!w?.works.includes(3)) return 0;
+  const sites = Math.max(
+    0,
+    Math.min(initial ? 9 : 8, w.network) - (w.losses || 0),
+  );
+  return initial ? 2 * sites : sites;
 }
 export function log(v, msg) {
   v.logs = [msg, ...v.logs].slice(0, 6);
@@ -189,7 +198,10 @@ export function settle(v, s, slot) {
   v.tried++;
   const won = s.ended === "won",
     id = w.site;
-  let gained = (won ? 4 : 1) + Math.floor(s.picked / 12) + (s.salvage || 0),
+  let gained =
+      (won ? (w.infected && v.outbreak.includes(id) ? 6 : 4) : 1) +
+      Math.floor(s.picked / 12) +
+      (s.salvage || 0),
     rewards = [];
   v.bank += gained;
   v.renown += s.score;
@@ -215,7 +227,7 @@ export function settle(v, s, slot) {
     }
     if (!v.sites.includes(0)) {
       v.year++;
-      rewards.push(v.year === 2 ? "Valley restored" : "Winter " + v.year);
+      rewards.push(v.year === 2 ? "Valley restored" : "Winter " + (v.year - 1));
     }
     if (v.route === id) v.route = -1;
   } else rewards.push("Salvage returned");
@@ -305,6 +317,7 @@ export function validExpedition(s) {
     int(w.mutation, 2) &&
     int(w.year) &&
     int(w.network, 54) &&
+    (w.losses === undefined || int(w.losses, 3)) &&
     int(w.rank, 3) &&
     int(w.crop, 3) &&
     typeof w.infected === "boolean" &&

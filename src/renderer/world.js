@@ -708,7 +708,7 @@ export function createWorld(canvas, game, studio, clock) {
       hero.position.set(shift, 0.01, -9.35);
       foe.position.set(shift + (wide ? 1.64 : 1.1), 0, -11.3);
       hound.position.set(shift - (wide ? 1.35 : 1.1), 0, -11.76);
-      fruit.position.set(shift - 0.91, -0.005, -8.67);
+      fruit.position.set(shift - (wide ? 0.91 : 0.63), -0.005, -8.67);
       torch.position.set(shift, 2, -7.8);
       hero.scale.setScalar(1.21);
       for (const o of [hero, foe, hound])
