@@ -1,11 +1,13 @@
 {
-  "name": "orchard-game",
-  "version": "0.1.0",
+  "name": "zombie-orchard",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "python -m http.server 5173",
-    "test": "node tests/smoke.mjs",
-    "build": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html && cp -R src dist/src"
+    "test": "node tests/smoke.mjs && node tests/campaign.mjs && node tests/integrity.mjs",
+    "build": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html && cp -R src dist/src",
+    "check:domains": "node tools/domain-check.mjs --dist",
+    "vendor": "node tools/vendor.mjs"
   }
 }

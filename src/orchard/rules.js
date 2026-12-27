@@ -1,0 +1,636 @@
+// Metres and seconds. All random choices advance the run's own saved stream.
+export const STEP = 1 / 30,
+  DAYS = 5;
+export const tools = {
+  branch: { name: "Old branch", damage: 2, reach: 2.6, delay: 0.57 },
+  axe: { name: "Woodsman’s axe", damage: 5, reach: 3, delay: 0.56 },
+  scythe: { name: "Moon scythe", damage: 4, reach: 4.1, delay: 0.38 },
+};
+export const catalog = {
+  turret: [
+    "Bolt tower",
+    "Fires at the closest foe within 9 m.",
+    { money: 24, wood: 4, scrap: 1 },
+  ],
+  barricade: [
+    "Thorn wall",
+    "Stops the dead and hurts attackers.",
+    { wood: 3, money: 5 },
+  ],
+  shed: [
+    "Cider shed",
+    "Earn 16 coins and heal 15 at dawn.",
+    { wood: 4, money: 8 },
+  ],
+  sell: ["Sell 5 apples", "Trade a full basket for 18 coins.", { apples: 5 }],
+  timber: ["Buy 5 wood", "Construction timber.", { money: 10 }],
+  scrap: ["Buy 2 scrap", "For towers and forged tools.", { money: 12 }],
+  hire: [
+    "Hire a picker",
+    "Gathers apples by day and shoots by night.",
+    { money: 25 },
+  ],
+  axe: ["Woodsman’s axe", "5 damage · 3 m reach", { money: 28, scrap: 1 }],
+  scythe: [
+    "Moon scythe",
+    "4 damage · wide, fast sweep",
+    { money: 64, scrap: 4 },
+  ],
+  heal: ["Drink cider", "Recover 35 health.", { apples: 3 }],
+  repair: [
+    "Tend the heart",
+    "Recover 30 shrine health.",
+    { apples: 4, wood: 2 },
+  ],
+  mend: [
+    "Mend the defenses",
+    "Repair all standing structures by 40.",
+    { wood: 3, money: 8 },
+  ],
+};
+export const groups = {
+  construction: ["turret", "barricade", "shed", "repair", "mend"],
+  exchange: ["sell", "timber", "scrap", "axe", "scythe"],
+  roster: ["hire"],
+  inventory: ["heal"],
+};
+export const nights = [
+  "The trespassers",
+  "A quicker hunger",
+  "The heavy harvest",
+  "A bitter frost",
+  "The fallen king",
+];
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const rand = (s) =>
+  (s.rng = (Math.imul(1664525, s.rng) + 1013904223) >>> 0) / 4294967296;
+const nearest = (items, pos, r = Infinity) => {
+  let found = null;
+  for (const v of items) {
+    const d = dist(v, pos);
+    if (d <= r) {
+      r = d;
+      found = v;
+    }
+  }
+  return found;
+};
+const face = (p, t) => Math.atan2(t.x - p.x, t.z - p.z);
+function fruit(s, field) {
+  const free = field.trees.filter((t, i) => !s.fruit.some((a) => a.tree === i));
+  if (!free.length) return;
+  const t = free[Math.floor(rand(s) * free.length)],
+    a = rand(s) * 6.28;
+  s.fruit.push({
+    id: ++s.serial,
+    x: t.x + Math.sin(a) * 1.28,
+    z: t.z + Math.cos(a) * 1.28,
+    tree: field.trees.indexOf(t),
+    gold: rand(s) < 0.18,
+  });
+}
+export function fresh(field, seed = 9182, mode = "standard") {
+  const s = {
+    version: 2,
+    seed,
+    rng: seed,
+    serial: 0,
+    mode,
+    frame: 0,
+    day: 1,
+    phase: "day",
+    left: 50,
+    age: 0,
+    spawn: 0,
+    remaining: 0,
+    pressure: 0,
+    curse: 4,
+    score: 0,
+    kills: 0,
+    picked: 0,
+    player: {
+      x: 0,
+      z: 3,
+      yaw: 0,
+      hp: 100,
+      stamina: 100,
+      hurt: 0,
+      swing: 0,
+      cool: 0,
+      moving: false,
+    },
+    heart: { x: 0, z: 0, hp: 100, hurt: 0 },
+    money: 40,
+    wood: 12,
+    scrap: 3,
+    apples: 0,
+    owned: ["branch"],
+    tool: "branch",
+    fruit: [],
+    pests: [],
+    built: [],
+    hands: [],
+    bolts: [],
+    ended: "",
+    message: "",
+    note: 0,
+  };
+  for (let i = 0; i < 26; i++) fruit(s, field);
+  return s;
+}
+export function validateSave(v, field) {
+  if (
+    !v ||
+    v.version !== 2 ||
+    !["gentle", "standard", "blight"].includes(v.mode) ||
+    !["day", "night"].includes(v.phase) ||
+    v.ended ||
+    !Number.isInteger(v.day) ||
+    v.day < 1 ||
+    v.day > DAYS
+  )
+    throw Error("Invalid season");
+  const template = fresh(field);
+  function check(o, shape) {
+    for (const [k, val] of Object.entries(shape)) {
+      if (
+        Array.isArray(val)
+          ? !Array.isArray(o[k])
+          : typeof val === "number"
+            ? !Number.isFinite(o[k])
+            : typeof val === "object"
+              ? !o[k] || typeof o[k] !== "object"
+              : typeof val !== typeof o[k]
+      )
+        throw Error("Invalid save data");
+    }
+  }
+  check(v, template);
+  check(v.player, template.player);
+  check(v.heart, template.heart);
+  if (
+    !v.owned.includes(v.tool) ||
+    v.owned.some((t) => !Object.hasOwn(tools, t)) ||
+    v.player.hp <= 0 ||
+    v.heart.hp <= 0 ||
+    v.remaining < 0 ||
+    v.remaining > 50 ||
+    v.fruit.length > 52 ||
+    v.hands.length > 3 ||
+    v.built.length > 10 ||
+    v.pests.length > 18 ||
+    v.bolts.length > 32
+  )
+    throw Error("Invalid inventory");
+  for (const p of [
+    v.player,
+    ...v.fruit,
+    ...v.pests,
+    ...v.built,
+    ...v.hands,
+    ...v.bolts,
+  ])
+    if (
+      !(
+        Number.isFinite(p.x) &&
+        Number.isFinite(p.z) &&
+        Math.abs(p.x) <= 24 &&
+        Math.abs(p.z) <= 21
+      )
+    )
+      throw Error("Invalid coordinates");
+  for (const p of v.pests)
+    if (!Object.hasOwn(enemies, p.kind) || !(p.hp > 0))
+      throw Error("Invalid wave");
+  for (const b of v.built)
+    if (!["shed", "turret", "barricade"].includes(b.kind))
+      throw Error("Invalid structure");
+  if (
+    v.frame < 0 ||
+    !Number.isSafeInteger(v.frame) ||
+    v.left < 0 ||
+    v.left > 50 ||
+    ![
+      v.serial,
+      v.rng,
+      v.seed,
+      v.money,
+      v.wood,
+      v.scrap,
+      v.apples,
+      v.remaining,
+      v.kills,
+      v.score,
+      v.picked,
+    ].every((n) => Number.isSafeInteger(n) && n >= 0)
+  )
+    throw Error("Invalid counter");
+  if (
+    v.heart.x !== 0 ||
+    v.heart.z !== 0 ||
+    v.heart.hp > 100 ||
+    v.player.hp > 100 ||
+    !v.owned.includes("branch") ||
+    v.player.stamina < 0 ||
+    v.player.stamina > 100 ||
+    Math.abs(v.player.x) > 18 ||
+    Math.abs(v.player.z) > 14
+  )
+    throw Error("Invalid keeper");
+  const ids = new Set();
+  for (const a of [...v.fruit, ...v.pests, ...v.hands, ...v.built]) {
+    if (
+      !Number.isSafeInteger(a.id) ||
+      a.id < 1 ||
+      a.id > v.serial ||
+      ids.has(a.id)
+    )
+      throw Error("Invalid object identity");
+    ids.add(a.id);
+  }
+  for (const a of v.fruit)
+    if (
+      !Number.isInteger(a.tree) ||
+      !field.trees[a.tree] ||
+      typeof a.gold !== "boolean"
+    )
+      throw Error("Invalid fruit");
+  for (const e of v.pests)
+    check(e, {
+      damage: 0,
+      speed: 0,
+      wind: 0,
+      stun: 0,
+      cool: 0,
+      swing: 0,
+      hurt: 0,
+      yaw: 0,
+      max: 0,
+      hp: 0,
+    });
+  for (const e of v.pests)
+    if (e.kind === "king") {
+      check(e, { slam: 0 });
+      if (e.mark) check(e.mark, { x: 0, z: 0 });
+    }
+  for (const b of v.built) check(b, { hp: 0, max: 0, cool: 0, yaw: 0 });
+  for (const b of v.bolts) check(b, { damage: 0, target: 0, yaw: 0 });
+  for (const a of v.hands) check(a, { cool: 0, moving: false, yaw: 0 });
+  return structuredClone(v);
+}
+export function notice(s, message) {
+  s.message = message;
+  s.note = 2.6;
+}
+export function trade(s, id, limits, field, emit) {
+  const fail = (msg) => {
+    notice(s, msg);
+    return false;
+  };
+  if (!Object.hasOwn(catalog, id)) return false;
+  const [name, , cost] = catalog[id];
+  if (Object.entries(cost).some(([k, v]) => s[k] < v))
+    return fail("Missing supplies");
+  const build = ["turret", "barricade", "shed"].includes(id);
+  if (build) {
+    if (s.built.length >= limits.structures)
+      return fail("All ten plots in use");
+    if (id === "shed" && s.built.some((b) => b.kind === "shed"))
+      return fail("One cider shed per farm");
+    if (
+      Math.abs(s.player.x) > 17 ||
+      Math.abs(s.player.z) > 13 ||
+      dist(s.player, s.heart) < 2.35 ||
+      nearest(field.trees, s.player, 1.6) ||
+      nearest(s.built, s.player, 2) ||
+      nearest(s.pests, s.player, 1.3)
+    )
+      return fail("Find a clear plot away from the heart, trees and walls");
+  }
+  if (id === "hire" && s.hands.length >= limits.hands)
+    return fail("All three pickers hired");
+  if (s.owned.includes(id)) return fail("Already owned");
+  if (
+    (id === "heal" && s.player.hp >= 100) ||
+    (id === "repair" && s.heart.hp >= 100) ||
+    (id === "mend" && !s.built.some((b) => b.hp < b.max))
+  )
+    return fail("Already at full strength");
+  for (const [k, v] of Object.entries(cost)) s[k] -= v;
+  if (build) {
+    const hp = id === "barricade" ? 125 : 75;
+    s.built.push({
+      id: ++s.serial,
+      kind: id,
+      x: s.player.x,
+      z: s.player.z,
+      hp,
+      max: hp,
+      cool: 0,
+      yaw: 0,
+    });
+    emit("build", s.player);
+  } else if (id === "hire")
+    s.hands.push({
+      id: ++s.serial,
+      x: s.player.x,
+      z: s.player.z,
+      cool: 0,
+      yaw: 0,
+      moving: false,
+    });
+  else if (id === "sell") s.money += 18;
+  else if (id === "timber") s.wood += 5;
+  else if (id === "scrap") s.scrap += 2;
+  else if (id === "heal") s.player.hp = Math.min(100, s.player.hp + 35);
+  else if (id === "repair") s.heart.hp = Math.min(100, s.heart.hp + 30);
+  else if (id === "mend")
+    s.built.forEach((b) => (b.hp = Math.min(b.max, b.hp + 40)));
+  else {
+    s.owned.push(id);
+    s.tool = id;
+  }
+  notice(s, build ? name + " built" : name + " ✓");
+  emit("trade", s.player);
+  return true;
+}
+function pick(s, p, emit, radius) {
+  const a = nearest(s.fruit, p, radius);
+  if (!a) return false;
+  s.fruit.splice(s.fruit.indexOf(a), 1);
+  s.apples++;
+  s.picked++;
+  s.money += a.gold ? 8 : 3;
+  s.score += a.gold ? 40 : 10;
+  s.pressure = Math.min(100, s.pressure + (a.gold ? 5 : 2));
+  emit(a.gold ? "gold" : "pick", a);
+  return true;
+}
+const enemies = {
+  walker: [4, 1.42, 6],
+  runner: [3, 2.85, 5],
+  brute: [12, 1.07, 12],
+  king: [68, 0.93, 17],
+};
+function spawn(s, emit) {
+  const a = rand(s) * 2 * Math.PI,
+    i = s.remaining--;
+  const kind =
+    s.day === 5 && i === 6
+      ? "king"
+      : s.day >= 3 && i % 5 === 0
+        ? "brute"
+        : s.day >= 2 && i % 3 === 0
+          ? "runner"
+          : "walker";
+  const [hp, speed, damage] = enemies[kind],
+    mult = s.mode === "gentle" ? 0.69 : s.mode === "blight" ? 1.28 : 1;
+  const k = Math.min(
+    18 / Math.max(0.001, Math.abs(Math.cos(a))),
+    14 / Math.max(0.001, Math.abs(Math.sin(a))),
+  );
+  const e = {
+    id: ++s.serial,
+    kind,
+    hp,
+    max: hp,
+    speed: speed * mult * (1 + s.curse * 0.004),
+    damage: damage * mult,
+    x: k * Math.cos(a),
+    z: k * Math.sin(a),
+    cool: 0.48,
+    hurt: 0,
+    swing: 0,
+    yaw: 0,
+    wind: 0,
+    stun: 0,
+  };
+  s.pests.push(e);
+  if (kind === "king") {
+    e.slam = 1.8;
+    notice(s, "Armored king · dodge red circles, attack up close");
+    emit("king", e);
+  }
+}
+export function dusk(s, emit) {
+  if (s.phase !== "day") return false;
+  s.phase = "night";
+  s.age = 0;
+  s.left = 0;
+  s.spawn = 0;
+  s.curse = Math.min(100, 4 + 9 * (s.day - 1) + s.pressure * 0.45);
+  s.remaining =
+    4 + 3 * s.day + Math.floor(s.pressure / 24) + (s.mode === "blight" ? 3 : 0);
+  notice(s, "Night " + s.day + " · " + nights[s.day - 1]);
+  emit("night", s.heart);
+  return true;
+}
+function slide(v, o, r) {
+  let d = dist(v, o);
+  if (d >= r) return;
+  if (d < 1e-5) {
+    v.z += r;
+    return;
+  }
+  v.x += ((v.x - o.x) * (r - d)) / d;
+  v.z += ((v.z - o.z) * (r - d)) / d;
+}
+function walk(v, t, step) {
+  v.yaw = face(v, t);
+  v.x += Math.sin(v.yaw) * step;
+  v.z += Math.cos(v.yaw) * step;
+  v.moving = true;
+}
+function resolve(s, p, field, radii) {
+  slide(p, s.heart, radii.shrine);
+  for (const t of field.trees) slide(p, t, radii.trunk);
+  for (const b of s.built) slide(p, b, radii.structure);
+  p.x = clamp(p.x, -field.extent[0], field.extent[0]);
+  p.z = clamp(p.z, -field.extent[1], field.extent[1]);
+}
+export function advance(s, input, ctx) {
+  const { field, radii, limits, emit } = ctx,
+    p = s.player,
+    h = s.heart,
+    dt = STEP;
+  if (s.ended) return;
+  s.frame++;
+  s.age += dt;
+  s.note = Math.max(0, s.note - dt);
+  for (const v of [p, h, ...s.pests, ...s.built, ...s.hands])
+    for (const k of ["cool", "hurt", "swing", "stun"])
+      if (v[k] > 0) v[k] = Math.max(0, v[k] - dt);
+  const len = Math.hypot(input.x, input.z);
+  p.moving = len > 0.05;
+  const run = input.run && p.moving && p.stamina > 0 && !p.exhausted;
+  if (run) {
+    p.stamina = Math.max(0, p.stamina - 24 * dt);
+    if (p.stamina === 0) p.exhausted = true;
+  } else {
+    p.stamina = Math.min(100, p.stamina + 16 * dt);
+    if (p.stamina > 24) p.exhausted = false;
+  }
+  if (p.moving)
+    walk(
+      p,
+      { x: p.x + input.x, z: p.z + input.z },
+      dt * (run ? 8.7 : 5.25) * Math.min(len, 1),
+    );
+  resolve(s, p, field, radii);
+  if (input.collect || input.auto) pick(s, p, emit, input.collect ? 2.1 : 1.4);
+  if (s.phase === "day") {
+    s.left = Math.max(0, s.left - dt);
+    if (s.frame % 53 === 0 && s.fruit.length < 26) fruit(s, field);
+    if (!s.left) dusk(s, emit);
+  } else {
+    s.spawn -= dt;
+    if (s.spawn <= 0 && s.remaining > 0 && s.pests.length < limits.live) {
+      spawn(s, emit);
+      s.spawn = 1.78 - 0.17 * s.day;
+    }
+  }
+  const weapon = tools[s.tool];
+  function hit(e, damage) {
+    if (e.hp <= 0) return;
+    e.hp -= damage;
+    e.hurt = 0.25;
+    e.stun = e.kind === "king" ? 0.04 : 0.15;
+    if (e.hp <= 0) {
+      s.kills++;
+      s.score += e.kind === "king" ? 500 : 25;
+      s.scrap++;
+      s.money += 2;
+      emit("kill", e);
+    } else emit("hit", e);
+  }
+  const target = nearest(s.pests, p, weapon.reach);
+  if (!p.cool && (input.attack || (input.assist && target))) {
+    p.cool = weapon.delay;
+    p.swing = 0.33;
+    if (target) p.yaw = face(p, target);
+    emit("swing", p);
+    for (const e of s.pests)
+      if (
+        dist(e, p) <= weapon.reach &&
+        (s.tool === "scythe" || Math.cos(face(p, e) - p.yaw) > -0.25)
+      ) {
+        hit(e, weapon.damage);
+        if (e.kind !== "king") {
+          e.x += Math.sin(p.yaw) * 0.36;
+          e.z += Math.cos(p.yaw) * 0.36;
+        }
+      }
+  }
+  function shoot(b, reach, damage, cool) {
+    const t = nearest(
+      s.pests.filter((e) => e.hp > 0),
+      b,
+      reach,
+    );
+    if (t && !b.cool) {
+      b.cool = cool;
+      b.yaw = face(b, t);
+      s.bolts.push({ x: b.x, z: b.z, target: t.id, damage, yaw: b.yaw });
+      emit("bolt", b);
+    }
+  }
+  for (const b of s.built) if (b.kind === "turret") shoot(b, 9, 3, 1);
+  for (const [i, v] of s.hands.entries()) {
+    v.moving = false;
+    const a = s.phase === "day" ? nearest(s.fruit, v) : { x: i * 2 - 2, z: 2 };
+    if (a && dist(v, a) > 0.8) walk(v, a, dt * 2.85);
+    if (s.phase === "day" && !v.cool && pick(s, v, emit, 1.1)) v.cool = 3;
+    else if (s.phase === "night") shoot(v, 8, 2, 1.6);
+  }
+  s.bolts = s.bolts.filter((b) => {
+    const t = s.pests.find((e) => e.id === b.target && e.hp > 0);
+    if (!t) return false;
+    if (dist(t, b) < 0.74) {
+      hit(t, t.kind === "king" ? b.damage * 0.15 : b.damage);
+      return false;
+    }
+    walk(b, t, dt * 20);
+    return true;
+  });
+  for (const e of s.pests) {
+    if (e.hp <= 0 || e.stun) continue;
+    e.moving = false;
+    if (e.kind === "king") {
+      e.slam -= dt;
+      if (!e.mark && e.slam <= 1.15) e.mark = { x: p.x, z: p.z };
+      if (e.slam <= 0) {
+        if (dist(p, e.mark) < 2.1) {
+          p.hp = Math.max(0, p.hp - 22);
+          p.hurt = 0.4;
+          emit("hurt", p);
+        }
+        emit("smash", e.mark);
+        e.mark = null;
+        e.slam = 3.6;
+      }
+    }
+    for (const other of s.pests) if (other !== e) slide(e, other, 0.73);
+    const b = nearest(s.built, e, 1.75),
+      t =
+        b ||
+        (dist(e, p) < (e.kind === "runner" ? 7 : 3.4) &&
+        dist(e, p) < dist(e, h) + 1
+          ? p
+          : h);
+    const range = t === p ? 1.16 : 1.65;
+    if (e.wind > 0) {
+      e.wind -= dt;
+      if (e.wind <= 0) {
+        e.swing = 0.33;
+        e.cool = 1.17;
+        const victim =
+          e.victim === "player"
+            ? p
+            : e.victim === "heart"
+              ? h
+              : s.built.find((b) => b.id === e.victim);
+        if (victim && dist(e, victim) < (victim === p ? 1.65 : 2.2)) {
+          victim.hp = Math.max(0, victim.hp - e.damage);
+          victim.hurt = 0.4;
+          if (victim.kind === "barricade") hit(e, 4);
+          emit("hurt", victim);
+        }
+      }
+    } else if (dist(e, t) > range) {
+      walk(e, t, e.speed * dt);
+      for (const tree of field.trees)
+        if (dist(e, tree) < 0.51) {
+          slide(e, tree, 0.51);
+          e.x += Math.cos(e.yaw) * dt * 1.25;
+          e.z -= Math.sin(e.yaw) * dt * 1.25;
+        }
+    } else if (!e.cool) {
+      e.wind = e.kind === "king" ? 0.85 : 0.48;
+      e.yaw = face(e, t);
+      e.victim = t === p ? "player" : t === h ? "heart" : t.id;
+    }
+  }
+  s.pests = s.pests.filter((e) => e.hp > 0);
+  s.built = s.built.filter((b) => b.hp > 0);
+  if (!p.hp || !h.hp) s.ended = !p.hp ? "keeper" : "heart";
+  else if (s.phase === "night" && !s.remaining && !s.pests.length) {
+    if (s.day === DAYS) s.ended = "won";
+    else {
+      const shed = s.built.some((b) => b.kind === "shed");
+      s.day++;
+      s.phase = "day";
+      s.left = 40;
+      s.age = 0;
+      s.wood += 4;
+      s.money += 10 + (shed ? 16 : 0);
+      p.hp = Math.min(100, p.hp + 15 + (shed ? 15 : 0));
+      s.score += 100;
+      s.pressure = 0;
+      while (s.fruit.length < 26) fruit(s, field);
+      notice(s, "Dawn · +4 wood · +" + (shed ? 26 : 10) + " coins");
+      emit("day", h);
+    }
+  }
+  if (s.ended) emit(s.ended === "won" ? "won" : "lost", p);
+}

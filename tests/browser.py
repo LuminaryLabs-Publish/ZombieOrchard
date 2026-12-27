@@ -1,0 +1,84 @@
+"""Run from the repository after npm run build. Use CHROMIUM for a local binary.
+Only the frame scheduler is controlled. All actions use the displayed interface.
+"""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import os,json,sys,subprocess,threading,functools
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+root=Path(__file__).resolve().parents[1]
+out=Path(os.getenv("EVIDENCE","browser-output"))
+out.mkdir(parents=True,exist_ok=True)
+host=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(root)))
+threading.Thread(target=host.serve_forever,daemon=True).start()
+url=os.getenv('GAME_URL',f'http://127.0.0.1:{host.server_port}/dist/')
+errors=[]
+report={}
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ page=browser.new_page(viewport={'width':1152,'height':688},has_touch=True)
+ page.on('pageerror',lambda e:errors.append(str(e)[:256]))
+ page.on('console',lambda m:errors.append(m.text[:260]) if m.type=='error' else None)
+ page.on('response',lambda r:errors.append(str(r.status)+' '+r.url.split('/')[-1]) if r.status>=400 else None)
+ page.add_init_script("""window.requestAnimationFrame=f=>{window.run=f;return 1};
+ window.advanceClock=()=>{window.tm=(window.tm||performance.now())+208;window.run(window.tm)};""")
+ def boot():
+  page.goto(url)
+  page.wait_for_function('window.GameHost || !document.querySelector("#error-panel").hidden',polling=100,timeout=45000)
+  assert page.evaluate('!!window.GameHost'),errors
+  page.evaluate('document.fonts.ready')
+ def frame(n=1):
+  for i in range(n):page.evaluate('advanceClock()')
+ def state():
+  return page.evaluate('GameHost.getState()["active-session"]')
+ def route(name):
+  assert page.evaluate('GameHost.getState()["interface-composition"].active')==name
+  assert page.evaluate("document.querySelector('#error-panel').hidden"),errors
+ def click(a):
+  target=page.locator('[data-act="'+a+'"]')
+  assert target.count()==1 and target.is_enabled(),a
+  box=target.bounding_box()
+  assert box,a
+  x,y=box['x']+box['width']/2,box['y']+box['height']/2
+  assert page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.closest("button")?.dataset.act',[x,y])==a,a
+  page.mouse.click(x,y)
+ def proof(name):
+  frame();page.wait_for_timeout(80)
+  page.screenshot(path=str(out/(name+'.png')),timeout=25000)
+  report[name]=page.evaluate('GameHost.stats()')
+  assert report[name]['triangles']>1000
+  print('Captured',name,flush=True)
+ boot();route('entry');proof('title')
+ click('settings');route('preferences');click('toggle-contrast');click('toggle-contrast');click('back')
+ click('new');click('plot-2');click('start');route('active-session');proof('day')
+ assert page.evaluate('GameHost.capabilities().includes("runtime-sequence-kit")')
+ page.keyboard.down('d');frame(2);page.keyboard.up('d')
+ assert state()['player']['x']>1
+ page.keyboard.press('Space');frame();assert state()['player']['cool']>0
+ page.keyboard.press('Escape');route('interrupt');saved=state();frame();assert state()==saved
+ click('settings');click('quality');click('back');click('save');click('title')
+ boot();click('load-2');route('active-session');assert state()==saved
+ click('exchange');click('trade-axe');assert state()['tool']=='axe';click('back')
+ for a in ['knowledge','inventory','roster','construction']:
+  click(a);route(a);before=state();frame();assert state()==before;click('back')
+ click('dusk');frame(4);proof('night');assert len(state()['pests'])>=1
+ page.set_viewport_size({'width':390,'height':844});proof('compact')
+ pad=page.locator('#stick').bounding_box();assert pad
+ x,y=pad['x']+pad['width']/2,pad['y']+pad['height']/2
+ client=page.context.new_cdp_session(page)
+ def touch(event,points):client.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
+ before=state()['player']['x'];touch('touchStart',[{'x':x,'y':y}]);touch('touchMove',[{'x':x-33,'y':y}]);frame(2);touch('touchEnd',[])
+ assert state()['player']['x']<before
+ click('interrupt');click('title');proof('portrait')
+ report['sound']=page.evaluate("""async()=>{const context=new AudioContext();const durations=[];
+ for(const file of ['day','night']){const r=await fetch('./src/audio/'+file+'.mp3');const buf=await context.decodeAudioData(await r.arrayBuffer());durations.push(+buf.duration.toFixed(2))}await context.close();return durations}""")
+ assert all(31.9<=d<=32.1 for d in report['sound'])
+ report['tested']=['render','keyboard','touch','settings','pause','reload plot 2','store','tool','menus','night wave','mobile','audio decode']
+ report['errors']=errors
+ report['browser']=browser.version
+ browser.close()
+host.shutdown()
+print(json.dumps(report))
+(out/'browser.json').write_text(json.dumps(report,indent=2)+'\n')
+assert not errors,errors

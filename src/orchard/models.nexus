@@ -1,0 +1,7 @@
+{
+ "id":"orchard-model-workshop","version":"1",
+ "inputs":{"collection":"object"},
+ "steps":[{"id":"workshop","use":"orchard.sculpt","version":"1","bind":{"collection":"input.collection"}}],
+ "outputs":{"manifest":"object"},
+ "publish":{"manifest":"workshop.manifest"}
+}

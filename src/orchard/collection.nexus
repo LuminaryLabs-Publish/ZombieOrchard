@@ -1,0 +1,12 @@
+{
+ "id":"orchard-collection","version":"1",
+ "inputs":{"brief":"object"},
+ "steps":[
+  {"id":"forms","use":"orchard.forms","version":"1","bind":{"brief":"input.brief"}},
+  {"id":"estate","use":"orchard.plant","version":"1","bind":{"brief":"input.brief","models":"forms.models"}},
+  {"id":"sun","use":"lighting.describe","version":"1","bind":{"light":"forms.light"}},
+  {"id":"spark","use":"particle-definition","version":"1","bind":{"definition":"forms.burst"}}
+ ],
+ "outputs":{"models":"object","estate":"object","sun":"object","burst":"object"},
+ "publish":{"models":"forms.models","estate":"estate.estate","sun":"sun.light","burst":"spark.definition"}
+}

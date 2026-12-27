@@ -1,0 +1,17 @@
+{
+  "commit": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "branch": "0.0.7",
+  "packageVersion": "0.0.5",
+  "three": "0.179.1",
+  "esbuild": "0.25.12",
+  "files": {
+    "nexus": {
+      "modules": 1786,
+      "sha256": "66b392f445fe7224d70d5fafa2848351842f255f7a9763d267a437a756a7ade6"
+    },
+    "three": {
+      "modules": 2,
+      "sha256": "6621de6eb4be5ce181e8a8da502cbe215446bfd5fd93dc4c31916f0ef39f896d"
+    }
+  }
+}

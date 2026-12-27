@@ -1,0 +1,57 @@
+{
+  "title": {
+    "frame": 2,
+    "calls": 59,
+    "triangles": 274438,
+    "points": 380,
+    "lines": 0
+  },
+  "day": {
+    "frame": 3,
+    "calls": 87,
+    "triangles": 258944,
+    "points": 406,
+    "lines": 0
+  },
+  "night": {
+    "frame": 6,
+    "calls": 94,
+    "triangles": 263370,
+    "points": 406,
+    "lines": 0
+  },
+  "compact": {
+    "frame": 7,
+    "calls": 65,
+    "triangles": 256914,
+    "points": 406,
+    "lines": 0
+  },
+  "portrait": {
+    "frame": 10,
+    "calls": 58,
+    "triangles": 274436,
+    "points": 380,
+    "lines": 0
+  },
+  "sound": [
+    32,
+    32
+  ],
+  "tested": [
+    "render",
+    "keyboard",
+    "touch",
+    "settings",
+    "pause",
+    "reload plot 2",
+    "store",
+    "tool",
+    "menus",
+    "night wave",
+    "mobile",
+    "audio decode"
+  ],
+  "errors": [],
+  "browser": "143.0.7499.0"
+}
