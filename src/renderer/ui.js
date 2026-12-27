@@ -1,4 +1,7 @@
-import { journal } from "./journal.js";
+import { paper, seedPacket } from "./print.js";
+import { margin, pursuer } from "./margins.js";
+import { localMap, miniMap } from "./cartography.js";
+import { departureNotes, journal } from "./journal.js";
 import {
   opportunity,
   events,
@@ -16,6 +19,8 @@ import {
   clamp,
 } from "../orchard/rules.js";
 const paths = {
+  map: "M2 5L9 3L15 5L22 3V19L15 21L9 19L2 21ZM9 3V19M15 5V21",
+
   play: "M6 3L21 12L6 21Z",
   pause: "M7 4V20M17 4V20",
   settings: "M4 6H20M4 12H20M4 18H20M8 3V9M16 9V15M9 15V21",
@@ -54,13 +59,6 @@ const btn = (a, label, k = "", cls = "", extra = "") =>
   icon(k) +
   label +
   "</button>";
-const actions = {
-  construction: ["Build", "build", "B"],
-  exchange: ["Market", "shop", "M"],
-  roster: ["Crew", "hand", "R"],
-  inventory: ["Gear", "bag", "I"],
-  knowledge: ["Guide", "book", "G"],
-};
 const resources = (s) =>
   ["money", "apples", "wood", "scrap"]
     .map(
@@ -80,11 +78,25 @@ const toggleNames = {
   music: "Music",
   reduced: "Reduce motion",
   contrast: "High contrast",
+  miniMap: "Show pocket map",
+  zoom: "Zoom at rest",
+  grain: "Grain while moving",
 };
 export function createUI(game, world, mix) {
   const root = document.querySelector("#ui-root"),
     notice = document.querySelector("#notice"),
     opts = game.settings;
+  const roster = game.product.ledger,
+    pages = roster.pages,
+    maps = pursuer(root, roster);
+  paper(root, roster.sheet);
+  let folded = false,
+    priorStock = "",
+    stockUntil = 0,
+    mapFrame = -1,
+    lastFlags = "",
+    lastWarning = "",
+    lastContext = "";
   let prev = "",
     mode = "standard",
     plot = 1,
@@ -118,10 +130,50 @@ export function createUI(game, world, mix) {
   const back = () => btn("back", "Back", "back", "plain");
   function menu(s, r) {
     if (r === "journal") return journal(game, tab, btn, back);
+    const leaf = (body) => {
+      const menu = pages
+        .map(({ route, title, icon, key }) =>
+          btn(
+            route,
+            "<span>" + title + "</span><kbd>" + key + "</kbd>",
+            icon,
+            r === route ? "selected" : "",
+            'title="' +
+              title +
+              " (" +
+              key +
+              ')" aria-label="' +
+              title +
+              '" aria-keyshortcuts="' +
+              key +
+              '" aria-pressed="' +
+              (r === route) +
+              '"',
+          ),
+        )
+        .join("");
+      return (
+        '<section class="panel book"><header><h2>Orchard ledger</h2>' +
+        btn("back", "Close", "close", "plain") +
+        '</header><nav class="tabs" aria-label="Ledger pages">' +
+        menu +
+        '</nav><article class="page" tabindex="0" aria-label="' +
+        pages.find((p) => p.route === r).title +
+        '">' +
+        body +
+        "</article>" +
+        margin +
+        "</section>"
+      );
+    };
+    if (r === "ledger") return leaf(localMap(game, s, folded, btn));
+
     if (r === "entry") {
       let saved = game.latest;
       return (
-        '<section class="title"><div class="logo"><h1><span>Zombie</span><span>Orchard</span></h1></div><div class="start">' +
+        '<section class="title"><div class="logo">' +
+        seedPacket() +
+        '</div><div class="start">' +
         (saved
           ? btn("load-" + saved, "Continue", "play", "primary") +
             btn("instant", "New orchard", "plus")
@@ -133,7 +185,9 @@ export function createUI(game, world, mix) {
         (game.valley.tried
           ? btn("journal", "The valley", "book", "plain")
           : "") +
-        "</div></section>"
+        "</div>" +
+        margin +
+        "</section>"
       );
     }
     if (r === "run-setup") {
@@ -292,10 +346,22 @@ export function createUI(game, world, mix) {
           s.day,
       );
     if (r === "knowledge")
-      return panel(
-        "Field guide",
-        "<p><b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p><b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p><b>Survive</b> Return to the glowing heart by dusk. The red gate on the map marks the first attack. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Build.</p><p><b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p><b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>" +
-          back(),
+      return leaf(
+        '<h3 class="section-title">Field guide</h3>' +
+          "<p>" +
+          icon("map") +
+          " <b>Find your way</b> Press L for the map. Open a tab to pause. Escape closes the ledger.</p>" +
+          "<p>" +
+          icon("apple") +
+          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
+          icon("build") +
+          " <b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
+          icon("heart") +
+          " <b>Survive</b> Return to the glowing heart by dusk. The red gate on the map marks the first attack. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Farm. Call dusk with N when ready.</p><p>" +
+          icon("sword") +
+          " <b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p>" +
+          icon("sun") +
+          " <b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>",
       );
     if (groups[r]) {
       const intro = {
@@ -349,8 +415,7 @@ export function createUI(game, world, mix) {
               )
               .join("")
           : "";
-      return panel(
-        actions[r][0],
+      return leaf(
         '<div class="resources">' +
           resources(s) +
           "</div><p>" +
@@ -366,24 +431,33 @@ export function createUI(game, world, mix) {
                 .replaceAll(">", "&gt;")
             : "") +
           "</div>" +
-          back(),
-        "",
-        "shop",
+          departureNotes(s, r),
       );
     }
   }
   function hud() {
     return (
-      '<div class="hud"><div id="health"></div><div id="phase"></div><div id="stock" class="resources"></div>' +
+      '<div class="hud"><div id="health"></div><div id="phase"></div><div class="handbook">' +
+      btn(
+        "ledger",
+        "<span>Ledger</span><kbd>L</kbd>",
+        "book",
+        "",
+        'aria-label="Orchard ledger" aria-keyshortcuts="L"',
+      ) +
       btn("interrupt", "", "pause", "square", 'aria-label="Pause"') +
-      '</div><div id="prompt"></div><div id="context"></div><canvas id="map" width="260" height="202" aria-label="Orchard map"></canvas><div id="flags"></div><div class="dock">' +
-      Object.entries(actions)
-        .map(([k, [l, i, key]]) =>
-          btn(k, "<span>" + l + "</span><kbd>" + key + "</kbd>", i),
-        )
-        .join("") +
-      '</div><div id="rush">' +
-      btn("dusk", "Call dusk", "moon") +
+      '</div></div><div id="prompt"></div><div id="context"></div><div id="stock" class="resources" hidden></div>' +
+      (opts.miniMap
+        ? '<canvas id="map" width="260" height="202" aria-label="Orchard map"></canvas>'
+        : "") +
+      '<div id="flags"></div><div id="warning" aria-hidden="true"></div><div id="rush">' +
+      btn(
+        "dusk",
+        "<span>Call dusk</span>",
+        "moon",
+        "",
+        'aria-label="Call dusk" title="Call dusk (N)"',
+      ) +
       '</div><div id="stick"><i></i></div><div id="touch">' +
       [
         ["collect", "apple"],
@@ -397,13 +471,16 @@ export function createUI(game, world, mix) {
     );
   }
   const el = (id) => document.getElementById(id);
+  const stock = (s) => [s.money, s.apples, s.wood, s.scrap].join("|");
   function redraw() {
     const r = game.route,
       s = game.view(),
       active = r === "active-session";
     if (r !== prev || dirty) {
       const focus = document.activeElement?.dataset?.act,
-        scroll = root.querySelector(".panel")?.scrollTop || 0;
+        scroll =
+          (root.querySelector(".page") || root.querySelector(".panel"))
+            ?.scrollTop || 0;
       document.body.className =
         r +
         (opts.reduced ? " reduced" : "") +
@@ -412,21 +489,47 @@ export function createUI(game, world, mix) {
       notice.textContent = "";
       live = "";
       if (prev !== r) clear();
+      maps.open();
+      if (active) {
+        mapFrame = -1;
+        lastFlags = lastWarning = lastContext = "";
+        priorStock = stock(s);
+        stockUntil = 0;
+        if (prev === "interrupt" || pages.some((p) => p.route === prev))
+          root
+            .querySelector(
+              prev === "interrupt"
+                ? '[data-act="interrupt"]'
+                : '[data-act="ledger"]',
+            )
+            .focus({ preventScroll: true });
+      }
       if (!active) {
         const next =
           prev === r && focus
             ? root.querySelector('[data-act="' + focus + '"]')
             : null;
-        if (next) next.focus({ preventScroll: true });
-        else if (prev && prev !== r)
-          root.querySelector("button:enabled")?.focus({ preventScroll: true });
-        if (prev === r && root.querySelector(".panel"))
-          root.querySelector(".panel").scrollTop = scroll;
+        if (next && !next.disabled) next.focus({ preventScroll: true });
+        else if (prev)
+          (
+            root.querySelector(".tabs .selected") ||
+            root.querySelector("button:enabled")
+          )?.focus({ preventScroll: true });
+        const page =
+          root.querySelector(".page") || root.querySelector(".panel");
+        if (prev === r && page) page.scrollTop = scroll;
       }
       prev = r;
       dirty = false;
     }
-    if (!active) return;
+    if (!active) {
+      maps.draw(opts.reduced);
+      return;
+    }
+    if (stockUntil && s.frame >= stockUntil) {
+      el("stock").hidden = true;
+      stockUntil = 0;
+    }
     const day = s.phase === "day",
       p = s.player,
       secs = Math.ceil(s.left),
@@ -489,7 +592,12 @@ export function createUI(game, world, mix) {
         " / 5<small>" +
         (day ? secs + "s to dusk" : count + " remaining") +
         "</small></div>";
-      el("stock").innerHTML = resources(s);
+      if (priorStock !== stock(s)) {
+        priorStock = stock(s);
+        stockUntil = s.frame + 45;
+        el("stock").hidden = false;
+        el("stock").innerHTML = resources(s);
+      }
       el("rush").hidden = !day;
       const eventBtn = (k) => {
         const [cost, name] = choices[k];
@@ -504,17 +612,14 @@ export function createUI(game, world, mix) {
           Object.entries(cost).some(([a, n]) => s[a] < n) ? "disabled" : "",
         );
       };
-      el("context").innerHTML = near
+      const context = near
         ? eventBtn(o.kind) + (o.kind === "rot" ? eventBtn("cut") : "")
         : "";
+      if (context !== lastContext) {
+        el("context").innerHTML = context;
+        lastContext = context;
+      }
       el("context").hidden = !near;
-      root
-        .querySelector(".dock")
-        .classList.toggle(
-          "opening",
-          day && s.day === 1 && !s.picked && secs > 44,
-        );
-
       el("prompt").textContent = s.note
         ? s.message
         : day
@@ -530,7 +635,7 @@ export function createUI(game, world, mix) {
                   s.money >= 28 &&
                   s.scrap &&
                   secs > 10
-                ? "Market · Buy an axe before dusk"
+                ? "Ledger → Market · Buy an axe"
                 : open && secs > 7
                   ? near
                     ? o.kind === "rescue"
@@ -550,9 +655,7 @@ export function createUI(game, world, mix) {
                       ? ["East", "South", "West", "North"][s.gate] +
                         " gate · Guard the heart"
                       : "Return to the golden heart"
-                    : "Pressure " +
-                      Math.round(s.pressure) +
-                      "% · Prepare for dusk"
+                    : ""
           : king
             ? "King · " + Math.ceil(king.hp) + " HP · Dodge the red circles"
             : (s.voyage?.infected ? mutations[s.voyage.mutation] + " · " : "") +
@@ -562,34 +665,34 @@ export function createUI(game, world, mix) {
                 : "");
       notice.textContent = s.note ? s.message : "";
     }
-    const map = el("map"),
-      c = map.getContext("2d");
-    c.clearRect(0, 0, 260, 202);
-    function dot(a, color, r) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.arc(130 + a.x * 6.5, 101 + a.z * 6.5, r, 0, 7);
-      c.fill();
+    if (opts.miniMap && mapFrame !== s.frame) {
+      miniMap(el("map"), game.product.estate, s, roster.atlas);
+      mapFrame = s.frame;
     }
-    for (const a of s.fruit) dot(a, a.gold ? "#ffdb3b" : "#e48a56", 2.6);
-    for (const b of s.built) dot(b, "#dfab7b", 6);
-    if (s.voyage && s.day === 1) {
-      const gate = [
-        { x: 18, z: 0 },
-        { x: 0, z: 14 },
-        { x: -18, z: 0 },
-        { x: 0, z: -14 },
-      ][s.gate];
-      dot(gate, "#fff3c4", 10);
-      dot(gate, "#d5391d", 7);
+    // Project danger through the same camera as the scene. Keep a single bearing
+    // outside the center so a swarm never fills the screen with indicators.
+    let danger = null,
+      nearest = Infinity;
+    for (const foe of s.pests) {
+      const d = Math.hypot(foe.x - p.x, foe.z - p.z);
+      if (d >= nearest) continue;
+      const [x, y] = world.project(foe.x, 1, foe.z);
+      if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) {
+        danger = [x, y];
+        nearest = d;
+      }
     }
-    dot(s.heart, "#ffc83d", 9);
-    for (const a of s.pests) dot(a, "#eaff70", 6);
-    if (open) {
-      dot(o, "#321b16", 12);
-      dot(o, "#ffe396", 9);
+    const direction = danger
+      ? Math.atan2(danger[1] - innerHeight / 2, danger[0] - innerWidth / 2)
+      : 0;
+    const signal = danger
+      ? Math.round((direction * 180) / Math.PI) + "deg"
+      : "";
+    if (signal !== lastWarning) {
+      lastWarning = signal;
+      el("warning").style.transform = "rotate(" + (signal || "0deg") + ")";
+      el("warning").textContent = signal ? "▸" : "";
     }
-    dot(p, "#fff", 7);
     let flags = "";
     for (const v of [...s.built, ...s.pests]) {
       if (v.hp >= v.max && v.kind !== "king") continue;
@@ -603,14 +706,28 @@ export function createUI(game, world, mix) {
         Math.ceil((100 * v.hp) / v.max) +
         '%"></b></i>';
     }
-    if (el("flags").innerHTML !== flags) el("flags").innerHTML = flags;
+    if (lastFlags !== flags) {
+      lastFlags = flags;
+      el("flags").innerHTML = flags;
+    }
   }
   function dispatch(action) {
     const [k, arg] = action.split("-");
     mix.unlock();
     mix.click();
     dirty = true;
-    if (k === "instant") {
+    if (k === "fold") {
+      folded = arg === "valley";
+    } else if (
+      pages.some((p) => p.route === k) &&
+      pages.some((p) => p.route === game.route)
+    ) {
+      if (k === "ledger" && game.route === "ledger") folded = false;
+      game.act("page", k);
+    } else if (k === "ledger") {
+      folded = false;
+      game.act("ledger");
+    } else if (k === "instant") {
       plot = slots.find((i) => !game.read(i)) || 0;
       if (plot)
         game.act("start", {
@@ -638,7 +755,7 @@ export function createUI(game, world, mix) {
       game.act(k);
     } else if (k === "tab") {
       tab = +arg;
-      const p = root.querySelector(".panel");
+      const p = root.querySelector(".page");
       if (p) p.scrollTop = 0;
     } else if (["town", "route", "works", "graft", "crop"].includes(k))
       game.act(k, +arg);
@@ -731,11 +848,7 @@ export function createUI(game, world, mix) {
       if (a?.startsWith("hold-")) held.delete(a.slice(5));
     });
   const binds = {
-    KeyB: "construction",
-    KeyI: "inventory",
-    KeyR: "roster",
-    KeyM: "exchange",
-    KeyG: "knowledge",
+    ...Object.fromEntries(pages.map((p) => ["Key" + p.key, p.route])),
     KeyH: "heal",
     KeyP: "interrupt",
     KeyN: "dusk",
@@ -746,6 +859,30 @@ export function createUI(game, world, mix) {
       e.preventDefault();
       if (!e.repeat && game.route !== "entry" && game.route !== "outcome")
         dispatch(game.route === "active-session" ? "interrupt" : "back");
+      return;
+    }
+    if (e.code === "Tab") {
+      const options = [
+        ...root.querySelectorAll('button:enabled,input,[tabindex="0"]'),
+      ].filter((x) => x.offsetWidth);
+      const current = options.indexOf(document.activeElement);
+      if (
+        options.length &&
+        (current < 0 ||
+          (e.shiftKey ? current === 0 : current === options.length - 1))
+      ) {
+        e.preventDefault();
+        options[e.shiftKey ? options.length - 1 : 0].focus();
+      }
+      return;
+    }
+    if (
+      pages.some((p) => p.route === game.route) &&
+      pages.some((p) => p.route === binds[e.code])
+    ) {
+      e.preventDefault();
+      if (!e.repeat)
+        dispatch(binds[e.code] === game.route ? "back" : binds[e.code]);
       return;
     }
     if (game.route !== "active-session") return;

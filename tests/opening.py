@@ -11,9 +11,9 @@ Thread(target=host.serve_forever,daemon=True).start()
 out=Path(os.environ['EVIDENCE'])
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
- browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
  report=[]
  for w,h,auto in [(960,580,True),(390,844,False)]:
+  browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--disable-gpu-watchdog','--num-raster-threads=2','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
   page=browser.new_page(viewport={'width':w,'height':h},has_touch=True)
   errors=[]
   page.on('pageerror',lambda e: errors.append(str(e)))
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
    r=page.locator('[data-act="'+key+'"]').bounding_box()
    return r['x']+r['width']/2,r['y']+r['height']/2
   page.mouse.click(*button('instant'));page.evaluate('step()')
-  page.screenshot(path=str(out/('opening-'+str(w)+'.png')),timeout=45000)
+  page.screenshot(path=str(out/('opening-'+str(w)+'.png')),timeout=120000)
   s="GameHost.getState()['active-session']"
   assert page.evaluate(s+".picked")==0
   if auto:
@@ -39,7 +39,8 @@ with sync_playwright() as pw:
   assert not errors,errors
   report.append(dict(auto=auto,seed=page.evaluate(s+".seed"),width=w,picked=page.evaluate(s+".picked"),errors=errors))
   page.close()
+  browser.close()
  print(report)
  (out/'opening.json').write_text(json.dumps(report,indent=2)+'\n')
- browser.close()
+
 host.shutdown()

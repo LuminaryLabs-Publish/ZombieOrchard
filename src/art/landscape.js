@@ -297,9 +297,41 @@ const RELIEF = [
   "hummocks",
   "shale",
 ];
+// Trace each compressed wheel line through its reserved lane. Quarter points
+// round the cart turns while the actual gate and event sockets stay fixed.
+// Curvature is bounded by the shoulder allowance, even beside the spur.
+function wornCourse(routes) {
+  const sample = lanes(
+    routes.map(({ id, width, points }) => {
+      if (id === "ring") return { id, width, points };
+      const path = [points[0]];
+      for (let i = 1; i < points.length - 1; i++) {
+        const [x, z] = points[i],
+          [a, b] = points[i - 1],
+          [c, d] = points[i + 1];
+        const reach = id === "spur" ? 1.55 : 1.18;
+        const u = Math.min(0.46, reach / Math.hypot(x - a, z - b));
+        const v = Math.min(0.46, reach / Math.hypot(c - x, d - z));
+        for (let k = 0; k <= 4; k++) {
+          const t = k / 4,
+            lead = u * (1 - t) ** 2,
+            trail = v * t * t;
+          path.push([
+            x + (a - x) * lead + (c - x) * trail,
+            z + (b - z) * lead + (d - z) * trail,
+          ]);
+        }
+      }
+      path.push(points.at(-1));
+      return { id, width, points: path };
+    }),
+  );
+  return sample;
+}
 export function surfaceAt(estate, index) {
   const survey = estate.land,
-    planned = estate.routes ? lanes(estate.routes) : null;
+    planned = estate.routes ? lanes(estate.routes) : null,
+    worn = planned ? wornCourse(estate.routes) : null;
   const mixSeed = (estate.seed ?? 917) >>> 0;
   const phase = ((mixSeed % 271) / 271) * TAU;
   const kind = index % 10,
@@ -357,12 +389,33 @@ export function surfaceAt(estate, index) {
     const e =
       sin(x * 0.88 + phase) * cos(z * 0.61) + 0.48 * sin(z * 1.8 + 0.52 * x);
     const cross = cos(1.33 * z - 0.43 * x + phase);
-    const bare = max(
-      1 - ease((lane - 0.39 + e * 0.22) / (width - 0.19)),
-      1 - ease((d - 1.42) / 1.62),
-    );
-    let rut = 1 - ease(abs(lane - 0.49) / 0.32),
-      rise;
+    let bare, rut, rise;
+    if (worn) {
+      // A beaten yard at the shrine gives way to two shallow wheel lines.
+      // The crown wears away at junctions. Fine oblique variation diffuses
+      // transitions in coarse grids, without drifting under the tree roots.
+      const wavex =
+        0.137 * sin(0.77 * z + 0.31 * x + phase) +
+        0.061 * cos(z * 2.6 + x * 0.59);
+      const wavez =
+        0.122 * cos(0.69 * x - 0.23 * z + phase) +
+        0.053 * sin(x * 2.48 - z * 0.77);
+      const pressure = worn(x + wavex, z + wavez);
+      const mottling = sin(3.26 * x + 0.39 * z) * cos(z * 2.55 + 0.49 * x);
+      const wornEdge = pressure + 0.17 * cross + 0.14 * e + 0.085 * mottling;
+      const laneMask = 1 - ease((wornEdge - 0.13) / (1.51 + 0.14 * cross));
+      const yard = 1 - ease((d - 1.31 + 0.22 * cross + 0.11 * mottling) / 2.12);
+      bare = max(laneMask, yard) * (1 - ease((lane - 0.79) / 0.92));
+      if (d < 2.6) bare = max(bare, yard);
+      const wheel = 1 - ease(abs(pressure - 0.49 - 0.047 * cross) / 0.36);
+      rut = wheel * (0.25 + 0.16 * cross + 0.055 * e) * ease((d - 2.63) / 2.34);
+    } else {
+      bare = max(
+        1 - ease((lane - 0.39 + e * 0.22) / (width - 0.19)),
+        1 - ease((d - 1.42) / 1.62),
+      );
+      rut = 1 - ease(abs(lane - 0.49) / 0.32);
+    }
     switch (cut) {
       case 0:
         rise = -rut * bare;

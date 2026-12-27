@@ -144,7 +144,7 @@ function landscapes(N) {
 }
 if (isMainThread) {
   const n = +(process.argv[2] || 500),
-    workers = Math.min(n, 6);
+    workers = Math.min(n, Math.max(1, Math.min(6, Number(process.env.ORCHARD_WORKERS) || 6)));
   const out = Array.from(
     { length: workers },
     (_, i) =>

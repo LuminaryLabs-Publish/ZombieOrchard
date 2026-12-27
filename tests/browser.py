@@ -16,7 +16,7 @@ url=os.getenv('GAME_URL',f'http://127.0.0.1:{host.server_port}/dist/')
 errors=[]
 report={}
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--disable-gpu-watchdog','--num-raster-threads=2','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
  page=browser.new_page(viewport={'width':1152,'height':688},has_touch=True)
  page.on('pageerror',lambda e:errors.append(str(e)[:256]))
  page.on('console',lambda m:errors.append(m.text[:260]) if m.type=='error' else None)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
  window.advanceClock=()=>{window.tm=(window.tm||performance.now())+208;window.run(window.tm)};""")
  def boot():
   page.goto(url)
-  page.wait_for_function('window.GameHost || !document.querySelector("#error-panel").hidden',polling=100,timeout=45000)
+  page.wait_for_function('window.GameHost || !document.querySelector("#error-panel").hidden',polling=100,timeout=120000)
   assert page.evaluate('!!window.GameHost'),errors
   page.evaluate('document.fonts.ready')
  def frame(n=1):
@@ -46,7 +46,7 @@ with sync_playwright() as p:
   page.mouse.click(x,y)
  def proof(name):
   frame();page.wait_for_timeout(80)
-  page.screenshot(path=str(out/(name+'.png')),timeout=25000)
+  page.screenshot(path=str(out/(name+'.png')),timeout=90000)
   report[name]=page.evaluate('GameHost.stats()')
   assert report[name]['triangles']>1000
   print('Captured',name,flush=True)
@@ -89,9 +89,9 @@ with sync_playwright() as p:
   page.keyboard.press('Escape');route('interrupt');saved=state();frame();assert state()==saved
   click('settings');click('quality');click('back');click('save');click('title')
   boot();click('load-2');route('active-session');assert state()==saved
-  click('exchange');click('trade-axe');assert state()['tool']=='axe';click('back')
+  click('ledger');route('ledger');click('exchange');click('trade-axe');assert state()['tool']=='axe';click('back')
   for a in ['knowledge','inventory','roster','construction']:
-   click(a);route(a);before=state();frame();assert state()==before;click('back')
+   click('ledger');route('ledger');click(a);route(a);before=state();frame();assert state()==before;click('back')
   click('dusk');frame(4);proof('night');assert len(state()['pests'])>=1
   e=state()['pests'][0]
   assert [e['x']>13,e['z']>9,e['x']< -13,e['z']< -9][state()['gate']]

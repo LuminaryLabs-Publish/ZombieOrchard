@@ -1004,9 +1004,22 @@ export function leg(s, p, b, a) {
     0.88,
     (j, a) => 0.011 * cos(3 * a - j * 0.87),
   );
-  s.bind(b["knee" + a]);
   if (a === 1 || enemy) {
+    // The patch sits over a leather band. Use the same thigh/shin weights
+    // as the trouser cloth so the upper edge stays attached at full flexion.
     s.finishType = "hide";
+    s.loft(
+      0x574733,
+      [
+        [0.476, 0.074, 0.077, x, 0.006],
+        [0.495, 0.076, 0.081, x, 0.007],
+        [0.521, 0.081, 0.084, x, 0.009],
+        [0.531, 0.081, 0.085, x, 0.009],
+      ],
+      10,
+      0.85,
+    );
+
     s.oval(
       enemy ? 0x65523f : 0x585952,
       x,
@@ -1031,6 +1044,7 @@ export function leg(s, p, b, a) {
         4,
       );
   }
+  s.bind(b["knee" + a]);
   s.finishType = "hide";
   s.loft(
     boot,

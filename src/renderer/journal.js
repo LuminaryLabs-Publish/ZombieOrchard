@@ -1,3 +1,5 @@
+import { valleyMap } from "./cartography.js";
+import { margin } from "./margins.js";
 import {
   facilities,
   target,
@@ -8,13 +10,85 @@ import {
   jobs,
   strains,
   mutations,
-  groupName,
 } from "../orchard/valley.js";
 const escape = (t) =>
   String(t)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+const cultivars = [
+  "Orchard seed stock",
+  "More golden apples",
+  "Double yield every fourth pick",
+  "Extra melee damage while holding two apples",
+];
+const marks = [
+  "M7 9L11 5L20 14L16 18ZM10 14L3 21L1 19L8 12 M7 4L10 1",
+  "M4 20L2 17L14 5L20 11L17 12L15 15L13 15L10 18L9 17ZM16 3L19 1L23 5L21 9",
+  "M11 9Q1 4 3 13Q5 23 12 20Q19 23 21 12Q22 4 12 9L10 3M14 5L18 2",
+  "M9 3H15V9H21V15H15V21H9V15H3V9H9Z",
+  "M12 3V20M5 6H19M5 6L1 15Q5 20 9 15L5 6M19 6L15 15Q19 20 23 15L19 6M8 21H16",
+  "M5 20L20 4M13 6L21 3L19 10L13 6M4 16L2 22L9 20M3 2Q22 4 22 21Z",
+];
+function register(v) {
+  return (
+    '<div class="locals">' +
+    roles
+      .map(
+        (name, i) =>
+          '<div class="' +
+          (v.roles.includes(i) ? "found" : "") +
+          '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+          marks[i] +
+          '"/></svg>' +
+          "<span><b>" +
+          name +
+          "</b><br>" +
+          jobs[i] +
+          "</span></div>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+export function departureNotes(s, r) {
+  if (!s.voyage) return "";
+  if (r === "roster")
+    return (
+      "<h3>Specialists at departure</h3>" +
+      register(s.voyage) +
+      (s.rescued >= 0
+        ? "<p>" +
+          roles[s.rescued] +
+          " rescued. Their work starts next expedition.</p>"
+        : "<p>Follow a lantern after the first night to rescue a specialist.</p>")
+    );
+  if (r === "inventory") {
+    const crop = s.voyage.crop;
+    return (
+      '<h3>Seed stock</h3><div class="seed-stock">' +
+      strains
+        .map(
+          (name, i) =>
+            '<span class="' +
+            (crop === i ? "found" : "") +
+            '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+            marks[2] +
+            '"/></svg><b>' +
+            name +
+            "</b></span>",
+        )
+        .join("") +
+      "</div><p><b>" +
+      strains[crop] +
+      "</b> · " +
+      cultivars[crop] +
+      ". Choose your seeds in the valley journal before setting out.</p>"
+    );
+  }
+  return "";
+}
+
 export function journal(game, tab, btn, back) {
   const v = game.valley,
     count = v.sites.filter(Boolean).length,
@@ -28,53 +102,22 @@ export function journal(game, tab, btn, back) {
       "item",
       disabled ? "disabled" : "",
     );
-  const nav = ["Map", "Works", "People", "Seeds"]
-    .map((label, i) => btn("tab-" + i, label, "", tab === i ? "selected" : ""))
+  const nav = game.product.ledger.valley
+    .map((label, i) =>
+      btn(
+        "tab-" + i,
+        label,
+        "",
+        tab === i ? "selected" : "",
+        'aria-pressed="' + (tab === i) + '"',
+      ),
+    )
     .join("");
   let body = "";
   if (tab === 0) {
-    const which = (i) =>
-      v.outbreak.includes(i)
-        ? "infected"
-        : v.sites[i]
-          ? "settled"
-          : i === home
-            ? "frontier"
-            : "empty";
-    const grid = Array.from(
-      { length: 3 },
-      (_, y) =>
-        '<div class="lineage"><small>' +
-        groupName(6 * y) +
-        '</small><div class="districts">' +
-        v.sites
-          .slice(y * 6, y * 6 + 6)
-          .map((rank, x) => {
-            const i = x + y * 6;
-            return btn(
-              "route-" + i,
-              "<strong>" +
-                (i + 1) +
-                "</strong><em>" +
-                (["", "I", "II", "III"][rank] || "·") +
-                "</em>",
-              "",
-              which(i) + (id === i ? " chosen" : ""),
-              'aria-label="' +
-                town(i) +
-                " " +
-                which(i) +
-                '" ' +
-                (i > home && home !== -1 ? "disabled" : ""),
-            );
-          })
-          .join("") +
-        "</div></div>",
-    ).join("");
     body =
-      '<div class="atlas">' +
-      grid +
-      "</div><p><b>Next · " +
+      valleyMap(game, btn) +
+      "<p><b>Next · " +
       town(id) +
       "</b> &nbsp; " +
       (v.outbreak.includes(id)
@@ -92,7 +135,7 @@ export function journal(game, tab, btn, back) {
             v.bank < 3 * v.sites[id],
           )
         : "") +
-      '<p class="dim">Gold marks the next farm. Green farms can be defended again. Defeat a red farm’s king for 2 extra timber.</p>' +
+      '<p class="dim">Choose a green farm to defend it again. Defeat a red farm’s king for 2 extra timber.</p>' +
       (v.works.includes(3)
         ? "<p>Caravan · +" +
           caravan(depart(v), true) +
@@ -121,20 +164,8 @@ export function journal(game, tab, btn, back) {
         .join("");
   } else if (tab === 2) {
     body =
-      '<p>Follow a lantern after the first night. A rescue lasts even if this orchard falls.</p><div class="locals">' +
-      roles
-        .map(
-          (r, i) =>
-            '<div class="' +
-            (v.roles.includes(i) ? "found" : "") +
-            '"><b>' +
-            r +
-            "</b><br>" +
-            jobs[i] +
-            "</div>",
-        )
-        .join("") +
-      "</div>";
+      "<p>Follow a lantern after the first night. A rescue lasts even if this orchard falls.</p>" +
+      register(v);
   } else {
     body =
       "<p>Gather five apples for one cutting. Rescue the orchardist and rebuild the nursery to breed new stock.</p>" +
@@ -145,12 +176,7 @@ export function journal(game, tab, btn, back) {
           return item(
             (known ? "crop-" : "graft-") + i,
             s,
-            [
-              "Orchard seed stock",
-              "More golden apples",
-              "Double yield every fourth pick",
-              "Extra melee damage while holding two apples",
-            ][i],
+            cultivars[i],
             active ? "Planted" : known ? "Plant" : i * 2 + " cuttings",
             active ||
               (!known &&
@@ -162,7 +188,7 @@ export function journal(game, tab, btn, back) {
         .join("");
   }
   return (
-    '<section class="panel valley"><header><div><small>' +
+    '<section class="panel book valley"><header><div><small>' +
     count +
     " / 18 farms · Year " +
     v.year +
@@ -174,12 +200,14 @@ export function journal(game, tab, btn, back) {
     v.stock +
     " cuttings &nbsp; · &nbsp; " +
     v.renown +
-    ' pts</div><div class="row">' +
+    ' pts</div><div class="tabs" role="group" aria-label="Valley pages">' +
     nav +
-    "</div>" +
+    '</div><article class="page" tabindex="0" aria-label="Valley journal">' +
     body +
     '<small role="status">' +
     escape(game.status || v.logs[0] || "Your first harvest awaits") +
-    "</small></section>"
+    "</small></article>" +
+    margin +
+    "</section>"
   );
 }

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zombie Orchard · Model workshop</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #242721;
+      color: #e9e1c6;
+      font: 14px/1.4 system-ui;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      height: 100dvh;
+    }
+    main {
+      position: relative;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      height: 100%;
+      width: 100%;
+      touch-action: none;
+    }
+    aside {
+      padding: 14px 21px;
+      background: #1e231e;
+      overflow: auto;
+    }
+    h1 {
+      font: italic 700 30px/1 Georgia;
+      margin: 6px 0 20px;
+      color: #fff3ca;
+    }
+    small {
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #d0a76d;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 3px;
+    }
+    input,
+    button,
+    select {
+      width: 100%;
+      font: inherit;
+      color: #faf6da;
+      border: 1px solid #706945;
+      background: #373d30;
+      padding: 6px 4px;
+      border-radius: 5px;
+      accent-color: #b78b48;
+    }
+    button {
+      cursor: pointer;
+      background: #673726;
+      border-color: #b37e4e;
+    }
+    button:hover {
+      background: #91442e;
+    }
+    input[type="checkbox"] {
+      width: auto;
+    }
+    output {
+      font: 13px/1.6 monospace;
+      letter-spacing: 0.01em;
+      white-space: pre-wrap;
+    }
+    fieldset {
+      margin: 8px 0 14px;
+      border: 1px solid #565540;
+      padding: 8px 10px;
+    }
+    fieldset label {
+      display: block;
+    }
+    #signature {
+      position: absolute;
+      top: 24px;
+      left: 26px;
+      font: 24px Georgia;
+      text-shadow: #000 0 2px 6px;
+    }
+    #info {
+      position: absolute;
+      bottom: 12px;
+      left: 20px;
+      right: 20px;
+      pointer-events: none;
+      background: #151913b0;
+      padding: 7px 13px;
+      border-radius: 5px;
+      max-width: max-content;
+    }
+    @media (max-width: 760px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 48dvh 52dvh;
+      }
+      #signature {
+        font-size: 18px;
+        top: 10px;
+      }
+      #info {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <main>
+    <canvas
+      id="stage"
+      aria-label="Orchard model and material inspection"
+    ></canvas>
+    <div id="signature">Opening workshop…</div>
+    <div id="info" role="status"></div>
+  </main>
+  <aside>
+    <small>Zombie Orchard</small>
+    <h1>Model workshop</h1>
+    <section>
+      <label>Family<select id="family"></select></label>
+      <label
+        >Design index<input
+          type="number"
+          id="index"
+          min="0"
+          max="99"
+          value="15"
+      /></label>
+      <label
+        >Farm seed<input
+          type="number"
+          id="seed"
+          min="1"
+          max="4294967295"
+          value="62335"
+      /></label>
+      <label>Site<select id="site"></select></label>
+      <label>Camera<select id="camera"></select></label>
+      <label>Surface<select id="pass"></select></label>
+      <label>Weather<select id="weather"></select></label>
+      <label>Pose<select id="pose"></select></label>
+      <label>Tool<select id="tool"></select></label>
+      <label
+        >Zoom<input
+          type="range"
+          id="zoom"
+          min=".45"
+          max="4"
+          step=".05"
+          value="1"
+      /></label>
+    </section>
+    <fieldset>
+      <legend>Staging</legend>
+      <label><input type="checkbox" id="scale" /> Keeper for scale</label>
+      <label><input type="checkbox" id="farm" /> Place on farm</label>
+      <label><input type="checkbox" id="lean" /> Low detail if available</label>
+      <label><input type="checkbox" id="flood" /> Flooded crossing</label>
+      <label><input type="checkbox" id="freeze" checked /> Hold frame</label>
+      <label
+        >Time in seconds<input
+          type="range"
+          id="clock"
+          min="0"
+          max="8"
+          step=".01"
+          value="0"
+      /></label>
+    </fieldset>
+    <fieldset>
+      <legend>Local recipe</legend>
+      <div id="controls"></div>
+    </fieldset>
+    <section>
+      <button id="reset">Reset cuts</button
+      ><button id="save">Save review</button>
+    </section>
+    <output id="report"></output>
+  </aside>
+  <script type="module" src="workshop.js"></script>
+</html>
