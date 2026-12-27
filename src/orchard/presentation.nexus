@@ -1,0 +1,11 @@
+{
+ "id":"orchard-presentation","version":"1","inputs":{"brief":"object"},
+ "steps":[
+  {"id":"motion","use":"orchard.motion","version":"1","bind":{"brief":"input.brief"}},
+  {"id":"camera","use":"orchard.camera","version":"1","bind":{"motion":"motion.strides"}},
+  {"id":"weather","use":"orchard.weather","version":"1","bind":{"brief":"input.brief"}},
+  {"id":"response","use":"orchard.responses","version":"1","bind":{"brief":"input.brief","weather":"weather.climate"}}
+ ],
+ "outputs":{"strides":"object","focus":"object","climate":"object","effects":"object"},
+ "publish":{"strides":"motion.strides","focus":"camera.focus","climate":"weather.climate","effects":"response.effects"}
+}

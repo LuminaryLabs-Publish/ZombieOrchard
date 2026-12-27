@@ -1,0 +1,45 @@
+{
+  "seeds": 50000,
+  "sites": [
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2778,
+    2777,
+    2777,
+    2777,
+    2777
+  ],
+  "navigation": 50000,
+  "trees": 2157587,
+  "gates": 200000,
+  "legacy": 100,
+  "replays": 18,
+  "reserveUses": 0,
+  "fordScenarios": 55,
+  "approachFailures": 0,
+  "obstructions": 0,
+  "initial100": {
+    "misalignedGates": 0,
+    "trunkCentersNearPath": 0,
+    "trees": 4287
+  },
+  "maximumGradeBetweenAnchors": 0.17113202817350742,
+  "maximumGroundDeviation": 0.009196544871155829,
+  "minimumLaneEdgeToTrunkCenter": 0.530006226268618,
+  "treeRange": [
+    34,
+    49
+  ],
+  "legacyDigest": "92b45ae605356ad899d16315f4e56f01520191fc5c1d91bb73226437667414a3"
+}

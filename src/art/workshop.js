@@ -1,3 +1,5 @@
+import { parameters, surfaces } from "./surfaces.js";
+import { Box3, Vector3 } from "../vendor/three.js";
 import { figure } from "./figures.js";
 import { scenery } from "./scenery.js";
 import { fieldModel } from "./field.js";
@@ -41,32 +43,59 @@ export function measure(root) {
 export function workshop(clock, { audit = false } = {}) {
   clock.wet ??= { value: 0 };
   let data, keys;
-  const cache = new Map();
+  const cache = new Map(),
+    edits = new Map();
+  let finishes;
   function make({ id, index, family }) {
-    return family === "actor"
-      ? figure(id, index)
-      : family === "scenery"
-        ? scenery(id, index)
-        : fieldModel(id, index, data, clock);
+    const controls = edits.get(id + index) ?? finishes[id].controls;
+    const root =
+      family === "actor"
+        ? figure(id, index)
+        : family === "scenery"
+          ? scenery(id, index, controls)
+          : fieldModel(id, index, data, clock);
+    root.scale.set(controls.width, controls.height, controls.width);
+    if (controls.exposure !== 1) {
+      // Never modify a material shared by another recipe.
+      root.traverse((mesh) => {
+        if (!mesh.isMesh || !mesh.material.color) return;
+        mesh.geometry = mesh.geometry.clone();
+        const color = mesh.geometry.attributes.color;
+        if (!color) return;
+        for (let i = 0; i < color.count; i++) {
+          color.setXYZ(
+            i,
+            color.getX(i) * controls.exposure,
+            color.getY(i) * controls.exposure,
+            color.getZ(i) * controls.exposure,
+          );
+        }
+      });
+    }
+    return root;
+  }
+  function forget(root) {
+    root.traverse((m) => {
+      m.geometry?.dispose();
+      m.skeleton?.dispose();
+      if (m.material?.userData?.orchardLocal) m.material.dispose();
+    });
   }
   function release() {
-    for (const root of cache.values())
-      root.traverse((m) => {
-        m.geometry?.dispose();
-        m.skeleton?.dispose();
-        if (m.material?.userData?.orchardLocal) m.material.dispose();
-      });
+    for (const root of cache.values()) forget(root);
     cache.clear();
   }
   const operation = {
     id: "orchard.sculpt",
     version: "1",
-    revision: "orchard-models-3",
+    revision: "living-orchard-models-4",
     pure: false,
-    inputs: { collection: "object" },
+    inputs: { collection: "object", finishes: "object" },
     outputs: { manifest: "object" },
-    execute({ collection }) {
+    execute({ collection, finishes: palette }) {
       release();
+      finishes = palette;
+      edits.clear();
       data = collection;
       keys = new Map();
       const manifest = {};
@@ -87,6 +116,62 @@ export function workshop(clock, { audit = false } = {}) {
   };
   return {
     operation,
+    operations: [surfaces, operation],
+    // Edits affect a single local preview. Never invalidate a gameplay receipt
+    // or silently resize an obstacle in an active expedition.
+    edit(id, index, values = {}) {
+      const key = id + index;
+      if (!keys.has(key)) throw Error("Unknown recipe " + key);
+      const controls = parameters(id, { ...finishes[id].controls, ...values });
+      if (cache.has(key)) forget(cache.get(key));
+      cache.delete(key);
+      edits.set(key, controls);
+      return this.inspect(id, index);
+    },
+    inspect(id, index) {
+      const key = id + index,
+        root = this.copy(key),
+        recipe = keys.get(key);
+      const signature = measure(root);
+      const b = new Box3().setFromObject(root, true);
+      const parts = [];
+      root.traverseVisible((mesh) => {
+        if (!mesh.isMesh) return;
+        const g = mesh.geometry,
+          m = mesh.material;
+        const d = {
+          name: mesh.name || m.name || id,
+          kind: m.type,
+          triangles: (g.index?.count ?? g.attributes.position.count) / 3,
+        };
+        if (g.userData.leanCount) d.leanTriangles = g.userData.leanCount / 3;
+        if (m.roughness !== undefined) d.roughness = m.roughness;
+        if (m.metalness !== undefined) d.metalness = m.metalness;
+        parts.push(d);
+      });
+      const sockets = (root.userData.fruitSockets ?? []).map((v) =>
+        new Vector3(...v).multiply(root.scale).toArray(),
+      );
+      const placements =
+        data.estate.props
+          ?.filter((p) => p.kind === id && p.variant === index)
+          .map((p) => [p.x, p.z]) ?? [];
+      const meta = {
+        ...recipe,
+        ...signature,
+        source: operation.revision,
+        profile: finishes[id].material,
+        controls: { ...(edits.get(key) ?? finishes[id].controls) },
+        bounds: { min: b.min.toArray(), max: b.max.toArray() },
+        size: b.getSize(new Vector3()).toArray(),
+        sockets,
+        parts,
+        placements,
+        seed: data.estate.seed,
+      };
+      root.getObjectByName("actor-surface")?.skeleton?.dispose();
+      return meta;
+    },
     reset(estate) {
       release();
       data = { ...data, estate };

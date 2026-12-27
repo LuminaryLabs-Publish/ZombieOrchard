@@ -1,7 +1,10 @@
+import { groundHeight } from "../orchard/land.js";
+import { footing } from "../orchard/rules.js";
+import { veil, fadeLeaves } from "./atmosphere.js";
 import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
-import { framePlay, focusOn } from "./camera.js";
+import { framePlay, focusOn, travelCamera } from "./camera.js";
 import * as T from "../vendor/three.js";
 import { pose } from "../art/figures.js";
 
@@ -43,6 +46,15 @@ export function createWorld(canvas, game, studio, clock) {
   const scene = new T.Scene(),
     menuCam = new T.PerspectiveCamera(37, 1, 0.08, 155),
     cam = new T.OrthographicCamera(-16, 16, 12, -12, 0.1, 150);
+  const atmosphere = veil(scene, product.climate, clock),
+    follow = travelCamera(product.focus);
+  let signal = { zoom: 1, grain: 0 },
+    sample = null,
+    lastRoute = "",
+    action = "",
+    until = 0;
+  const tint = new T.Color();
+  const height = (x, z) => groundHeight(estate, x, z, sample);
   const horizon = sky(night, clock);
   scene.add(horizon);
   scene.fog = new T.FogExp2(0xffba77, 0.037);
@@ -118,7 +130,7 @@ export function createWorld(canvas, game, studio, clock) {
       }
       if (p.kind === "lantern") {
         const flare = makeGlow(0xffac38, 2.7);
-        flare.position.set(p.x, 1.86, p.z);
+        flare.position.set(p.x, p.y + 1.86, p.z);
         glows.push(flare);
         props.add(flare);
       }
@@ -135,6 +147,12 @@ export function createWorld(canvas, game, studio, clock) {
         sample.material,
         list.length,
       );
+      if (sample.name === "tree.canopy") {
+        m.material = fadeLeaves(sample.material);
+        m.userData.canopy = true;
+        for (let i = 0; i < list.length; i++)
+          m.setColorAt(i, tint.setScalar(0));
+      }
       m.castShadow = sample.castShadow;
       if (sample.customDepthMaterial)
         m.customDepthMaterial = sample.customDepthMaterial;
@@ -146,8 +164,8 @@ export function createWorld(canvas, game, studio, clock) {
         item.sphere = sample.geometry.boundingSphere
           .clone()
           .applyMatrix4(item.mat);
-        if (item.p.kind === "tree") {
-          item.shrunk = item.mat.clone().scale(new T.Vector3(0.68, 0.48, 0.68));
+        if (m.userData.canopy) {
+          item.fade = 0;
           trees.push(item);
         }
       }
@@ -290,6 +308,7 @@ export function createWorld(canvas, game, studio, clock) {
     for (const f of fallen) remove(f.model);
     fallen.length = 0;
     props.traverse((o) => {
+      if (o.userData.canopy) o.material.dispose();
       o.isInstancedMesh && o.dispose();
       if (o.isSprite || o.parent?.userData?.fieldLocal) o.material?.dispose();
     });
@@ -308,6 +327,19 @@ export function createWorld(canvas, game, studio, clock) {
     baskets = makeBaskets();
     lastTitle = null;
     quality = "";
+  }
+  for (const [name, motion] of [
+    ["pick", "harvest"],
+    ["gold", "harvest"],
+    ["build", "repair"],
+  ]) {
+    game.listen(name, ({ payload }) => {
+      const p = game.view().player;
+      if (Math.hypot(p.x - payload.x, p.z - payload.z) < 2.7) {
+        action = motion;
+        until = t + product.strides[motion];
+      }
+    });
   }
   game.listen("hurt", () => (shake = 0.18));
   game.listen("kill", (evt) => {
@@ -334,7 +366,7 @@ export function createWorld(canvas, game, studio, clock) {
       rings.push(item);
       marks.add(item);
     }
-    item.position.set(x, y, z);
+    item.position.set(x, y + height(x, z), z);
     item.scale.setScalar(r);
     item.material.color.set(col);
     item.material.opacity = opacity;
@@ -342,7 +374,7 @@ export function createWorld(canvas, game, studio, clock) {
     item.geometry.setDrawRange(0, arc ? 144 : 288);
     return item;
   }
-  function updateRun(s) {
+  function updateRun(s, dt, reset) {
     let shadowCount = 0;
     for (const v of [
       s.player,
@@ -351,7 +383,7 @@ export function createWorld(canvas, game, studio, clock) {
       ...s.built,
       ...s.fruit,
     ]) {
-      tmp.position.set(v.x, 0.01, v.z);
+      tmp.position.set(v.x, height(v.x, v.z) + 0.024, v.z);
       tmp.rotation.set(-Math.PI / 2, 0, 0);
       tmp.scale.setScalar(v.tree != null ? 1.27 : v.max ? 2.1 : 1.72);
       tmp.updateMatrix();
@@ -374,15 +406,46 @@ export function createWorld(canvas, game, studio, clock) {
         actorLayer.add(o);
         actors.set(key, o);
       }
-      o.position.set(v.x, 0, v.z);
+      o.position.set(
+        v.x,
+        key === "stream" ? groundHeight(estate, v.x, v.z) : height(v.x, v.z),
+        v.z,
+      );
       o.rotation.y = v.yaw || 0;
       return o;
     }
     function body(key, kind, v, index) {
       const o = get(key, kind, v, index);
+      const walk = (o.userData.stride ??= {
+        x: v.x,
+        z: v.z,
+        distance: 0,
+        blend: 0,
+      });
+      const d = reset ? 0 : Math.hypot(v.x - walk.x, v.z - walk.z);
+      const moved = d > 0.00001 && d < product.strides.resetMetres;
+      if (moved) walk.distance += d;
+      walk.x = v.x;
+      walk.z = v.z;
+      walk.blend = mix(
+        walk.blend,
+        moved ? 1 : 0,
+        1 - Math.exp(-product.strides.blendRate * dt),
+      );
+      const task =
+        v === p && t < until ? action : footing(s, v) < 1 ? "wade" : "";
       pose(o, {
         time: t,
-        moving: !!v.moving,
+        distance: walk.distance,
+        speed: dt && moved ? d / dt : 0,
+        blend: walk.blend,
+        ground: height,
+        action: task,
+        actionT:
+          task && task !== "wade"
+            ? clamp(1 - (until - t) / product.strides[task], 0, 1)
+            : 0,
+        moving: moved || walk.blend > 0.03,
         attack: (v.swing || 0) / 0.33,
         hurt: Math.min(1, (v.hurt || 0) * 4),
         tool: v === p ? s.tool : "branch",
@@ -459,7 +522,9 @@ export function createWorld(canvas, game, studio, clock) {
         );
       tmp.position.set(
         a.x,
-        (high ? 1.34 : 0.23) + 0.07 * Math.sin(clock.value * 2 + a.id),
+        height(a.x, a.z) +
+          (high ? 1.34 : 0.23) +
+          0.07 * Math.sin(clock.value * 2 + a.id),
         a.z,
       );
       tmp.rotation.set(0, clock.value * 1.25 + a.id, 0);
@@ -550,7 +615,8 @@ export function createWorld(canvas, game, studio, clock) {
           attack: 0,
           hurt: 0,
         });
-        f.model.position.y = -ratio * ratio;
+        f.model.position.y =
+          height(f.model.position.x, f.model.position.z) - ratio * ratio;
       }
     }
     for (let i = marks.userData.index; i < rings.length; i++)
@@ -558,29 +624,39 @@ export function createWorld(canvas, game, studio, clock) {
     let count = 0;
     for (const pt of game.particles()) {
       tmp.position.fromArray(pt.position);
-      tmp.scale.setScalar((1 - pt.ageTicks / pt.lifetimeTicks) * 0.125);
+      const effect = product.effects[pt.emitterId];
+      tmp.position.y += height(tmp.position.x, tmp.position.z);
+      tmp.scale.setScalar(
+        (1 - pt.ageTicks / pt.lifetimeTicks) * (effect?.size ?? 0.108),
+      );
+      if (pt.emitterId === "build" || pt.emitterId === "cut")
+        tmp.scale.x *= 2.3;
+      if (pt.emitterId === "splash") tmp.scale.y *= 2;
       tmp.rotation.set(t, pt.position[0], t * 2);
       tmp.updateMatrix();
       flash.setMatrixAt(count, tmp.matrix);
-      flash.setColorAt(
-        count++,
-        new T.Color(
-          { hurt: 0xff573a, kill: 0xc4fe51, pick: 0xff9f49 }[pt.emitterId] ||
-            0xffea83,
-        ),
-      );
+      flash.setColorAt(count++, tint.set(effect?.color ?? 0xffea83));
     }
     flash.count = count;
     flash.instanceMatrix.needsUpdate = true;
     if (flash.instanceColor) flash.instanceColor.needsUpdate = true;
+    const decay = 1 - Math.exp(-product.focus.canopyFade * dt);
     for (const tr of trees) {
-      const v = tr.p;
-      tr.small = [p, ...s.pests].some(
-        (a) =>
-          Math.abs(v.x - a.x) < 1.26 &&
-          v.z - a.z > -0.55 &&
-          v.z - a.z < (a === p ? 3.15 : 2.1),
-      );
+      const v = tr.p,
+        margin = tr.obscured ? 0.22 : 0;
+      const over = (a, depth) =>
+        Math.abs(v.x - a.x) < 1.42 + margin &&
+        v.z - a.z > -0.68 - margin &&
+        v.z - a.z < depth + margin;
+      const player = over(p, 3.18);
+      tr.obscured =
+        player ||
+        s.pests.some((a) => over(a, 2.36));
+      const end = player ? 0.83 : tr.obscured ? 0.48 : 0;
+      tr.fade =
+        reset || opts.reduced || Math.abs(tr.fade - end) < 0.003
+          ? end
+          : mix(tr.fade, end, decay);
     }
   }
   // Compact visible instances in their original material batches. Include
@@ -611,7 +687,15 @@ export function createWorld(canvas, game, studio, clock) {
           item.slot = -1;
           continue;
         }
-        const transform = !isTitle && item.small ? item.shrunk : item.mat;
+        if (m.userData.canopy) {
+          const alpha = isTitle ? 0 : item.fade;
+          if (item.slot !== count || item.previousAlpha !== alpha) {
+            m.setColorAt(count, tint.setScalar(alpha));
+            m.instanceColor.needsUpdate = true;
+            item.previousAlpha = alpha;
+          }
+        }
+        const transform = item.mat;
         if (item.slot !== count || item.last !== transform) {
           item.slot = count;
           item.last = transform;
@@ -630,12 +714,18 @@ export function createWorld(canvas, game, studio, clock) {
       estate = product.estate;
       refresh();
     }
-    const s = game.view(),
+    const s = (sample = game.presentation()),
       p = s.player,
       isTitle =
         ["entry", "run-setup", "session-select"].includes(game.route) ||
         (["preferences", "journal"].includes(game.route) && lastTitle);
     const transition = lastTitle !== isTitle;
+    const changedRoute = game.route !== lastRoute;
+    lastRoute = game.route;
+    if (transition) {
+      until = 0;
+      action = "";
+    }
     if (!opts.reduced) t += dt;
     else if (game.route === "active-session") t = s.frame / 30;
     clock.value = opts.reduced ? 0 : t;
@@ -644,7 +734,16 @@ export function createWorld(canvas, game, studio, clock) {
       h = canvas.clientHeight,
       aspect = w / h,
       compact = w < game.compact;
-    if (w !== W || h !== H || quality !== opts.quality) {
+    const resized = w !== W || h !== H || quality !== opts.quality;
+    signal = follow(p, dt, opts, {
+      reset: transition || changedRoute || resized,
+      play: game.route === "active-session",
+      danger:
+        s.pests.some((a) => dist(p, a) < 4.6) ||
+        Math.abs(p.x) > 16 ||
+        Math.abs(p.z) > 12,
+    });
+    if (resized) {
       quality = opts.quality;
       W = w;
       H = h;
@@ -665,6 +764,10 @@ export function createWorld(canvas, game, studio, clock) {
       menuCam.updateProjectionMatrix();
 
       Object.assign(cam, framePlay(w, h, product.camera, compact));
+      cam.updateProjectionMatrix();
+    }
+    if (cam.zoom !== signal.zoom) {
+      cam.zoom = signal.zoom;
       cam.updateProjectionMatrix();
     }
     if (transition) {
@@ -690,6 +793,7 @@ export function createWorld(canvas, game, studio, clock) {
     const snow = weather === "frost";
     clock.wet.value = rain ? 0.95 : snow ? 0.65 : 0.22 + n * 0.22;
     setFarmAtmosphere(clock.value, clock.wet.value);
+    atmosphere(estate, p, n, rain, snow, opts, signal.grain, isTitle);
     shower.visible = (rain || snow) && !opts.reduced;
     if (shower.visible) {
       shower.material.size = snow ? 0.1 : 0.052;
@@ -699,7 +803,7 @@ export function createWorld(canvas, game, studio, clock) {
         a.setY(i, y < 0 ? y + 9 : y);
       }
       a.needsUpdate = true;
-      shower.position.x = Math.sin(t * 0.85) * 0.55;
+      shower.position.x = Math.sin(t * 0.85) * product.climate.wind[0];
     }
     scene.fog.density = isTitle ? 0.032 : rain ? 0.015 : 0.008;
     scene.fog.color.copy(color(0xa1a8a7, 0x172841, n));
@@ -752,17 +856,19 @@ export function createWorld(canvas, game, studio, clock) {
           tool: "axe",
         });
     } else {
-      updateRun(s);
+      updateRun(s, dt, transition || changedRoute || resized);
       const angle = (product.camera.elevation * Math.PI) / 180;
       const [x, , z] = focusOn(p, cam);
       focus.lerp(
-        vec.set(x, 0, z),
-        transition || opts.reduced ? 1 : 1 - Math.exp(-dt * 10),
+        vec.set(x, height(p.x, p.z) * 0.55, z),
+        transition || changedRoute || resized || opts.reduced
+          ? 1
+          : 1 - Math.exp(-dt * product.focus.follow),
       );
       shake = Math.max(0, shake - dt);
       cam.position.set(
         focus.x + (opts.reduced ? 0 : shake * Math.sin(99 * t)),
-        Math.sin(angle) * 36,
+        focus.y + Math.sin(angle) * 36,
         focus.z + Math.cos(angle) * 36,
       );
       cam.lookAt(focus);
@@ -786,6 +892,17 @@ export function createWorld(canvas, game, studio, clock) {
     },
     stats: () => ({
       ...renderer.info.render,
+      travel: {
+        ...signal,
+        x: sample?.player.x,
+        z: sample?.player.z,
+        y: actors.get("keeper")?.position.y,
+        focusX: focus.x,
+        focusZ: focus.z,
+        clock: t,
+        canopies: trees.filter((v) => v.fade > 0.1).length,
+        particles: flash.count,
+      },
       models: studio.size(),
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,

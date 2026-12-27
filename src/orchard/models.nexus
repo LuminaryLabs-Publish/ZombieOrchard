@@ -1,7 +1,10 @@
 {
- "id":"orchard-model-workshop","version":"1",
+ "id":"orchard-model-workshop","version":"2",
  "inputs":{"collection":"object"},
- "steps":[{"id":"workshop","use":"orchard.sculpt","version":"1","bind":{"collection":"input.collection"}}],
- "outputs":{"manifest":"object"},
- "publish":{"manifest":"workshop.manifest"}
+ "steps":[
+    {"id":"materials","use":"orchard.surfaces","version":"1","bind":{"collection":"input.collection"}},
+    {"id":"workshop","use":"orchard.sculpt","version":"1","bind":{"collection":"input.collection","finishes":"materials.finishes"}}
+ ],
+ "outputs":{"manifest":"object","finishes":"object"},
+ "publish":{"manifest":"workshop.manifest","finishes":"materials.finishes"}
 }

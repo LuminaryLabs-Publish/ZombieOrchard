@@ -51,7 +51,15 @@ function play(seed, mode, tactic) {
   }
   const results = { solved: 0 };
   for (let d = 1; d <= 5 && !s.ended; d++) {
-    if (tactic === "fortify" && d === 1) buy("turret");
+    if (tactic === "fortify" && d === 1) {
+      // A future stream bed is reserved even on day one. Walk to the
+      // eastern approach before building if the southern pad is flooded.
+      if (field.itinerary.some((o) => o.kind === "ford" && o.z === 4)) {
+        for (let t = 0; t < 11; t++) step(1, 0);
+        for (let t = 0; t < 10; t++) step(0, -1);
+      }
+      assert(buy("turret"), s.message);
+    }
     if (tactic === "crew" && s.hands.length < 3) buy("hire");
     if (tactic === "harvest" || tactic === "crew") {
       const o = opportunity(s);
@@ -122,7 +130,9 @@ function landscapes(N) {
         Math.hypot(t.x, t.z) >= 5.6 && Math.abs(t.x) < 17 && Math.abs(t.z) < 13,
       );
     }
-    assert.deepEqual(grow(seed, i % 18).trees[0], { x: 0, z: 5.75 });
+    assert.deepEqual(f.trees[0], { x: seed & 1 ? 1.7 : -1.7, z: 5.76 });
+    if (i % 100 === 0)
+      assert.deepEqual(grow(seed, i % 18, 3).trees[0], { x: 0, z: 5.75 });
     if (i % 100 === 0) assert.deepEqual(f, grow(seed, i % 18));
   }
   for (const n of [0, 1, 25, 26, 52, 100]) {

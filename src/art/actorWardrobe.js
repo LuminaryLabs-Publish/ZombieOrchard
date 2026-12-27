@@ -1054,6 +1054,33 @@ export function leg(s, p, b, a) {
     0.88,
   );
   s.bind(b["ankle" + a]);
+  // Stitched toe welt and heel counter follow the ankle, distinct from the
+  // shaft which follows the shin. The sole remains flat on its contact plane.
+  for (const side of [-1, 1]) {
+    const edge = x + side * 0.073;
+    s.cord(
+      enemy ? 0x64503a : 0x9f7048,
+      [
+        [edge, 0.035, 0.048],
+        [edge, 0.036, 0.118],
+        [x + side * 0.063, 0.037, 0.162],
+        [x + side * 0.046, 0.037, 0.187],
+        [x, 0.036, 0.204],
+      ],
+      0.0034,
+      4,
+    );
+    s.cord(
+      0x604736,
+      [
+        [x + side * 0.059, 0.04, -0.039, 0.005],
+        [x + side * 0.053, 0.087, -0.043, 0.006],
+        [x + side * 0.044, 0.106, -0.039, 0.004],
+      ],
+      0.004,
+      4,
+    );
+  }
   s.loft(
     boot,
     [

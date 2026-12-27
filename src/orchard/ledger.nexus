@@ -1,0 +1,11 @@
+{
+  "id": "orchard-ledger", "version": "1",
+  "inputs": {"brief": "object"},
+  "steps": [
+    {"id":"atlas","use":"orchard.cartography","version":"1","bind":{"brief":"input.brief"}},
+    {"id":"walker","use":"orchard.margin-zombie","version":"1","bind":{"brief":"input.brief"}},
+    {"id":"bindery","use":"orchard.ledger","version":"1","bind":{"atlas":"atlas.map","walker":"walker.rig"}}
+  ],
+  "outputs": {"ledger":"object"},
+  "publish": {"ledger":"bindery.ledger"}
+}

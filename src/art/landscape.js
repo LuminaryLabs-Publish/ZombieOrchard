@@ -1,6 +1,7 @@
 // Hills and field use the same climate palette. Geometry and surface
 // weights vary between estates. X/Z are world metres throughout this producer.
 import * as T from "../vendor/three.js";
+import { drainage, elevation, lanes } from "../orchard/land.js";
 import { random } from "../orchard/factory.js";
 
 const { sin, cos, abs, min, max, floor, exp, sqrt, PI } = Math;
@@ -35,7 +36,7 @@ function climate(estate) {
 function mineralMap() {
   // RG: micro-normal XZ, B: aggregate and cavity, A: organic pigment.
   // Periodic interpolation in every octave removes tile-edge discontinuities.
-  const n = 256,
+  const n = 384,
     rand = random(93012),
     data = Float32Array.from({ length: n * n }, () => rand());
   const texels = new Uint8Array(n * n * 4),
@@ -92,7 +93,7 @@ function mineralMap() {
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
-  map.anisotropy = 2;
+  map.anisotropy = 4;
   map.needsUpdate = true;
   return map;
 }
@@ -169,7 +170,7 @@ function floorMap() {
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
-  map.anisotropy = 2;
+  map.anisotropy = 4;
   map.needsUpdate = true;
   return map;
 }
@@ -182,7 +183,7 @@ function soilMaterial(clock, table) {
   });
   surface.name = "Sod, wheel ruts and rain";
   surface.userData.orchardLocal = true;
-  surface.customProgramCacheKey = () => "orchard-soil-v3";
+  surface.customProgramCacheKey = () => "orchard-soil-v4";
   surface.onBeforeCompile = (shader) => {
     shader.uniforms.orchardMineral = { value: (mineral ??= mineralMap()) };
     shader.uniforms.orchardUnderstory = { value: (groundCover ??= floorMap()) };
@@ -220,10 +221,10 @@ function soilMaterial(clock, table) {
        vec4 coverB=texture2D(orchardUnderstory,R*vMetres*.145+.016*humus.a);
        vec4 thatch=mix(coverA,coverB,smoothstep(.26,.72,sod.a));
        float rut=clamp(vSoil.x*1.38+.25*(humus.a-.6),0.,1.);
-       float mud=smoothstep(.18,.77,vSoil.y+.86*(humus.a-.5)+.42*(grit.b-.42)+.18*(thatch.b-.48));
+       float mud=smoothstep(.14,.75,vSoil.y+.60*(humus.a-.5)+.33*(grit.b-.42)+.18*(thatch.b-.48));
        float lowland=.50*vSoil.z+.35*sod.a+.15*humus.a;
        float moisture=clamp(orchardTable*.72+orchardRain*.88,0.,1.);
-       float pool=smoothstep(.84-.27*moisture,.91-.27*moisture,lowland+.14*(humus.b-.45)+.09*(grit.b-.41))*moisture;
+       float pool=smoothstep(.82-.27*moisture,.91-.26*moisture,lowland+.14*(humus.b-.45)+.09*(grit.b-.41))*moisture;
        float stone=smoothstep(.51,.71,grit.b+.12*(sod.b-.51));
        float speckle=.18+grit.b*.59+humus.b*.63+sod.a*.58;
        vec3 dirt=diffuseColor.rgb*speckle*(.76+.47*humus.a);
@@ -234,9 +235,12 @@ function soilMaterial(clock, table) {
        float fallMask=clamp(coverA.a+coverB.a*.49,0.,1.);
        dirt=mix(dirt,dryLeaf,fallMask*(1.-.56*mud)*(.33+.82*humus.a));
        dirt=mix(dirt,vec3(.15,.151,.144)*speckle,stone*(.06+.32*mud));
-       dirt=mix(dirt,dirt*vec3(.61,.69,.73),moisture*(.54+.36*mud));
+       // Dusty sun-bleached clay between the wheel ruts, drier than the verge.
+       float crown=mud*(1.-rut)*(.48+.41*humus.b);
+       dirt=mix(dirt,vec3(.19,.126,.071)*(.52+grit.b+sod.a*.46),crown*.56);
+       dirt=mix(dirt,dirt*vec3(.58,.63,.72),moisture*(.54+.36*mud));
        diffuseColor.rgb=mix(dirt,dirt*.22+vec3(.026,.041,.061),pool);
-       diffuseColor.rgb*=1.-.33*rut;
+       diffuseColor.rgb*=1.-.40*rut;
     `,
         )
         .replace(
@@ -293,16 +297,21 @@ const RELIEF = [
   "hummocks",
   "shale",
 ];
-function surfaceAt(estate, index) {
+export function surfaceAt(estate, index) {
+  const survey = estate.land,
+    planned = estate.routes ? lanes(estate.routes) : null;
   const mixSeed = (estate.seed ?? 917) >>> 0;
   const phase = ((mixSeed % 271) / 271) * TAU;
   const kind = index % 10,
     cut = floor(index / 10) % 7;
   const [X, Z] = estate.extent || [18, 14];
   const biome = estate.biome;
-  const width = 0.99 + 0.12 * cos(phase) + 0.08 * (kind % 3);
+  const width = planned
+    ? 1.15 + 0.045 * cos(phase + kind)
+    : 0.99 + 0.12 * cos(phase) + 0.08 * (kind % 3);
   const bend = biome === "river" ? 1.65 : biome === "hedge" ? 0.52 : 1;
   function track(x, z, d = sqrt(x * x + z * z)) {
+    if (planned) return planned(x, z);
     let a = x + 0.44 * bend * sin(z * 0.52 + phase),
       b = z + 0.55 * bend * sin(x * 0.47 + phase);
     let ring = abs(d - 3.77);
@@ -382,23 +391,31 @@ function surfaceAt(estate, index) {
         break;
     }
     const border = max(abs(x) - X, abs(z) - Z - 4);
-    const flood =
-      biome === "river"
-        ? ease(1 - abs(x + X + 3 + sin(z * 0.47) * 1.3) / 2.45)
+    const flood = survey
+      ? drainage(survey, x, z) * survey.saturation
+      : biome === "river"
+        ? ease(1 - abs(x + X + 3 + sin(z * 0.47) * 1.3) / 2.45) *
+          ease(border / 0.45)
         : 0;
     const far = ease((border - 5) / 21);
     const outer =
       biome === "terrace"
         ? floor(6 * far) * 0.44
         : far * (2.7 + sin(x * 0.33 + phase) + cos(z * 0.48));
-    const y =
-      min(0.002, -0.009 + 0.011 * rise - 0.004 * e) - flood * 0.15 + outer;
+    // Detail grooves are deliberately narrower than a boot, with less than
+    // one centimetre of residual displacement from the analytic surface.
+    const y = survey
+      ? elevation(survey, x, z) +
+        0.005 * rise -
+        0.002 * e +
+        0.0015 * cos(kind + x * 6 + z * 4)
+      : min(0.002, -0.009 + 0.011 * rise - 0.004 * e) - flood * 0.15 + outer;
     const basin = sat(
       0.24 -
         0.23 * rise +
         0.21 * bare +
         0.118 * cross +
-        0.33 * flood +
+        0.68 * flood +
         0.12 * rut * bare,
     );
     return { lane, d, e, bare, rut, y, basin };
@@ -429,8 +446,8 @@ export function terrain(estate, index, clock) {
     }
     return out;
   };
-  const xs = axes(72, 22.5),
-    zs = axes(60, 19);
+  const xs = axes(88, 22.5),
+    zs = axes(72, 19);
   const pos = [],
     colors = [],
     indices = [],
@@ -450,13 +467,20 @@ export function terrain(estate, index, clock) {
             close = min(close, dx * dx + dz * dz);
         }
       const mulch = 1 - ease(close * 0.72);
-      const pigment = 0.32 + e * 0.185 + 0.18 * cos(x * 0.51 - z * 0.32);
+      const pigment =
+        0.3 + e * 0.18 + 0.15 * cos(x * 0.51 - z * 0.32) - 0.2 * basin;
       tint
         .copy(turf)
         .lerp(straw, sat(pigment))
         .lerp(earth, sat(bare + 0.7 * mulch));
       if (estate.biome === "quarry") tint.lerp(slate, sat(0.3 * e + 0.18));
-      tint.multiplyScalar((0.82 + e * 0.11) * (1 - 0.48 * mulch));
+      // Contact darkening continues beneath the barn and every fence rail.
+      const fence = Math.min(abs(abs(x) - 19.5), abs(abs(z) - 15)),
+        shade = estate.land
+          ? (1 - ease(fence / 0.71)) * (1 - bare) * 0.24 +
+            (1 - ease(max(abs(x) - 7.6, z + 16.7) / 0.83)) * 0.42
+          : 0;
+      tint.multiplyScalar((0.94 + e * 0.11) * (1 - 0.48 * mulch) * (1 - shade));
       pos.push(x, y, z);
       colors.push(tint.r, tint.g, tint.b);
       soil.push(rut * bare, bare, basin);
@@ -477,13 +501,13 @@ export function terrain(estate, index, clock) {
 }
 
 // Shared cliff material uses slope and strata from the same packed texture.
-// Local projection keeps baked hill geometry compatible with InstancedMesh.
+// Project rock in world metres after instancing, with soil and moss on shelves.
 const cliff = new T.MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.91,
 });
 cliff.name = "Exposed glacial ledges";
-cliff.customProgramCacheKey = () => "orchard-cliff-v1";
+cliff.customProgramCacheKey = () => "orchard-cliff-v4";
 cliff.onBeforeCompile = (shader) => {
   shader.uniforms.orchardRock = { value: (mineral ??= mineralMap()) };
   shader.vertexShader =
@@ -491,20 +515,49 @@ cliff.onBeforeCompile = (shader) => {
     shader.vertexShader.replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
- vCliff=position;`,
+       vec4 localRock=vec4(position,1.);
+       #ifdef USE_INSTANCING
+         localRock=instanceMatrix*localRock;
+       #endif
+       vCliff=(modelMatrix*localRock).xyz;`,
     );
   shader.fragmentShader =
     "varying vec3 vCliff; uniform sampler2D orchardRock;\n" +
-    shader.fragmentShader.replace(
-      "#include <color_fragment>",
-      `#include <color_fragment>
- vec2 faces=vec2(vCliff.x+.72*vCliff.z,vCliff.y-.17*vCliff.z+.13*vCliff.x);
- vec4 strata=texture2D(orchardRock,faces*vec2(.115,.27));
- vec4 shale=texture2D(orchardRock,faces*.42+.04*strata.a);
- float seam=smoothstep(.21,.78,strata.a+.28*(shale.b-.46));
- diffuseColor.rgb*=.39+.31*seam+.42*strata.b+.58*shale.b;
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.128,.13,.114),.19*seam);`,
-    );
+    shader.fragmentShader
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+       vec3 cliffSlope=normalize(cross(dFdx(vCliff),dFdy(vCliff)));
+       vec3 weights=pow(abs(cliffSlope),vec3(3.));
+       weights/=max(dot(weights,vec3(1.)),.0001);
+       vec2 strataUV=vec2(.131*vCliff.x+.123*vCliff.z,
+        .29*vCliff.y+.058*sin(.68*vCliff.x-.37*vCliff.z));
+       vec4 strata=texture2D(orchardRock,strataUV);
+       vec3 coords=vCliff*.54+.069*strata.a;
+       vec4 shale=texture2D(orchardRock,coords.zy)*weights.x+
+         texture2D(orchardRock,coords.xz)*weights.y+
+         texture2D(orchardRock,coords.xy)*weights.z;
+       float seam=smoothstep(.15,.70,strata.a+.30*(shale.b-.43));
+       float line=abs(fract(strataUV.y*4.+.53*strata.a)-.5);
+       float crack=(1.-smoothstep(.025,.085+fwidth(line),line))*(1.-weights.y);
+       float moss=weights.y*smoothstep(.36,.76,shale.a+.23*strata.a);
+       vec3 mineral=mix(vec3(.12,.106,.085),vec3(.22,.22,.205),seam);
+       diffuseColor.rgb=mix(diffuseColor.rgb,mineral,(1.-weights.y)*.45);
+       diffuseColor.rgb*=.38+.24*seam+.53*strata.b+.65*shale.b;
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.059,.087,.034)*(.51+shale.a),.65*moss);
+       diffuseColor.rgb*=1.-.36*crack;`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+       roughnessFactor=clamp(.79+.12*moss+.18*crack-.23*shale.b,.49,1.);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+       vec3 chip=vec3(shale.r-.5,strata.r-.5,shale.g-.5);
+       normal=normalize(normal+mat3(viewMatrix)*chip*(.53+.26*crack));`,
+      );
 };
 const RIDGES = [
   "rounded spur",
@@ -531,8 +584,8 @@ export function hill(estate, index) {
     face = floor(index / 10),
     phase = index * 2.399963;
   const { slate, turf, straw } = climate(estate);
-  const count = 27 + (kind % 3),
-    steps = 12 + (face % 3);
+  const count = 43 + (kind % 3),
+    steps = 22 + (face % 3);
   const pos = [],
     colors = [],
     indices = [];
@@ -585,7 +638,18 @@ export function hill(estate, index) {
       if (face === 3) h *= 1 + 0.09 * sin(h * 35 + xx);
       if (face === 4) h *= 1 - 0.26 * exp(-((xx + 0.46 * zz) ** 2) * 40);
       if (face === 5) h *= 1 - 0.4 * exp(-(zz ** 2) * 16);
-      pos.push(x, 5.82 * sat(h + 0.04 * distance * striation) - 0.45, z);
+      // Broken scree at the toe and slanted shelf lines toward the crown.
+      const cut = sin(21 * h + phase + 0.63 * x + 0.43 * z);
+      const shelf =
+        (0.034 * striation +
+          0.021 * cut +
+          0.012 * sin(x * 8.2 + z * 5.1 + phase)) *
+        distance;
+      pos.push(
+        x + 0.063 * cut * distance,
+        5.82 * sat(h + shelf) - 0.45,
+        z + 0.041 * striation * distance,
+      );
       tint
         .copy(turf)
         .lerp(straw, 0.22 + 0.14 * striation)
@@ -690,6 +754,23 @@ export function meadow(estate, index, clock) {
       v + 4,
     );
   }
+  const roots = estate.habitat?.roots;
+  function excluded(x, z) {
+    if (!roots) return false;
+    if (z < -15.68 && abs(x) < 8.25) return true;
+    if (
+      abs(x) < 20 &&
+      abs(z) < 15.5 &&
+      (abs(abs(x) - 19.5) < 0.24 || abs(abs(z) - 15) < 0.24)
+    )
+      return true;
+    for (const q of roots) {
+      const dx = x - q[0],
+        dz = z - q[1];
+      if (dx * dx + dz * dz < q[2] * q[2]) return true;
+    }
+    return false;
+  }
   const swath = (estate.seed ?? 917) % 19;
   for (let i = 0; i < 4600 * cover; i++) {
     indices = i % 4 === 0 ? baseIndices : detailIndices;
@@ -697,7 +778,12 @@ export function meadow(estate, index, clock) {
       z = (r() - 0.5) * 39;
     const d = sqrt(x * x + z * z);
     const lane = track(x, z, d);
-    if (d < 1.54 || lane < 0.6) continue;
+    if (
+      d < 1.54 ||
+      lane < (roots ? 1 + estate.habitat.verge : 0.65) ||
+      excluded(x, z)
+    )
+      continue;
     const s = sample(x, z);
     const fringe = ease((lane - 0.6) / 0.78);
     const windrow =
@@ -729,6 +815,8 @@ export function meadow(estate, index, clock) {
         growth = 0.4 + 0.6 * ease((abs(x) + abs(z) - 9) * 0.13);
         break;
     }
+    // Grass forms damp seams and tufts along the unworn side of lanes.
+    growth *= 0.83 + 0.34 * s.basin + 0.14 * windrow;
     if (r() > 0.29 + 0.62 * growth) continue;
     const h =
       height *
@@ -741,6 +829,24 @@ export function meadow(estate, index, clock) {
     const baseDry = sat(
       0.26 + 0.22 * windrow + 0.37 * r() - (cover - 0.94) * 0.5,
     );
+    if (i % 19 === 0 && growth > 0.48) {
+      // Three folded wood-sorrel leaflets sharing one rooted crown.
+      const length = 0.064 + r() * 0.04;
+      for (let petal = 0; petal < 3; petal++) {
+        const turn = angle + (petal * TAU) / 3;
+        flutter(
+          x + cos(turn) * length * 0.53,
+          y + 0.017,
+          z + sin(turn) * length * 0.53,
+          turn,
+          length * 0.57,
+          length * 0.41,
+          0.036,
+          turf,
+          0.013,
+        );
+      }
+    }
     for (let j = 0; j < leaves; j++) {
       const a = angle + 2.39996 * j;
       const ca = cos(a),
@@ -813,7 +919,7 @@ export function meadow(estate, index, clock) {
     const x = t ? t.x + (r() - 0.5) * 3.68 : (r() - 0.5) * 43;
     const z = t ? t.z + (r() - 0.5) * 3.68 : (r() - 0.5) * 36;
     const s = sample(x, z);
-    if (s.d < 1.21 || (s.bare > 0.92 && r() < 0.72)) continue;
+    if (s.d < 1.21 || (s.bare > 0.92 && r() < 0.72) || excluded(x, z)) continue;
     const size = 0.045 + r() * 0.093;
     flutter(
       x,
@@ -832,7 +938,7 @@ export function meadow(estate, index, clock) {
     const x = (r() - 0.5) * 39,
       z = (r() - 0.5) * 31,
       s = sample(x, z);
-    if (s.d < 1.46 || (s.lane > 1.57 && r() > 0.27)) continue;
+    if (s.d < 1.46 || (s.lane > 1.57 && r() > 0.27) || excluded(x, z)) continue;
     const h = 0.018 + 0.055 * r(),
       w = h * 1.6,
       y = s.y - 0.004;
@@ -872,7 +978,7 @@ export function meadow(estate, index, clock) {
   });
   m.name = "Woodland floor · " + species;
   m.userData.orchardLocal = true;
-  m.customProgramCacheKey = () => "orchard-verge-v2";
+  m.customProgramCacheKey = () => "orchard-verge-v4";
   m.onBeforeCompile = (shader) => {
     shader.uniforms.orchardTime = clock || blank;
     shader.uniforms.orchardWet = clock?.wet || blank;
@@ -881,7 +987,7 @@ export function meadow(estate, index, clock) {
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-    float gust=sin(position.x*.94+position.z*.38+orchardTime*2.04);
+    float gust=sin(position.x*.86+position.z*.61+orchardTime*1.65);
     float flutter=sin(position.z*4.41+orchardTime*4.74);
     transformed.x+=sway*(gust*.23+flutter*.081+.17*orchardWet);
     transformed.y-=sway*.12*orchardWet;
@@ -893,7 +999,7 @@ export function meadow(estate, index, clock) {
         .replace(
           "#include <color_fragment>",
           `#include <color_fragment>
-      diffuseColor.rgb*=1.-orchardWet*.28;`,
+      diffuseColor.rgb*=1.-orchardWet*.23;`,
         )
         .replace(
           "#include <normal_fragment_begin>",

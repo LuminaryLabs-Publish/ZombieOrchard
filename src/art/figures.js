@@ -131,6 +131,18 @@ function clamp(n) {
   return max(0, min(1, n));
 }
 
+// With a distance source the feet follow a C1 stride. On the planted
+// interval the local ankle moves backwards by exactly the body's advance.
+// During recovery a Hermite arc has the same velocity at either end.
+function strideFoot(leg, phase, period, stance, blend, lift) {
+  const f = (phase + (leg.a < 0 ? 0.5 : 0) + stance * 0.5) % 1;
+  const u = clamp((f - stance) / (1 - stance));
+  const travel = period * blend;
+  leg.z = travel * (stance * 0.5 - f + u * u * (3 - 2 * u));
+  const t = sin(PI * u);
+  leg.lift = blend * lift * t * t * (1.29 - 0.58 * u);
+  leg.roll = blend * t * t * (0.59 - u) * 0.61;
+}
 // The actor faces +Z. Pose is a pure function of the elapsed simulation time
 // and countdowns from the game. Foot targets are solved in the sagittal plane.
 export function pose(
@@ -138,6 +150,12 @@ export function pose(
   {
     time = 0,
     moving = false,
+    distance,
+    speed = 0,
+    blend = moving ? 1 : 0,
+    action = "",
+    actionT = 0,
+    ground,
     attack = 0,
     hurt = 0,
     tool = "branch",
@@ -165,14 +183,28 @@ export function pose(
     (king ? 1.415 : brute ? 1.3 : runner ? 0.937 : hand ? 0.95 : 1) *
     (1 + 0.013 * sin(cut * 2.17 + set));
   const pace = runner ? 14 : brute ? 6.4 : king ? 7 : enemy ? 7.8 : 11;
-  const cycle = time * pace + variant * 2.08;
-  const step = moving ? sin(cycle) : 0,
-    phase = moving ? cos(cycle) : 0;
+  const byDistance = Number.isFinite(distance);
+  const period = runner ? 2.18 : enemy ? 1.22 : 2.54;
+  const stride =
+    (Math.max(0, distance ?? 0) / (period * scale) +
+      (enemy ? (variant * 0.347) % 1 : 0)) %
+    1;
+  const cycle = byDistance
+    ? (stride + 0.5) * PI * 2
+    : time * pace + variant * 2.08;
+  const weight = clamp(blend),
+    run = clamp((speed - 4.9) / 3.7) * weight;
+  const step = weight * sin(cycle),
+    phase = weight * cos(cycle);
+  const useHand = sin(PI * clamp(actionT)) * (1 - clamp(attack));
+  const reachDown = action === "harvest" ? useHand : 0;
+  const hammer = action === "repair" ? useHand : 0;
+  const water = action === "wade" ? weight : 0;
   const breathe = sin(time * 3.04 + variant * 1.73),
     flinch = clamp(hurt),
     fall = clamp(dead);
   const attackT = clamp(attack),
-    swing = sin(PI * attackT),
+    swing = sin(PI * attackT) + hammer * 0.64,
     twist = swing * cos(PI * attackT);
   mesh.material = flinch > 0.64 ? wounded : skinMaterial;
   hips.scale.set(
@@ -183,11 +215,56 @@ export function pose(
   const span = runner ? 0.33 : enemy ? 0.214 : 0.289;
   const footZ = span * step;
   const crouch = enemy ? (runner ? 0.082 : 0.045) : 0.021;
-  const support =
+  let support =
     sqrt(4 * limb * limb - footZ * footZ) -
     crouch -
     0.022 * swing -
     0.009 * phase * phase;
+  if (byDistance) {
+    const stance = runner ? 0.31 : enemy ? 0.47 : 0.25;
+    const clearance =
+      (runner ? 0.187 : enemy ? 0.099 : 0.186) + run * 0.106 + water * 0.084;
+    let load = 1;
+    const yaw = root.rotation.y,
+      dx = sin(yaw),
+      dz = cos(yaw);
+    for (const leg of limbs) {
+      strideFoot(
+        leg,
+        stride,
+        (period * scale) / hips.scale.z,
+        stance,
+        weight,
+        clearance,
+      );
+      if (ground) {
+        const x = leg.a * 0.092 * hips.scale.x,
+          z = leg.z * hips.scale.z;
+        const floor = ground(
+          root.position.x + x * dz + z * dx,
+          root.position.z + z * dz - x * dx,
+        );
+        if (Number.isFinite(floor))
+          leg.lift += (floor - root.position.y) / scale;
+      }
+      load = min(
+        load,
+        sqrt(max(0.001, 4 * limb * limb - leg.z * leg.z)) + leg.lift,
+      );
+    }
+    // Keep the pelvis below both extension limits. A small double-time
+    // rise passes through mid stance instead of snapping at foot exchange.
+    const rolling =
+      0.82 -
+      crouch -
+      weight * (enemy ? 0.038 : 0.075) +
+      weight * 0.018 * cos(cycle * 2);
+    support =
+      min(load - 0.012, rolling) -
+      0.022 * swing -
+      0.15 * reachDown -
+      0.072 * hammer;
+  }
   hips.position.y = scale * (sole + support - 0.47 * fall);
   hips.rotation.set(-1.46 * fall, 0, 0.16 * fall);
   const lean = runner
@@ -203,7 +280,10 @@ export function pose(
             : 0.026;
   const bodyX =
     lean +
-    (moving ? 0.065 : 0) +
+    weight * 0.065 +
+    run * 0.134 +
+    reachDown * 0.44 +
+    hammer * 0.23 +
     0.013 * breathe +
     0.18 * swing -
     flinch * 0.17;
@@ -215,19 +295,30 @@ export function pose(
       (enemy ? 0.034 * sin(variant + cycle * 0.5) : 0),
   );
   head.rotation.set(
-    -0.61 * bodyX - (enemy ? 0.128 : 0.044) + 0.023 * breathe,
+    -0.61 * bodyX -
+      (enemy ? 0.128 : 0.044) +
+      0.023 * breathe +
+      0.57 * reachDown +
+      0.19 * hammer,
     -0.075 * step - 0.62 * twist + 0.099 * sin(time * 1.55 + variant),
     enemy ? 0.095 * cos(variant + time * 1.93) : 0.019 * step,
   );
-  for (const { a, thigh, shin, ankle, arm, elbow } of limbs) {
-    const lift = max(0, a * phase) * (runner ? 0.177 : enemy ? 0.114 : 0.123);
+  for (const leg of limbs) {
+    const { a, thigh, shin, ankle, arm, elbow } = leg;
+    const lift = byDistance
+      ? leg.lift
+      : max(0, a * phase) * (runner ? 0.177 : enemy ? 0.114 : 0.123);
     const down = support - lift,
-      z = a * footZ;
+      z = byDistance ? leg.z : a * footZ;
     const bend = Math.acos(min(1, Math.hypot(down, z) / (2 * limb)));
     const hip = -Math.atan2(z, down) - bend;
     thigh.rotation.set(hip, 0, 0);
     shin.rotation.set(2 * bend, 0, 0);
-    ankle.rotation.set(-hip - 2 * bend, a * 0.098, 0);
+    ankle.rotation.set(
+      -hip - 2 * bend + (byDistance ? leg.roll : 0),
+      a * 0.098,
+      0,
+    );
     if (enemy) {
       const reach = runner ? -0.97 : king ? -0.26 : brute ? -0.39 : -0.788;
       arm.rotation.set(
@@ -248,11 +339,15 @@ export function pose(
       elbow.rotation.x = -0.691 + 0.323 * swing;
     } else {
       arm.rotation.set(
-        0.136 + 0.65 * step + 0.29 * swing + 0.036 * breathe,
+        0.136 +
+          (0.65 + run * 0.24) * step +
+          0.29 * swing +
+          0.036 * breathe -
+          0.64 * reachDown,
         0.061,
         0.144 + 0.15 * swing,
       );
-      elbow.rotation.x = -0.294 - 0.13 * step;
+      elbow.rotation.x = -0.294 - 0.13 * step - 0.58 * run + 0.18 * reachDown;
     }
   }
   if (grip) {

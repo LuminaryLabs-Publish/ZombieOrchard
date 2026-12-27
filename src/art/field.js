@@ -43,7 +43,7 @@ function assembly() {
 
 function wax() {
   // Russet lenticels and sugar streaks in fruit-local coordinates.
-  const n = 128,
+  const n = 256,
     pixels = new Uint8Array(n * n * 4),
     r = random(871);
   for (let j = 0; j < n; j++)
@@ -75,7 +75,10 @@ const peel = [0x741006, 0xbc5904].map(
   (glow, i) =>
     new T.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.32,
+      roughness: 0.375,
+      roughnessMap: fruitMap,
+      bumpMap: fruitMap,
+      bumpScale: 0.00055,
       map: fruitMap,
       emissive: glow,
       emissiveIntensity: i ? 0.76 : 0.42,
@@ -117,8 +120,8 @@ function apple(group, index, palette) {
   const blush = new T.Color(gold ? 0xf77a12 : 0x8d0c0b);
   const glint = new T.Color(gold ? 0xffed86 : 0xff7626);
   const angle = r() * TAU;
-  const sides = 20,
-    bands = 12;
+  const sides = 24,
+    bands = 16;
   const W = R * [0.87, 0.99, 1, 0.92, 0.96][form],
     height = H * [0.91, 0.97, 1, 0.98, 0.86][form];
   const lean = [0.014, 0.083, 0.012, 0.034, 0.063][form],
@@ -224,9 +227,9 @@ function apple(group, index, palette) {
     const q = blade ? 0.6 : 0.82,
       tilt = 0.28 + r() * 0.41;
     let last;
-    for (let i = 0; i <= 6; i++) {
-      const t = i / 6,
-        arc = 0.004 + sin(PI * t),
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12,
+        arc = 0.004 + sin(PI * t) * (i % 2 === 0 ? 0.91 : 1),
         x = sx(q) + cos(a) * t * l,
         y = stemY + q * stemH + 0.042 * sin(t * PI) + t * 0.016,
         z = sin(a) * l * t;
@@ -459,10 +462,21 @@ function bolt(group, index) {
       bronze,
       7,
     );
+  // Countersunk rear ferrule surrounding the nock.
+  lathe(
+    [
+      [-0.349, 0.0152],
+      [-0.344, 0.021],
+      [-0.339, 0.021],
+      [-0.338, 0.019],
+    ],
+    bronze,
+    8,
+  );
   for (let i = 0; i < count; i++) {
     let last;
-    for (let j = 0; j <= 6; j++) {
-      const t = j / 6,
+    for (let j = 0; j <= 12; j++) {
+      const t = j / 12,
         z = -0.3 + t * reach,
         a = (i * TAU) / count + twist * t;
       const shape = [
@@ -472,14 +486,14 @@ function bolt(group, index) {
         0.72 + 0.27 * cos(3 * PI * t),
         1 - 0.78 * t,
       ][style];
-      const radius = 0.016 + w * shape;
+      const radius = 0.016 + w * shape * (j % 2 === 1 ? 0.89 : 1);
       const b0 = b.add(0.012 * sin(a), 0.012 * cos(a), z, feathers, 0.59);
       b.add(
         radius * sin(a),
         radius * cos(a),
         z - 0.009 - 0.021 * sin(PI * t),
         feathers,
-        1.15,
+        j % 2 === 0 ? 1.17 : 0.84,
       );
       if (j) b.index.push(last, last + 1, b0, last + 1, b0 + 1, b0);
       last = b0;

@@ -1,4 +1,5 @@
-import { grow, decorate } from "./estate.js";
+import { farmStages, buildFarm } from "./assembly.js";
+import { decorate } from "./estate.js";
 import * as N from "../vendor/nexus.js";
 export function random(seed) {
   return () =>
@@ -32,13 +33,13 @@ const forms = {
     return { models, light: brief.sun, burst: brief.burst };
   },
 };
-export const plant = {
+const legacy = {
   id: "orchard.plant",
   version: "1",
   pure: true,
   inputs: { brief: "object", models: "object" },
   outputs: { estate: "object" },
-  execute({ brief, models }) {
+  execute({ brief, models, plot }) {
     const rand = random(brief.seed),
       trees = [],
       props = [],
@@ -61,7 +62,7 @@ export const plant = {
         variant: Math.floor(rand() * models[kind].count),
       });
     }
-    const layout = brief.site == null ? null : grow(brief.seed, brief.site);
+    const layout = brief.site == null ? null : plot;
     if (layout) {
       for (const t of layout.trees) {
         trees.push(t);
@@ -141,6 +142,8 @@ export const plant = {
     return { estate: decorate(estate, models) };
   },
 };
+const stages = farmStages(legacy);
+export const plant = buildFarm(stages);
 export function createCore(extra = [], operations = []) {
   const kits = [
     N.createSpatialKit(),
@@ -164,7 +167,7 @@ export function createCore(extra = [], operations = []) {
     N.createComputeKit(),
     N.defineRuntimeKit({
       id: "orchard-production",
-      operations: [forms, plant, ...operations],
+      operations: [forms, ...stages, plant, ...operations],
     }),
     ...extra,
   ];

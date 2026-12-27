@@ -11,3 +11,51 @@ export function focusOn(p, cam) {
   const edge = Math.max(0, 20 - cam.right * 0.48);
   return [clamp(p.x, -edge, edge), 0, clamp(p.z, -12, 12)];
 }
+// Speed comes from presented world displacement rather than a held key. Dead
+// zones and continuous easing avoid breathing at walls or on short key taps.
+export function travelCamera(profile) {
+  let x,
+    z,
+    still = 0,
+    approach = 0,
+    speed = 0,
+    moving = false,
+    grain = 0;
+  const eased = (t) => t * t * (3 - 2 * t);
+  const limit = (t) => clamp(t, 0, 1);
+  return (p, dt, opts, { reset = false, play = true, danger = false } = {}) => {
+    const d = x == null ? 0 : Math.hypot(p.x - x, p.z - z);
+    x = p.x;
+    z = p.z;
+    if (reset || !play || opts.reduced || d > 3.5) {
+      speed = grain = approach = still = 0;
+      moving = false;
+    } else if (dt > 0) {
+      const raw = Math.min(profile.run * 1.3, d / dt);
+      speed += (raw - speed) * (1 - Math.exp(-24 * dt));
+      moving = raw > (moving ? profile.exit : profile.enter);
+      still = moving ? 0 : still + dt;
+      const settling = still >= profile.settle;
+      approach = limit(
+        approach +
+          (settling && !danger ? dt / profile.close : -dt / profile.open),
+      );
+      if (!opts.zoom) approach = 0;
+      const target =
+        profile.walkGrain * limit(speed / profile.walk) +
+        (profile.sprintGrain - profile.walkGrain) *
+          limit((speed - profile.walk) / (profile.run - profile.walk));
+      grain =
+        opts.grain && !settling
+          ? grain + (target - grain) * (1 - Math.exp(-18 * dt))
+          : 0;
+      if (grain < 0.00002) grain = 0;
+    }
+    return {
+      speed,
+      still,
+      grain,
+      zoom: 1 / (1 - profile.zoom * eased(approach)),
+    };
+  };
+}

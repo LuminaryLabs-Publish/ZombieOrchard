@@ -14,7 +14,7 @@ const surfaces = {
 };
 
 function wovenBump() {
-  const n = 128,
+  const n = 256,
     data = new Uint8Array(n * n * 4);
   let seed = 293;
   // Tileable low-frequency grime in G, accumulated deposits in B.
@@ -40,7 +40,7 @@ function wovenBump() {
   });
   for (let i = 0; i < n * n; i++) {
     const x = i % n,
-      y = i >> 7;
+      y = i >> 8;
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     const twill =
       sin(((x - y * 0.5) * PI) / 2) +
@@ -63,7 +63,7 @@ function garment(hit) {
   const m = new T.MeshStandardMaterial({
     vertexColors: true,
     bumpMap: grain,
-    bumpScale: 0.00064,
+    bumpScale: 0.00046,
     emissive: hit ? 0x983213 : 0,
     emissiveIntensity: hit ? 1.36 : 0,
   });
@@ -93,6 +93,11 @@ function garment(hit) {
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.063,.038,.02),mud*(.18+.48*wash));
         diffuseColor.rgb += vec3(.024,.021,.016)*smoothstep(.71,.89,ticket.b)*smoothstep(.4,.7,grain);
         diffuseColor.rgb *= (1.0 + (fibre-.755)*mix(.2,.88,smoothstep(.6,.88,seamFinish.x)));
+        // Orange oxidation settles in recesses, and backlit skin stays warm.
+        float oxide=seamFinish.y*smoothstep(.48,.8,ticket.g)*(.15+.33*wash);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.069,.031),oxide);
+        float tissue=(1.-smoothstep(.004,.03,abs(seamFinish.x-.59)))*(1.-seamFinish.y);
+        diffuseColor.rgb*=1.+tissue*vec3(.076,.018,-.024)*(ticket.b-.36);
         totalEmissiveRadiance += diffuseColor.rgb * seamFinish.z;`,
         )
         .replace(
@@ -101,7 +106,7 @@ function garment(hit) {
         )
         .replace(
           "#include <metalnessmap_fragment>",
-          "float metalnessFactor=seamFinish.y;",
+          "float metalnessFactor=seamFinish.y*(1.-oxide);",
         );
   };
   return m;

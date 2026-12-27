@@ -29,7 +29,9 @@ const finishes = new Map([
   [sky, 3],
   ...slate.map((c) => [c, 3]),
   ...[...paint, timber, bark, cream, light].map((c) => [c, 4]),
-  ...[0x991f29, 0xf43029, 0xff5434].map((c) => [c, 5]),
+  ...[0x991f29, 0xf43029, 0xff5434, 0x8b2918, 0xb43722, 0xb13817, 0xba5d29].map(
+    (c) => [c, 5],
+  ),
 ]);
 // Average continuous organic surfaces. Preserve hard seams across the
 // cut ends of logs, folds of leaves and planar grain changes in timber.
@@ -68,7 +70,8 @@ function softenOrganic(geometry) {
     if (length > 0.001) normal.setXYZ(i, sx / length, sy / length, sz / length);
   }
 }
-function atelier(seed, kind) {
+function atelier(seed, kind, controls = {}) {
+  const fruitSockets = [];
   let state = (seed ^ 0x41c64e6d) >>> 0;
   const r = () =>
     (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -185,7 +188,7 @@ function atelier(seed, kind) {
       cos(pitch) * B,
       -sin(azimuth) * A - cos(azimuth) * sin(pitch) * B,
     ];
-    const sections = kind === "tree" ? 2 : 1;
+    const sections = kind === "tree" ? 3 : 2;
     for (let section = 0; section < sections; section++) {
       const bottom = section / sections,
         top = (section + 1) / sections;
@@ -220,10 +223,33 @@ function atelier(seed, kind) {
       }
     }
   }
+  // Stop a sharp corner from aliasing in an overhead view. The chamfer is
+  // cut into the original beam, so every board retains its design thickness.
+  function plank(color, x, y, z, w, h, d, glow = false) {
+    if (glow) return box(color, x, y, z, w, h, d, true);
+    const b = Math.min(0.013, 0.15 * Math.min(w, h, d));
+    const ring = (y, inset) => [
+      [x - w / 2 + inset, y, z + d / 2 - inset],
+      [x + w / 2 - inset, y, z + d / 2 - inset],
+      [x + w / 2 - inset, y, z - d / 2 + inset],
+      [x - w / 2 + inset, y, z - d / 2 + inset],
+    ];
+    const r0 = ring(y - h / 2, 0),
+      r1 = ring(y + h / 2 - b, 0),
+      r2 = ring(y + h / 2, b);
+    face(color, ...r0.slice().reverse());
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      face(color, r0[i], r0[j], r1[j], r1[i]);
+      face(tint(color, 1.16), r1[i], r1[j], r2[j], r2[i]);
+    }
+    face(color, ...r2);
+  }
   function finish(kind, variant) {
     const group = new T.Group();
     group.name = kind + "-" + variant;
     group.userData = { kind, variant };
+    if (fruitSockets.length) group.userData.fruitSockets = fruitSockets;
     surfaces.forEach(({ p, c, finish }, i) => {
       if (!p.length) return;
       // Trim buried slivers where a sloped foot meets the ground plane.
@@ -310,7 +336,21 @@ function atelier(seed, kind) {
     }
     return group;
   }
-  return { range, pick, at, face, box, turn, beam, rod, sprig, finish };
+  return {
+    range,
+    pick,
+    at,
+    face,
+    box,
+    plank,
+    turn,
+    beam,
+    rod,
+    sprig,
+    finish,
+    fruitSockets,
+    controls,
+  };
 }
 
 // Ten pruning forms × ten orchard histories. Radius, terminal height,
@@ -350,12 +390,14 @@ function orchardTree(a, v) {
   const { rod, turn, at, range, pick, sprig } = a;
   const type = v % 10,
     age = Math.floor(v / 10) % 10;
-  const [, arms, R, H, split, training] = treeForms[type];
+  const [, arms, spread, H, fork, training] = treeForms[type];
+  const R = spread * (a.controls.spread ?? 1);
+  const split = fork * (a.controls.fork ?? 1);
   const [, thick, shear, divs] = treeAges[age];
   const palette = autumn[(type + 2 * age) % 5];
   const bend = range(-0.08, 0.07),
     sweep = range(-0.1, 0.09);
-  const radius = thick * 0.119;
+  const radius = thick * 0.119 * (a.controls.taper ?? 1);
   const trunk = (y) => [
     y * shear * 0.73 + sin(y * 6) * bend,
     y,
@@ -528,21 +570,29 @@ function orchardTree(a, v) {
           y = tip[1],
           z = tip[2],
           red = pick([0x8b2918, 0xb43722, 0xb13817, 0xba5d29]);
-        rod(timber, tip, [x, y - 0.073, z], 0.008, 0.004, 3);
+        a.fruitSockets.push([x, y - 0.115, z]);
+        rod(timber, tip, [x, y - 0.073, z], 0.008, 0.004, 4);
         at(x, y - 0.115, z, theta, () => {
-          turn(red, 7, [
-            [-0.061, 0],
-            [-0.038, 0.051],
-            [0.018, 0.065],
-            [0.053, 0.041],
-            [0.045, 0],
-          ]);
+          turn(
+            tint(red, 1.14),
+            10,
+            [
+              [-0.061, 0],
+              [-0.055, 0.028],
+              [-0.038, 0.051],
+              [-0.005, 0.064],
+              [0.018, 0.065],
+              [0.053, 0.041],
+              [0.045, 0],
+            ],
+            (a, w, h) => polar(a, w * (1 + 0.043 * cos(5 * a)), h),
+          );
         });
       }
     }
   }
 }
-function pine({ turn, rod, sprig, range, pick }, v) {
+function pine({ turn, rod, sprig, range, pick, at }, v) {
   const shape = v % 6,
     age = Math.floor(v / 6);
   const H = [4.62, 4.97, 4.55, 4.32, 4.9, 4.69][shape] + range(-0.13, 0.09);
@@ -584,7 +634,20 @@ function pine({ turn, rod, sprig, range, pick }, v) {
         base[1] + incline * 0.48,
         base[2] + cos(azi) * len * 0.54,
       ];
-      if (n < 3) rod(timber, base, elbow, 0.029, 0.012, 4);
+      if (n < 3) {
+        rod(timber, base, elbow, 0.029, 0.012, 4);
+        if (k === (v + n) % count)
+          at(...elbow, azi, () => {
+            turn(timber, 6, [
+              [-0.146, 0],
+              [-0.115, 0.038],
+              [-0.067, 0.036],
+              [-0.058, 0.045],
+              [-0.025, 0.032],
+              [0, 0.011],
+            ]);
+          });
+      }
       sprig(color, base, azi, incline, range(-0.53, 0.53), len, len * 0.81);
       sprig(
         color,
@@ -606,6 +669,18 @@ function pine({ turn, rod, sprig, range, pick }, v) {
           len * 0.53,
         );
     }
+  }
+  // Coarse root fluting seats the trunk, cone whorls hang on low limbs.
+  for (let i = 0; i < 6; i++) {
+    const az = (TAU * i) / 6 + v * 0.773;
+    rod(
+      bark,
+      core(0.285),
+      polar(az, 0.36 + 0.067 * cos(v + i), 0.008),
+      0.076,
+      0.012,
+      5,
+    );
   }
   for (let i = 0; i < 7; i++)
     sprig(
@@ -686,6 +761,24 @@ function pumpkins({ turn, at, range, rod, face }, v) {
           w * (0.165 - 0.028 * j),
           w * (0.136 - 0.028 * j),
           6,
+        );
+        tip = end;
+      }
+      // The dry vine spirals out of the broken stalk and tapers to a curl.
+      for (let i = 1; i <= 8; i++) {
+        const t = i / 8;
+        const end = [
+          w * (0.29 + 0.21 * sin(t * TAU)),
+          h * (1.157 + 0.074 * sin(t * Math.PI)),
+          w * (0.24 + 0.19 * (1 - cos(t * TAU)) + 0.36 * t),
+        ];
+        rod(
+          0x907232,
+          tip,
+          end,
+          w * (0.027 - 0.015 * t),
+          w * (0.026 - 0.016 * t),
+          4,
         );
         tip = end;
       }
@@ -770,10 +863,24 @@ function stone({ turn, pick, at, range }, v) {
         ],
       ];
       const profile = shapes[form].map(([u, r]) => [y * u, w * r]);
+      // Split the rock along its bedding plane with a shallow mineral seam.
+      const q = profile[1],
+        next = profile[2],
+        dh = (next[0] - q[0]) * 0.19;
+      profile.splice(
+        2,
+        0,
+        [q[0] + dh, q[1] * 0.93],
+        [q[0] + dh * 1.11, q[1] * 0.987],
+      );
       turn(
         (i, k) =>
           tint(
-            k > profile.length - 4 && sin(i) > 0.24 ? moss : base,
+            k === 2
+              ? 0xafa68b
+              : k > profile.length - 4 && sin(i) > 0.24
+                ? moss
+                : base,
             k === 0 ? 0.78 : range(0.86, 1.15),
           ),
         n,
@@ -811,6 +918,18 @@ function fence({ box, beam, at, range, turn, rod }, v) {
         ],
         (a, w, y) => polar(a + 0.785, w * (round ? 0.75 : 1), y),
       );
+      // Galvanized foot and fastener seated on both faces of the post.
+      for (const d of [-1, 1]) {
+        box(iron, 0, 0.158, 0.106 * d, 0.153, 0.154, 0.028);
+        rod(
+          brass,
+          [0, 0.171, 0.11 * d],
+          [0, 0.171, 0.135 * d],
+          0.024,
+          0.017,
+          6,
+        );
+      }
       if (finish >= 5) box(iron, 0, h + 0.04, 0, 0.245, 0.04, 0.245);
       if (finish % 2 === 0) box(iron, 0, h - 0.095, 0, 0.22, 0.059, 0.21);
       if (finish === 3 || finish === 8)
@@ -916,7 +1035,7 @@ function fence({ box, beam, at, range, turn, rod }, v) {
     }
   }
 }
-function crate({ at, box, beam, pick, turn }, v) {
+function crate({ at, plank: box, beam, pick, turn }, v) {
   const type = v % 5,
     style = Math.floor(v / 5),
     m = 3 + (style % 5);
@@ -1037,6 +1156,16 @@ function lantern(a, v) {
     r = 0.128 + 0.008 * (n % 4),
     sides = 4 + (n % 5);
   const pole = n >= 5 ? 8 : 4;
+  // Cast collar with fasteners and a chamfered stone base.
+  turn(0x685f4c, 8, [
+    [0, 0.197],
+    [0.068, 0.195],
+    [0.098, 0.159],
+  ]);
+  for (let j = 0; j < 4; j++) {
+    const a = j * 1.57;
+    rod(brass, polar(a, 0.123, 0.104), polar(a, 0.165, 0.104), 0.023, 0.018, 7);
+  }
   turn(
     timber,
     pole,
@@ -1127,7 +1256,7 @@ function lantern(a, v) {
     });
   }
 }
-function barricade({ box, rod, at, beam, range, turn }, v) {
+function barricade({ plank: box, rod, at, beam, range, turn }, v) {
   const type = v % 7,
     pattern = Math.floor(v / 7),
     pegs = 4 + (pattern % 5);
@@ -1208,6 +1337,20 @@ function shrine(a, v) {
     courses = n < 5 ? 3 : 4;
   const stone = [0x6c655b, 0x665e53, 0x858076, 0x827567, 0x615d58, 0x88837d];
   const height = 0.926;
+  // Give the well a continuous weathered brass foot with a rolled lower lip.
+  turn(
+    brass,
+    24,
+    [
+      [0.031, 0.92],
+      [0.04, 0.945],
+      [0.052, 0.945],
+      [0.071, 0.92],
+    ],
+    null,
+    false,
+    false,
+  );
   turn(
     0x403c35,
     24,
@@ -1403,7 +1546,7 @@ function shrine(a, v) {
     face(0x7c8f3a, root, ridge, tip, edge);
   }
 }
-function turret({ at, turn, box, rod, beam }, v) {
+function turret({ at, turn, plank: box, rod, beam }, v) {
   const carriage = v % 6,
     winch = Math.floor(v / 6);
   const reach = 0.686 + 0.048 * (winch % 5);
@@ -1498,7 +1641,7 @@ function turret({ at, turn, box, rod, beam }, v) {
 function shed(a, v) {
   const roof = v % 6,
     trim = Math.floor(v / 6);
-  const { at, box, beam, pick } = a;
+  const { at, plank: box, beam, pick } = a;
   box(timber, 0, 0.528, 0, 1.52, 1.053, 1.31);
   box(0x665e53, 0, 0.063, 0, 1.66, 0.126, 1.421);
   if (roof === 1 || roof === 4) {
@@ -1833,6 +1976,20 @@ function barn(a, v) {
       ? 5.813 - Math.abs(x) * 0.3885
       : 4.87 - (Math.abs(x) - 2.427) * 1.203;
   box(0x63594e, 0, 0.196, 0, 7.872, 0.392, 5.521);
+  // Staggered fieldstone sill on the visible perimeter, flush door threshold.
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 9; i++) {
+      a.plank(
+        i % 2 ? 0x81776a : 0x6e6356,
+        s * 3.926,
+        0.129,
+        (i - 4) * 0.59,
+        0.116,
+        0.258,
+        0.573,
+      );
+    }
+  }
   const door = facade % 5;
   if (door === 1 || door === 4) {
     // Hayloft landing over the central door.
@@ -2219,7 +2376,7 @@ function crossing(v) {
   for (let j = 0; j < n; j++) {
     const x = (j + 0.5) * w - 1.3;
     deck.at(x, 0, 0, deck.range(-0.018, 0.018), () => {
-      deck.box(
+      deck.plank(
         deck.pick([light, timber, 0x926d4f]),
         0,
         0.139,
@@ -2239,6 +2396,25 @@ function crossing(v) {
         );
     });
   }
+  // Flush wedge approaches. Geometry and path sampler use the same run/rise.
+  for (const side of [-1, 1])
+    deck.at(0, 0, 0, side === 1 ? 0 : Math.PI, () => {
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.24 - 0.118,
+          b = i * 0.24 + 0.118;
+        const p = [1.295, 0.178, a],
+          q = [1.295, 0.178, b],
+          r = [1.62, 0, b],
+          t = [1.62, 0, a];
+        const u = [1.295, 0, a],
+          w = [1.295, 0, b];
+        deck.face(i % 2 ? light : timber, p, q, r, t);
+        deck.face(bark, p, t, u);
+        deck.face(bark, w, r, q);
+        deck.face(timber, p, u, w, q);
+        deck.face(bark, u, t, r, w);
+      }
+    });
   const g = bank.finish("ford", v),
     water = channel.finish("water", v).children[0];
   water.material = streamWater;
@@ -2248,12 +2424,12 @@ function crossing(v) {
   return g;
 }
 
-export function scenery(kind, variant = 0) {
+export function scenery(kind, variant = 0, controls = {}) {
   if (kind === "ford") return crossing(variant);
   if (!Object.hasOwn(producers, kind))
     throw new RangeError("Unknown orchard scenery: " + kind);
   const index = Math.abs(Math.trunc(Number(variant) || 0)) >>> 0;
-  const a = atelier(Math.imul(index + 27, 3947), kind);
+  const a = atelier(Math.imul(index + 27, 3947), kind, controls);
   producers[kind](a, index);
   const group = a.finish(kind, index);
   group.userData.recipe =

@@ -20,7 +20,8 @@ async function boot() {
   const audio = mixer(game),
     ui = createUI(game, world, audio);
   let last = performance.now(),
-    dirty = true;
+    dirty = true,
+    rendered = "";
   window.addEventListener("resize", () => (dirty = true));
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
@@ -37,9 +38,10 @@ async function boot() {
       dirty ||
       game.route === "active-session" ||
       game.route === "entry" ||
-      game.route !== document.body.classList[0]
+      game.route !== rendered
     ) {
       world.draw(dt);
+      rendered = game.route;
       dirty = false;
     }
     ui.redraw();

@@ -1,3 +1,4 @@
+import { blocksRoute } from "./land.js";
 import { validExpedition, caravan } from "./valley.js";
 import { mix } from "./estate.js";
 // Metres and seconds. All random choices advance the run's own saved stream.
@@ -172,6 +173,7 @@ export function fresh(
   if (voyage) {
     Object.assign(s, {
       version: 3,
+      ...(field.land ? { generator: 4 } : {}),
       voyage,
       ticket,
       practice,
@@ -209,6 +211,7 @@ export function validateSave(v, field) {
   if (
     v.version === 2 &&
     [
+      "generator",
       "voyage",
       "hero",
       "itinerary",
@@ -222,7 +225,9 @@ export function validateSave(v, field) {
     throw Error("Unexpected expedition fields");
   if (
     v.version === 3 &&
-    (v.voyage.site !== field.site ||
+    ((v.generator !== undefined && v.generator !== 4) ||
+      !!field.land !== (v.generator === 4) ||
+      v.voyage.site !== field.site ||
       v.seed !== field.seed ||
       v.pattern !== field.pattern ||
       v.gate !== field.gate ||
@@ -398,6 +403,7 @@ export function trade(s, id, limits, field, emit) {
     s.cider--;
     s.player.hp = Math.min(s.player.hp + 45, 100);
     notice(s, "Pressed cider · restored health");
+    emit("heal", s.player);
     return true;
   }
   const [name, , cost] = catalog[id];
@@ -415,7 +421,8 @@ export function trade(s, id, limits, field, emit) {
       dist(s.player, s.heart) < 2.35 ||
       nearest(field.trees, s.player, 1.6) ||
       nearest(s.built, s.player, 2) ||
-      nearest(s.pests, s.player, 1.3)
+      nearest(s.pests, s.player, 1.3) ||
+      blocksRoute(field, s.player, s.built, id)
     )
       return fail("Find a clear plot away from the heart, trees and walls");
   }
@@ -469,7 +476,7 @@ export function trade(s, id, limits, field, emit) {
     s.tool = id;
   }
   notice(s, build ? name + " built" : name + " ✓");
-  emit("trade", s.player);
+  emit(id === "heal" ? "heal" : "trade", s.player);
   return true;
 }
 function pick(s, p, emit, radius) {

@@ -11,6 +11,9 @@ export function mixer(game) {
     bus,
     ready = false;
   const cues = {
+    step: [96, 35, 0.073],
+    splash: [248, 68, 0.12],
+    heal: [330, 610, 0.2],
     smash: [130, 30, 0.45],
     pick: [610, 1140, 0.14],
     gold: [940, 1680, 0.3],
@@ -46,7 +49,13 @@ export function mixer(game) {
     a.frequency.exponentialRampToValueAtTime(to, now + length);
     g.gain.setValueAtTime(0.001, now);
     g.gain.linearRampToValueAtTime(
-      key === "swing" ? 0.026 : 0.115,
+      key === "step"
+        ? 0.014
+        : key === "splash"
+          ? 0.02
+          : key === "swing"
+            ? 0.026
+            : 0.115,
       now + 0.009,
     );
     g.gain.exponentialRampToValueAtTime(0.001, now + length);

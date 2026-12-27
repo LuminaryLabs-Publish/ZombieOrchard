@@ -1,12 +1,89 @@
 {
- "id":"orchard-collection","version":"1",
- "inputs":{"brief":"object"},
- "steps":[
-  {"id":"forms","use":"orchard.forms","version":"1","bind":{"brief":"input.brief"}},
-  {"id":"estate","use":"orchard.plant","version":"1","bind":{"brief":"input.brief","models":"forms.models"}},
-  {"id":"sun","use":"lighting.describe","version":"1","bind":{"light":"forms.light"}},
-  {"id":"spark","use":"particle-definition","version":"1","bind":{"definition":"forms.burst"}}
- ],
- "outputs":{"models":"object","estate":"object","sun":"object","burst":"object"},
- "publish":{"models":"forms.models","estate":"estate.estate","sun":"sun.light","burst":"spark.definition"}
+  "id": "orchard-collection",
+  "version": "2",
+  "inputs": {
+    "brief": "object"
+  },
+  "steps": [
+    {
+      "id": "forms",
+      "use": "orchard.forms",
+      "version": "1",
+      "bind": {
+        "brief": "input.brief"
+      }
+    },
+    {
+      "id": "land",
+      "use": "orchard.land",
+      "version": "1",
+      "bind": {
+        "brief": "input.brief"
+      }
+    },
+    {
+      "id": "routes",
+      "use": "orchard.routes",
+      "version": "1",
+      "bind": {
+        "survey": "land.survey"
+      }
+    },
+    {
+      "id": "fit",
+      "use": "orchard.fit",
+      "version": "1",
+      "bind": {
+        "routed": "routes.routed",
+        "models": "forms.models"
+      }
+    },
+    {
+      "id": "rows",
+      "use": "orchard.rows",
+      "version": "1",
+      "bind": {
+        "lot": "fit.lot",
+        "models": "forms.models"
+      }
+    },
+    {
+      "id": "habitat",
+      "use": "orchard.habitat",
+      "version": "1",
+      "bind": {
+        "plot": "rows.plot",
+        "brief": "input.brief",
+        "models": "forms.models"
+      }
+    },
+    {
+      "id": "sun",
+      "use": "lighting.describe",
+      "version": "1",
+      "bind": {
+        "light": "forms.light"
+      }
+    },
+    {
+      "id": "spark",
+      "use": "particle-definition",
+      "version": "1",
+      "bind": {
+        "definition": "forms.burst"
+      }
+    }
+  ],
+  "outputs": {
+    "models": "object",
+    "estate": "object",
+    "sun": "object",
+    "burst": "object"
+  },
+  "publish": {
+    "models": "forms.models",
+    "estate": "habitat.estate",
+    "sun": "sun.light",
+    "burst": "spark.definition"
+  }
 }

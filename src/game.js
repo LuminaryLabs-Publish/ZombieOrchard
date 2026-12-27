@@ -1,3 +1,7 @@
+import { ledgerOperations } from "./orchard/ledger.js";
+import { presentationOperations } from "./orchard/presentation.js";
+import { capturePoses, present } from "./renderer/motion.js";
+import { footing } from "./orchard/rules.js";
 import { defineRuntimeKit, defineResource } from "./vendor/nexus.js";
 import { createCore, produce, plant } from "./orchard/factory.js";
 import {
@@ -24,6 +28,7 @@ import { freshSeed, fingerprint } from "./orchard/estate.js";
 const Valley = defineResource("orchard.valley");
 const Run = defineResource("orchard.run");
 const menus = [
+  "ledger",
   "construction",
   "exchange",
   "roster",
@@ -77,14 +82,38 @@ export async function createOrchardGame({
       },
     ],
   });
-  const e = createCore([sim], studio ? [studio.operation] : []),
+  const e = createCore(
+      [sim],
+      [
+        ...ledgerOperations,
+        ...presentationOperations,
+        ...(studio ? (studio.operations ?? [studio.operation]) : []),
+      ],
+    ),
     n = e.n;
-  const [doc, brief] = await Promise.all([
+  const [doc, brief, ledgerDoc, presentationDoc] = await Promise.all([
     source("collection.nexus"),
     source("brief.json"),
+    source("ledger.nexus"),
+    source("presentation.nexus"),
   ]);
   const product = await produce(e, doc, brief, verify),
     legacy = product.estate;
+  for (const definition of [ledgerDoc, presentationDoc]) {
+    const inputs = { brief };
+    const check = n.sequence.lint(definition, { inputs });
+    if (!check.ok) throw Error(JSON.stringify(check.diagnostics));
+    const result = await n.sequence.run(definition, inputs, { record: true });
+    if (
+      verify &&
+      JSON.stringify((await n.sequence.reproduce(result.receipt)).outputs) !==
+        JSON.stringify(result.outputs)
+    )
+      throw Error(definition.id + " receipt mismatch");
+    Object.assign(product, result.outputs);
+  }
+  let history = null,
+    travelled = 0;
   let field = legacy,
     report = "",
     journalBack = "entry";
@@ -112,10 +141,10 @@ export async function createOrchardGame({
       return false;
     }
   }
-  function estate(seed, voyage) {
+  function estate(seed, voyage, generator = 4) {
     if (!voyage) return legacy;
     return plant.execute({
-      brief: { ...brief, seed, site: voyage.site },
+      brief: { ...brief, seed, site: voyage.site, generator },
       models: product.models,
     }).estate;
   }
@@ -174,7 +203,11 @@ export async function createOrchardGame({
       if (parsed.version === 3 && !validExpedition(parsed)) return null;
       const data = validateSave(
         parsed,
-        estate(parsed.seed, parsed.version === 3 ? parsed.voyage : null),
+        estate(
+          parsed.seed,
+          parsed.version === 3 ? parsed.voyage : null,
+          parsed.generator ?? 3,
+        ),
       );
       cache.set(i, { raw, data });
       return structuredClone(data);
@@ -191,6 +224,9 @@ export async function createOrchardGame({
     reduced: false,
     quality: "high",
     contrast: false,
+    miniMap: false,
+    zoom: true,
+    grain: true,
   };
   try {
     const stored = JSON.parse(storage?.getItem("orchard.preferences") || "{}");
@@ -212,35 +248,14 @@ export async function createOrchardGame({
       yaw: where.yaw,
     };
     n.interaction.publishEvents([event], "keeper");
-    if (
-      fx &&
-      !settings.reduced &&
-      [
-        "kill",
-        "pick",
-        "gold",
-        "build",
-        "hurt",
-        "hit",
-        "king",
-        "won",
-        "smash",
-      ].includes(type)
-    ) {
-      const definition = {
-        ...product.burst,
-        emitters: [
-          {
-            ...product.burst.emitters[0],
-            id: type,
-            count: type === "hit" ? 4 : type === "kill" ? 15 : 9,
-          },
-        ],
-      };
+    const effect =
+      product.effects[event.kind] && type === "build" ? event.kind : type;
+    const response = product.effects[effect];
+    if (fx && !settings.reduced && response) {
       n.particleSystem.launch({
         operationId: "pulse-" + eventId,
-        definition,
-        origin: [event.x, 0.75, event.z],
+        definition: { ...product.burst, emitters: [response.emitter] },
+        origin: [event.x, response.height, event.z],
       });
     }
   };
@@ -251,6 +266,8 @@ export async function createOrchardGame({
     radii: n.physics.getDescriptors("collision").radii,
   };
   function replace(s, screen) {
+    history = null;
+    travelled = 0;
     e.world.setResource(Run, s);
     route = screen;
     acc = 0;
@@ -300,6 +317,19 @@ export async function createOrchardGame({
   function act(action, arg) {
     bufferedAttack = bufferedPick = false;
     const s = state();
+    if (
+      action === "page" &&
+      menus.includes(route) &&
+      route !== "interrupt" &&
+      menus.includes(arg) &&
+      arg !== "interrupt"
+    ) {
+      route = arg;
+      status = "";
+      return true;
+    }
+    if (action === "back" || action === "title" || menus.includes(action))
+      history = null;
     if (
       action === "journal" &&
       ["entry", "interrupt", "outcome"].includes(route)
@@ -383,7 +413,7 @@ export async function createOrchardGame({
       const saved = read(arg);
       if (!saved) return false;
       slot = arg;
-      mount(estate(saved.seed, saved.voyage));
+      mount(estate(saved.seed, saved.voyage, saved.generator ?? 3));
       if (saved.ticket) valley.serial = Math.max(valley.serial, saved.ticket);
       replace(saved, "active-session");
       return true;
@@ -415,7 +445,7 @@ export async function createOrchardGame({
         valley.serial++;
         commit();
       }
-      mount(estate(k, voyage));
+      mount(estate(k, voyage, retry ? (s.generator ?? 3) : 4));
       report = "";
       replace(
         fresh(
@@ -493,7 +523,22 @@ export async function createOrchardGame({
     while (acc + 1e-10 >= STEP && route === "active-session") {
       const s = state(),
         old = s.phase;
+      if (studio) history = capturePoses(s, history);
+      const beforeX = s.player.x,
+        beforeZ = s.player.z;
       e.tick(STEP);
+      if (fx && !s.ended) {
+        travelled += Math.hypot(s.player.x - beforeX, s.player.z - beforeZ);
+        if (travelled >= product.strides.step) {
+          travelled %= product.strides.step;
+          emit(
+            footing(s, s.player) < 1 || (s.day > 1 && field.biome === "river")
+              ? "splash"
+              : "step",
+            s.player,
+          );
+        }
+      }
       acc -= STEP;
       bufferedAttack = bufferedPick = false;
       if (s.ended) {
@@ -554,6 +599,13 @@ export async function createOrchardGame({
     },
     snapshot,
     view: state,
+    presentation: () =>
+      present(
+        state(),
+        route === "active-session" ? history : null,
+        acc / STEP,
+        product.strides.resetMetres,
+      ),
     product,
     settings,
     read,

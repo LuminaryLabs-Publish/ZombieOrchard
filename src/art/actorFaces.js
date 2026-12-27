@@ -322,6 +322,33 @@ export function face(s, p) {
     );
     s.oval(hair, a * 0.067, 1.698, -0.014, 0.018, 0.048, 0.052, -a * 0.1);
     s.oval(hair, 0.074 * a, 1.658, 0.036, 0.007, 0.033, 0.013, -a * 0.1, 6, 4);
+    // Model the helix around the pinna rather than painting a flat inset.
+    // The three root points sit inside the existing ear volume.
+    s.cord(
+      skin,
+      [
+        [a * 0.081, 1.603, 0.01, 0.004],
+        [a * 0.089, 1.614, 0.017, 0.004],
+        [a * 0.093, 1.632, 0.015, 0.0047],
+        [a * 0.087, 1.65, 0.008, 0.004],
+        [a * 0.078, 1.648, 0.008, 0.002],
+      ],
+      0.004,
+      5,
+    );
+    // Surface planes of the zygoma and the creases that run to the lip.
+    s.oval(skin, a * 0.042, 1.614, 0.078, 0.023, 0.015, 0.013, a * 0.42, 9, 4);
+    s.cord(
+      enemy ? 0x585241 : skin,
+      [
+        [a * 0.013, 1.61, 0.105, 0.0016],
+        [a * 0.022, 1.598, 0.098, 0.003],
+        [a * 0.029, 1.581, 0.091, 0.0019],
+        [a * 0.031, 1.575, 0.088, 0.0008],
+      ],
+      0.002,
+      4,
+    );
     const x = 0.032 * a,
       y = 1.646 + (enemy ? 0.005 * a : 0.0);
     s.oval(hollow, x, y, 0.087, 0.024, enemy ? 0.013 : 0.007, 0.006, a * 0.09);
@@ -352,6 +379,20 @@ export function face(s, p) {
       4,
     );
     s.finishType = "skin";
+    if (enemy) {
+      // Grey scar tissue at the outer rim. Keep both pupils unobstructed.
+      s.cord(
+        0xa29479,
+        [
+          [a * 0.016, y + 0.004, 0.094, 0.0013],
+          [a * 0.027, y + 0.008, 0.095, 0.0025],
+          [a * 0.044, y + 0.006, 0.094, 0.0032],
+          [a * 0.058, y + 0.002, 0.084, 0.001],
+        ],
+        0.0025,
+        5,
+      );
+    }
     // Tapered eyelid folds embed the sclera in the recessed socket.
     if (!enemy) {
       s.cord(

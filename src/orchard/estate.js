@@ -1,3 +1,4 @@
+import { survey, connect, lanes } from "./land.js";
 import { lands } from "./valley.js";
 export function mix(seed, v = 0) {
   let u = (seed ^ Math.imul(v + 19, 0x9e3779b1)) >>> 0;
@@ -67,7 +68,22 @@ export function freshSeed(input, site, history) {
 }
 // The central cross and two safe return lanes are reserved before planting.
 // Variable curved, staggered and diagonal rows retain a minimum trunk gap.
-export function safeRows(trees) {
+export function safeRows(trees, routes = null) {
+  if (routes) {
+    const clear = lanes(routes);
+    return (
+      trees.length >= 26 &&
+      trees.every(
+        ({ x, z }, i) =>
+          Number.isFinite(x + z) &&
+          Math.abs(x) <= 16.5 &&
+          Math.abs(z) <= 12.5 &&
+          x * x + z * z >= 32 &&
+          clear(x, z, 0.53) &&
+          (i || (Math.abs(x) === 1.7 && z === 5.76)),
+      )
+    );
+  }
   // A clear central cross leaves three continuous approaches. The south opening
   // contains one guaranteed fruit tree with space to step to either side.
   return (
@@ -86,7 +102,24 @@ export function safeRows(trees) {
     (2 * (16.5 + 12.5 + 4)) / 5.25 < 40
   );
 }
-export function reserveRows(trees) {
+export function reserveRows(trees, routes = null) {
+  if (routes) {
+    if (safeRows(trees, routes)) return trees;
+    const clear = lanes(routes),
+      reserve = [{ x: 1.7, z: 5.76 }];
+    for (let x = -16; x <= 16; x += 3.2)
+      for (let z = -12; z <= 12; z += 3) {
+        if (
+          x * x + z * z < 32 ||
+          !clear(x, z, 0.53) ||
+          Math.hypot(x - 1.7, z - 5.76) < 2.8
+        )
+          continue;
+        reserve.push({ x, z });
+      }
+    if (!safeRows(reserve, routes)) throw Error("Unreachable reserve parcel");
+    return reserve;
+  }
   if (safeRows(trees)) return trees;
   const reserve = [{ x: 0, z: 5.75 }];
   for (const x of [-15, -11, -7, -3, 3, 7, 11, 15])
@@ -95,7 +128,40 @@ export function reserveRows(trees) {
   if (!safeRows(reserve)) throw Error("Reserve grove unavailable");
   return reserve;
 }
-export function grow(seed, site) {
+export function surveyFarm({ seed, site, generator = 4 }) {
+  if (site == null) return { generator: 2 };
+  const biome = lands[site % 6],
+    layout = choose(stream(seed, 18), 4);
+  return {
+    seed,
+    site,
+    generator,
+    biome,
+    layout,
+    itinerary: schedule(seed, site),
+    gate: mix(seed, 14) % 4,
+    pattern: mix(seed, 70) % 3,
+    ...(generator >= 4 ? { land: survey(seed, site, biome) } : {}),
+  };
+}
+export function routeFarm(surveyed) {
+  if (!surveyed.land) return surveyed;
+  return {
+    ...surveyed,
+    routes: connect(surveyed.land, surveyed.itinerary, surveyed.layout),
+  };
+}
+export function grow(seed, site, generator = 4) {
+  return plantRows(routeFarm(surveyFarm({ seed, site, generator })));
+}
+export function plantRows(lot) {
+  if (lot.generator === 2) return lot;
+  const { seed, site, land, routes } = lot;
+  const lane = routes ? lanes(routes) : null;
+  const opening = land
+    ? { x: 1.7 * land.drainageSide, z: 5.76 }
+    : { x: 0, z: 5.75 };
+
   const r = stream(seed, 18),
     biome = lands[site % 6],
     layout = choose(r, 4),
@@ -130,20 +196,48 @@ export function grow(seed, site) {
         omission < 0.055
       )
         continue;
+      if (lane) {
+        // A candidate is moved a short distance along its own row before
+        // omission. Reject full trunk discs, including the pickup tree.
+        const fit = (u, v) =>
+          Math.abs(u) <= 16.5 &&
+          Math.abs(v) <= 12.5 &&
+          u * u + v * v >= 32 &&
+          lane(u, v, 0.53) &&
+          (u - opening.x) ** 2 + (v - opening.z) ** 2 >= 2.7 ** 2 &&
+          !trees.some((q) => (u - q.x) ** 2 + (v - q.z) ** 2 < 2.7 ** 2);
+
+        for (const [a, b] of [
+          [0, 0],
+          [0.81, 0],
+          [-0.81, 0],
+          [0, 0.85],
+          [0, -0.85],
+        ]) {
+          const u = x + a,
+            v = z + b;
+          if (!fit(u, v)) continue;
+          trees.push({ x: u, z: v });
+          break;
+        }
+        continue;
+      }
       trees.push({ x, z });
     }
-  // Keep the opening pickup on the clear approach in every layout.
-  trees.unshift({ x: 0, z: 5.75 });
-  return {
-    seed,
-    site,
-    biome,
-    layout,
-    trees: reserveRows(trees),
-    itinerary: schedule(seed, site),
-    gate: mix(seed, 14) % 4,
-    pattern: mix(seed, 70) % 3,
-  };
+  trees.unshift(opening);
+  const planted = reserveRows(trees, routes);
+  if (!land)
+    return {
+      seed,
+      site,
+      biome,
+      layout,
+      trees: planted,
+      itinerary: lot.itinerary,
+      gate: lot.gate,
+      pattern: lot.pattern,
+    };
+  return { ...lot, trees: planted, reserve: trees !== planted };
 }
 export function decorate(estate, models) {
   const r = stream(estate.seed, 90),

@@ -10,6 +10,7 @@ function tiled(data, w, h, label, repeat = true) {
   m.name = label;
   if (repeat) m.wrapS = m.wrapT = T.RepeatWrapping;
   m.generateMipmaps = true;
+  m.anisotropy = 4;
   m.magFilter = T.LinearFilter;
   m.minFilter = T.LinearMipmapLinearFilter;
   m.needsUpdate = true;
@@ -18,7 +19,7 @@ function tiled(data, w, h, label, repeat = true) {
 function materials() {
   // The same seamless engraving gets narrow board UVs, long bark UVs and
   // near-isotropic stone UVs. Heights and color share cracks and knots.
-  const N = 256,
+  const N = 512,
     C = N * N,
     rnd = random(975),
     field = Float32Array.from({ length: C }, rnd);
@@ -51,7 +52,14 @@ function materials() {
         ridge = noise(q * 2, y, 32),
         edge = noise(x, y, 64),
         dust = rnd();
-      const wear = 0.32 * grain + 0.28 * ridge + 0.24 * edge + 0.16 * dust;
+      // High-frequency wood fibres, interrupted by resin knots and wear.
+      const fibres = sin(2 * Math.PI * (q * 89 + ridge * 1.58 + warp * 0.32));
+      const wear =
+        0.32 * grain +
+        0.28 * ridge +
+        0.24 * edge +
+        0.16 * dust +
+        0.053 * fibres;
       const split = max(0, 0.38 - wear) * 1.65;
       const value = byte(117 + wear * 152 + warp * 57 - split * 194);
       albedo.set(
@@ -68,7 +76,7 @@ function materials() {
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
       const k = j * N + i,
-        at = (x, y) => heights[(x & 255) + N * (y & 255)];
+        at = (x, y) => heights[(x & (N - 1)) + N * (y & (N - 1))];
       const a = (at(i - 1, j) - at(i + 1, j)) * 1.6,
         b = (at(i, j - 1) - at(i, j + 1)) * 1.6,
         iz = 127 / Math.hypot(a, b, 1);
@@ -80,7 +88,7 @@ function materials() {
   return {
     map: tiled(albedo, N, N, "Weathered orchard grain"),
     normalMap: tiled(normal, N, N, "Raised grain and pores"),
-    normalScale: new T.Vector2(0.75, 0.75),
+    normalScale: new T.Vector2(0.53, 0.53),
   };
 }
 // Draw a small tree of connected leaf blades and one increasingly fine axis.
@@ -265,6 +273,28 @@ const lit = new T.MeshStandardMaterial({
   roughnessMap: properties,
   metalnessMap: properties,
 });
+// Derive roughness variation from the same pore heights and wear used for
+// albedo. The six finish samples retain individual roughness/metal profiles.
+lit.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      "#include <roughnessmap_fragment>",
+      `
+        #include <roughnessmap_fragment>
+        float weathering = dot(sampledDiffuseColor.rgb, vec3(.27,.56,.17));
+        roughnessFactor = clamp(roughnessFactor + .24*(.82-weathering), .15, 1.);
+      `,
+    )
+    .replace(
+      "#include <metalnessmap_fragment>",
+      `
+        #include <metalnessmap_fragment>
+        float patina = metalnessFactor * (1. - smoothstep(.46,.82,weathering));
+        metalnessFactor *= (1.-patina*.7);
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.19,.076,.031),patina*.41);
+      `,
+    );
+};
 const lamp = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 lit.name = "Orchard • weathered timber, stone and metal";
 lamp.name = "Orchard • lamplight";
