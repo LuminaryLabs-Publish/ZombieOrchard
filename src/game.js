@@ -1,5 +1,5 @@
 import { defineRuntimeKit, defineResource } from "./vendor/nexus.js";
-import { createCore, produce } from "./orchard/factory.js";
+import { createCore, produce, plant } from "./orchard/factory.js";
 import {
   fresh,
   validateSave,
@@ -7,9 +7,21 @@ import {
   dusk,
   trade,
   groups,
+  available,
   STEP,
   clamp,
 } from "./orchard/rules.js";
+import {
+  depart,
+  develop,
+  settle,
+  interact,
+  newValley,
+  validValley,
+  validExpedition,
+} from "./orchard/valley.js";
+import { freshSeed, fingerprint } from "./orchard/estate.js";
+const Valley = defineResource("orchard.valley");
 const Run = defineResource("orchard.run");
 const menus = [
   "construction",
@@ -47,7 +59,7 @@ export async function createOrchardGame({
     ctx;
   const sim = defineRuntimeKit({
     id: "orchard-season",
-    resources: { Run },
+    resources: { Run, Valley },
     systems: [
       {
         phase: "simulate",
@@ -72,7 +84,63 @@ export async function createOrchardGame({
     source("brief.json"),
   ]);
   const product = await produce(e, doc, brief, verify),
-    field = product.estate;
+    legacy = product.estate;
+  let field = legacy,
+    report = "",
+    journalBack = "entry";
+  const logKey = "orchard.valley.1";
+  let valley = newValley(),
+    blocked = false;
+  try {
+    const raw = storage?.getItem(logKey);
+    if (raw) {
+      const value = JSON.parse(raw);
+      if (validValley(value)) valley = value;
+      else blocked = true;
+    }
+  } catch {
+    blocked = true;
+  }
+  e.world.setResource(Valley, valley);
+  function commit() {
+    if (!storage || blocked) return false;
+    try {
+      storage.setItem(logKey, JSON.stringify(valley));
+      return true;
+    } catch {
+      status = "Valley progress is local to this tab";
+      return false;
+    }
+  }
+  function estate(seed, voyage) {
+    if (!voyage) return legacy;
+    return plant.execute({
+      brief: { ...brief, seed, site: voyage.site },
+      models: product.models,
+    }).estate;
+  }
+  function mount(next) {
+    field = next;
+    ctx.field = field;
+    product.estate = field;
+    n.world.setDescriptor("orchard", "layout", field);
+  }
+  const seq = await source("estate.nexus");
+  product.verifyEstate = async (seed, voyage) => {
+    const inputs = {
+      brief: { ...brief, seed, site: voyage.site },
+      models: product.models,
+    };
+    const result = await n.sequence.run(seq, inputs, { record: true });
+    const check = await n.sequence.reproduce(result.receipt);
+    if (
+      JSON.stringify(result.outputs) !== JSON.stringify(check.outputs) ||
+      JSON.stringify(result.outputs.estate) !==
+        JSON.stringify(estate(seed, voyage))
+    )
+      throw Error("Layout replay failed");
+    return result.outputs.estate;
+  };
   if (studio) {
     const doc = await source("models.nexus"),
       inputs = {
@@ -96,15 +164,26 @@ export async function createOrchardGame({
   }
   const state = () => e.world.getResource(Run);
   const key = (i) => "zombieOrchard.2." + i;
+  const cache = new Map();
   const read = (i) => {
     try {
       const raw = storage?.getItem(key(i));
-      return raw ? validateSave(JSON.parse(raw), field) : null;
+      if (!raw) return null;
+      if (cache.get(i)?.raw === raw) return structuredClone(cache.get(i).data);
+      const parsed = JSON.parse(raw);
+      if (parsed.version === 3 && !validExpedition(parsed)) return null;
+      const data = validateSave(
+        parsed,
+        estate(parsed.seed, parsed.version === 3 ? parsed.voyage : null),
+      );
+      cache.set(i, { raw, data });
+      return structuredClone(data);
     } catch {
       return null;
     }
   };
   const settings = {
+    difficulty: "standard",
     auto: true,
     assist: true,
     volume: 0.65,
@@ -118,6 +197,8 @@ export async function createOrchardGame({
     for (const k of Object.keys(settings))
       if (typeof stored[k] === typeof settings[k]) settings[k] = stored[k];
   } catch {}
+  if (!["gentle", "standard", "blight"].includes(settings.difficulty))
+    settings.difficulty = "standard";
   settings.volume = clamp(settings.volume, 0, 1);
   if (settings.quality !== "low") settings.quality = "high";
   const emit = (type, where) => {
@@ -219,12 +300,34 @@ export async function createOrchardGame({
   function act(action, arg) {
     bufferedAttack = bufferedPick = false;
     const s = state();
+    if (
+      action === "journal" &&
+      ["entry", "interrupt", "outcome"].includes(route)
+    ) {
+      journalBack = route;
+      route = "journal";
+      status = "";
+      return true;
+    }
+    if (route === "journal" || (route === "preferences" && action === "look")) {
+      if (action === "back") {
+        route = journalBack;
+        return true;
+      }
+      if (action === "look" && Number.isInteger(arg) && arg >= -1 && arg < 60)
+        valley.hero = arg;
+      else if (!develop(valley, action, arg)) return false;
+      status = commit() ? "Valley updated" : "Changes kept in this tab";
+      return true;
+    }
     if (action === "pref") {
       if (
         !arg ||
         (arg.key === "volume" && !Number.isFinite(arg.value)) ||
         !Object.hasOwn(settings, arg.key) ||
         typeof settings[arg.key] !== typeof arg.value ||
+        (arg.key === "difficulty" &&
+          !["gentle", "standard", "blight"].includes(arg.value)) ||
         (arg.key === "quality" && !["low", "high"].includes(arg.value))
       )
         return false;
@@ -280,6 +383,8 @@ export async function createOrchardGame({
       const saved = read(arg);
       if (!saved) return false;
       slot = arg;
+      mount(estate(saved.seed, saved.voyage));
+      if (saved.ticket) valley.serial = Math.max(valley.serial, saved.ticket);
       replace(saved, "active-session");
       return true;
     }
@@ -287,7 +392,7 @@ export async function createOrchardGame({
       (action === "start" || action === "play") &&
       ["entry", "run-setup", "outcome"].includes(route)
     ) {
-      const { mode = "standard", seed = 9182, plot = 1 } = arg || {};
+      const { mode = settings.difficulty, seed = 9182, plot = 1 } = arg || {};
       if (
         !["gentle", "standard", "blight"].includes(mode) ||
         ![1, 2, 3].includes(plot) ||
@@ -295,12 +400,43 @@ export async function createOrchardGame({
       )
         return false;
       slot = plot;
-      replace(fresh(field, seed >>> 0, mode), "active-session");
+      const retry = route === "outcome" && arg?.retry;
+      const voyage = retry ? s.voyage : depart(valley);
+      const k = retry
+        ? s.seed
+        : arg?.autoSeed
+          ? freshSeed(seed, voyage.site, valley.recent)
+          : seed >>> 0;
+      if (!retry) {
+        valley.recent = [fingerprint(k, voyage.site), ...valley.recent].slice(
+          0,
+          10,
+        );
+        valley.serial++;
+        commit();
+      }
+      mount(estate(k, voyage));
+      report = "";
+      replace(
+        fresh(
+          field,
+          k,
+          mode,
+          voyage,
+          retry ? s.ticket : valley.serial,
+          !!retry,
+        ),
+        "active-session",
+      );
       save();
       return true;
     }
     if (action === "save" && route === "interrupt") return save();
-    if (action === "trade" && groups[route]?.includes(arg)) {
+    if (
+      action === "trade" &&
+      groups[route] &&
+      available(s, route).includes(arg)
+    ) {
       const ok = trade(s, arg, ctx.limits, field, emit);
       if (ok) {
         if (
@@ -323,6 +459,15 @@ export async function createOrchardGame({
       acc = 0;
       if (route === "interrupt") save();
       return true;
+    }
+    if (action === "event") {
+      const ok = interact(s, arg, emit);
+      if (ok) save();
+      else {
+        s.note = 1.6;
+        s.message = "Move closer or gather supplies";
+      }
+      return ok;
     }
     if (action === "dusk" && dusk(s, emit)) {
       save();
@@ -352,6 +497,10 @@ export async function createOrchardGame({
       acc -= STEP;
       bufferedAttack = bufferedPick = false;
       if (s.ended) {
+        report = settle(valley, s, slot);
+        if (s.practice) report = "Practice complete · valley unchanged";
+        const persisted = commit();
+        if (!persisted && s.voyage) report += " · in this tab only";
         try {
           storage?.removeItem(key(slot));
           remember(false);
@@ -370,6 +519,7 @@ export async function createOrchardGame({
     return structuredClone({
       "interface-composition": { active: route },
       "active-session": s,
+      valley: { ...valley, serial: undefined, recent: undefined },
       "orchard-world": { apples: s.fruit, trees: field.trees },
       "resource-ledger": {
         values: {
@@ -407,6 +557,12 @@ export async function createOrchardGame({
     product,
     settings,
     read,
+    get valley() {
+      return structuredClone(valley);
+    },
+    get report() {
+      return report;
+    },
     get best() {
       try {
         const value = Number(storage?.getItem("orchard.record"));

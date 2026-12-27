@@ -38,6 +38,7 @@ with sync_playwright() as p:
  def click(a):
   target=page.locator('[data-act="'+a+'"]')
   assert target.count()==1 and target.is_enabled(),a
+  target.scroll_into_view_if_needed()
   box=target.bounding_box()
   assert box,a
   x,y=box['x']+box['width']/2,box['y']+box['height']/2
@@ -51,8 +52,9 @@ with sync_playwright() as p:
   print('Captured',name,flush=True)
  boot();route('entry');proof('title')
  click('settings');route('preferences');click('toggle-contrast');click('toggle-contrast');click('back')
- click('new');click('plot-2');click('start');route('active-session');proof('day')
+ click('instant');route('active-session');frame();click('interrupt');click('title');click('instant');route('active-session');proof('day')
  assert page.evaluate('GameHost.capabilities().includes("runtime-sequence-kit")')
+ page.keyboard.down('s');frame();page.keyboard.up('s');assert state()['picked']>0;frame()
  page.keyboard.down('d');frame(2);page.keyboard.up('d')
  assert state()['player']['x']>1
  page.keyboard.press('Space');frame();assert state()['player']['cool']>0
@@ -86,7 +88,7 @@ with sync_playwright() as p:
    page.evaluate("value=>{localStorage.setItem('zombieOrchard.2.3',JSON.stringify(value));localStorage.setItem('orchard.latest','[3,2,1]')}",data)
    boot();click('load-3');route('active-session');frame(2)
    route('outcome');assert state()['ended']==ending
-   proof(ending);click('retry');route('active-session');assert state()['day']==1 and state()['kills']==0
+   proof(ending);click('journal');route('journal');proof('valley-'+ending);click('tab-1');click('tab-2');click('tab-3');click('tab-0');click('back');click('retry');route('active-session');assert state()['day']==1 and state()['kills']==0
    frame();click('interrupt');click('title')
   report['outcomes']=['victory and retry','heart defeat and retry']
  report['sound']=page.evaluate("""async()=>{const context=new AudioContext();const durations=[];

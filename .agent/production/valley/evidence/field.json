@@ -1,0 +1,57 @@
+{
+  "count": 320,
+  "unique": 320,
+  "biomes": 6,
+  "summary": {
+    "apple": {
+      "generated": 60,
+      "maxTris": 608,
+      "maxDraws": 2,
+      "span": [
+        0.577,
+        0.625,
+        0.566
+      ]
+    },
+    "ground": {
+      "generated": 70,
+      "maxTris": 34560,
+      "maxDraws": 1,
+      "span": [
+        110,
+        4.717,
+        110
+      ]
+    },
+    "grass": {
+      "generated": 80,
+      "maxTris": 69484,
+      "maxDraws": 1,
+      "span": [
+        45.711,
+        0.662,
+        39.531
+      ]
+    },
+    "hill": {
+      "generated": 60,
+      "maxTris": 812,
+      "maxDraws": 1,
+      "span": [
+        13,
+        5.82,
+        9.4
+      ]
+    },
+    "bolt": {
+      "generated": 50,
+      "maxTris": 378,
+      "maxDraws": 1,
+      "span": [
+        0.138,
+        0.128,
+        0.7
+      ]
+    }
+  }
+}

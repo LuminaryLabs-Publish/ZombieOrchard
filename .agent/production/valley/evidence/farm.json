@@ -1,0 +1,127 @@
+{
+  "count": 740,
+  "unique": 740,
+  "materials": 4,
+  "summary": {
+    "barn": {
+      "generated": 60,
+      "maxTris": 12948,
+      "maxDraws": 2,
+      "span": [
+        12.995,
+        8.096,
+        6.918
+      ]
+    },
+    "tree": {
+      "generated": 100,
+      "maxTris": 1760,
+      "maxDraws": 2,
+      "span": [
+        3.951,
+        3.281,
+        3.743
+      ]
+    },
+    "pine": {
+      "generated": 60,
+      "maxTris": 750,
+      "maxDraws": 2,
+      "span": [
+        3.372,
+        5.078,
+        3.363
+      ]
+    },
+    "fence": {
+      "generated": 70,
+      "maxTris": 708,
+      "maxDraws": 1,
+      "span": [
+        3.017,
+        1.332,
+        0.348
+      ]
+    },
+    "pumpkin": {
+      "generated": 50,
+      "maxTris": 2730,
+      "maxDraws": 1,
+      "span": [
+        1.227,
+        0.697,
+        0.805
+      ]
+    },
+    "stone": {
+      "generated": 60,
+      "maxTris": 1040,
+      "maxDraws": 1,
+      "span": [
+        1.363,
+        0.652,
+        1.069
+      ]
+    },
+    "crate": {
+      "generated": 50,
+      "maxTris": 1272,
+      "maxDraws": 1,
+      "span": [
+        0.975,
+        0.802,
+        0.975
+      ]
+    },
+    "lantern": {
+      "generated": 50,
+      "maxTris": 948,
+      "maxDraws": 2,
+      "span": [
+        1.447,
+        2.533,
+        0.41
+      ]
+    },
+    "heart": {
+      "generated": 50,
+      "maxTris": 4632,
+      "maxDraws": 2,
+      "span": [
+        2.06,
+        1.969,
+        2.058
+      ]
+    },
+    "shed": {
+      "generated": 60,
+      "maxTris": 2356,
+      "maxDraws": 2,
+      "span": [
+        2.03,
+        1.891,
+        1.88
+      ]
+    },
+    "turret": {
+      "generated": 60,
+      "maxTris": 1266,
+      "maxDraws": 1,
+      "span": [
+        1.974,
+        1.885,
+        1.76
+      ]
+    },
+    "barricade": {
+      "generated": 70,
+      "maxTris": 1392,
+      "maxDraws": 1,
+      "span": [
+        1.61,
+        1.219,
+        1.152
+      ]
+    }
+  }
+}

@@ -183,7 +183,7 @@ evidence.authoring = {
   triangles,
   variants,
   maximumSoleErrorMm: Math.ceil(soleError * 1000),
-  scope: "Topology of base costumes and tools. Pose checks include recolors.",
+  scope: "Topology of base costumes and tools. Pose checks cover all 440 skinned designs.",
 };
 
 // On the same starting plot, calculate the maximum affordable tower count
@@ -434,7 +434,7 @@ assert.equal(
   network.acceptSnapshotEnvelope(accepted.record, packet).reason,
   "stale",
 );
-assert.deepEqual(validateSave(accepted.envelope.state, estate), run);
+assert.deepEqual(validateSave(accepted.envelope.state, trial.product.estate), run);
 evidence.network = {
   loopbackFrames: run.frame,
   collected: targetId,

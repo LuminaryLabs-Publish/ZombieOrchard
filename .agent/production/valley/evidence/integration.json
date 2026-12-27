@@ -1,0 +1,150 @@
+{
+  "title": {
+    "frame": 2,
+    "calls": 101,
+    "triangles": 232688,
+    "points": 380,
+    "lines": 0,
+    "models": 224,
+    "geometries": 295,
+    "textures": 14
+  },
+  "day": {
+    "frame": 4,
+    "calls": 97,
+    "triangles": 382908,
+    "points": 406,
+    "lines": 0,
+    "models": 38,
+    "geometries": 86,
+    "textures": 15
+  },
+  "night": {
+    "frame": 6,
+    "calls": 91,
+    "triangles": 346952,
+    "points": 405,
+    "lines": 0,
+    "models": 39,
+    "geometries": 74,
+    "textures": 14
+  },
+  "compact": {
+    "frame": 7,
+    "calls": 67,
+    "triangles": 344648,
+    "points": 405,
+    "lines": 0,
+    "models": 39,
+    "geometries": 75,
+    "textures": 14
+  },
+  "view-568": {
+    "frame": 11,
+    "calls": 105,
+    "triangles": 361610,
+    "points": 405,
+    "lines": 0,
+    "models": 40,
+    "geometries": 83,
+    "textures": 16
+  },
+  "view-320": {
+    "frame": 13,
+    "calls": 69,
+    "triangles": 344842,
+    "points": 405,
+    "lines": 0,
+    "models": 40,
+    "geometries": 83,
+    "textures": 16
+  },
+  "portrait": {
+    "frame": 14,
+    "calls": 56,
+    "triangles": 353438,
+    "points": 380,
+    "lines": 0,
+    "models": 40,
+    "geometries": 91,
+    "textures": 16
+  },
+  "won": {
+    "frame": 2,
+    "calls": 104,
+    "triangles": 336224,
+    "points": 1056,
+    "lines": 0,
+    "models": 41,
+    "geometries": 81,
+    "textures": 17
+  },
+  "valley-won": {
+    "frame": 2,
+    "calls": 104,
+    "triangles": 336224,
+    "points": 1056,
+    "lines": 0,
+    "models": 41,
+    "geometries": 81,
+    "textures": 17
+  },
+  "heart": {
+    "frame": 2,
+    "calls": 112,
+    "triangles": 347904,
+    "points": 406,
+    "lines": 0,
+    "models": 43,
+    "geometries": 87,
+    "textures": 19
+  },
+  "valley-heart": {
+    "frame": 2,
+    "calls": 112,
+    "triangles": 347904,
+    "points": 406,
+    "lines": 0,
+    "models": 43,
+    "geometries": 87,
+    "textures": 19
+  },
+  "outcomes": [
+    "victory and retry",
+    "heart defeat and retry"
+  ],
+  "sound": [
+    32,
+    32
+  ],
+  "tested": [
+    "render",
+    "keyboard",
+    "touch",
+    "settings",
+    "pause",
+    "reload plot 2",
+    "store",
+    "tool",
+    "menus",
+    "night wave",
+    "mobile",
+    "audio decode"
+  ],
+  "errors": [],
+  "browser": "143.0.7499.0",
+  "compactViewports": [
+    [
+      390,
+      844
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      320,
+      568
+    ]
+  ]
+}

@@ -1,3 +1,6 @@
+import { setFarmAtmosphere } from "../art/scenery.js";
+import { opportunity } from "../orchard/valley.js";
+import { mix as seedMix } from "../orchard/estate.js";
 import { framePlay, focusOn } from "./camera.js";
 import * as T from "../vendor/three.js";
 import { pose } from "../art/figures.js";
@@ -23,9 +26,9 @@ function soft() {
 export function createWorld(canvas, game, studio, clock) {
   const product = game.product,
     opts = game.settings,
-    estate = product.estate,
     rand = random(289),
     night = { value: 0 };
+  let estate = product.estate;
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -34,13 +37,13 @@ export function createWorld(canvas, game, studio, clock) {
   });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.23;
+  renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(),
     menuCam = new T.PerspectiveCamera(37, 1, 0.08, 155),
     cam = new T.OrthographicCamera(-16, 16, 12, -12, 0.1, 150);
-  const horizon = sky(night);
+  const horizon = sky(night, clock);
   scene.add(horizon);
   scene.fog = new T.FogExp2(0xffba77, 0.037);
   const hemi = new T.HemisphereLight(0xfff1d0, 0xff9a64, 1.48),
@@ -96,44 +99,51 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
-  const batches = new Map();
-  for (const p of estate.props) {
-    const obj = model(p.kind, p.variant);
-    obj.position.set(p.x, p.y, p.z);
-    obj.rotation.y = p.yaw;
-    obj.scale.setScalar(p.scale);
-    obj.updateMatrixWorld(true);
-    if (["ground", "grass", "heart", "barn"].includes(p.kind)) {
-      props.add(obj);
-      continue;
+  function dress() {
+    const batches = new Map();
+    for (const p of estate.props) {
+      const obj = model(p.kind, p.variant);
+      obj.position.set(p.x, p.y, p.z);
+      obj.rotation.y = p.yaw;
+      obj.scale.setScalar(p.scale);
+      obj.updateMatrixWorld(true);
+      if (["ground", "grass", "heart", "barn"].includes(p.kind)) {
+        if (["grass", "ground"].includes(p.kind))
+          obj.userData.fieldLocal = true;
+        props.add(obj);
+        continue;
+      }
+      if (p.kind === "lantern") {
+        const flare = makeGlow(0xffac38, 2.7);
+        flare.position.set(p.x, 1.86, p.z);
+        glows.push(flare);
+        props.add(flare);
+      }
+      obj.traverse((m) => {
+        if (!m.isMesh) return;
+        const id = m.geometry.uuid;
+        if (!batches.has(id)) batches.set(id, { sample: m, list: [] });
+        batches.get(id).list.push({ p, mat: m.matrixWorld.clone() });
+      });
     }
-    if (p.kind === "lantern") {
-      const flare = makeGlow(0xffac38, 2.7);
-      flare.position.set(p.x, 1.86, p.z);
-      glows.push(flare);
-      props.add(flare);
+    for (const { sample, list } of batches.values()) {
+      const m = new T.InstancedMesh(
+        sample.geometry,
+        sample.material,
+        list.length,
+      );
+      m.castShadow = sample.castShadow;
+      if (sample.customDepthMaterial)
+        m.customDepthMaterial = sample.customDepthMaterial;
+      m.receiveShadow = sample.receiveShadow;
+      list.forEach(({ mat, p }, i) => {
+        m.setMatrixAt(i, mat);
+        if (p.kind === "tree") trees.push({ m, i, mat, p, small: false });
+      });
+      props.add(m);
     }
-    obj.traverse((m) => {
-      if (!m.isMesh) return;
-      const id = m.geometry.uuid;
-      if (!batches.has(id)) batches.set(id, { sample: m, list: [] });
-      batches.get(id).list.push({ p, mat: m.matrixWorld.clone() });
-    });
   }
-  for (const { sample, list } of batches.values()) {
-    const m = new T.InstancedMesh(
-      sample.geometry,
-      sample.material,
-      list.length,
-    );
-    m.castShadow = sample.castShadow;
-    m.receiveShadow = sample.receiveShadow;
-    list.forEach(({ mat, p }, i) => {
-      m.setMatrixAt(i, mat);
-      if (p.kind === "tree") trees.push({ m, i, mat, p, small: false });
-    });
-    props.add(m);
-  }
+  dress();
   const stars = new T.BufferGeometry(),
     points = [];
   for (let i = 0; i < 380; i++)
@@ -178,18 +188,21 @@ export function createWorld(canvas, game, studio, clock) {
   );
   shadows.frustumCulled = false;
   actorLayer.add(shadows);
-  const baskets = [0, 1].map((v) => {
-    const apple = model("apple", v);
-    apple.updateMatrixWorld(true);
-    const parts = apple.children.map((c) => {
-      const mesh = new T.InstancedMesh(c.geometry, c.material, 52);
-      mesh.castShadow = true;
-      mesh.frustumCulled = false;
-      actorLayer.add(mesh);
-      return { mesh, local: c.matrix.clone() };
+  const capacity = () => Math.max(1, estate.trees.length);
+  const makeBaskets = () =>
+    [0, 1].map((v) => {
+      const apple = model("apple", 2 * (seedMix(estate.seed, 56) % 30) + v);
+      apple.updateMatrixWorld(true);
+      const parts = apple.children.map((c) => {
+        const mesh = new T.InstancedMesh(c.geometry, c.material, capacity());
+        mesh.castShadow = true;
+        mesh.frustumCulled = false;
+        actorLayer.add(mesh);
+        return { mesh, local: c.matrix.clone() };
+      });
+      return { parts, count: 0 };
     });
-    return { parts, count: 0 };
-  });
+  let baskets = makeBaskets();
   const fruitMatrix = new T.Matrix4();
   const glints = new T.Points(
     new T.BufferGeometry(),
@@ -203,11 +216,14 @@ export function createWorld(canvas, game, studio, clock) {
       vertexColors: true,
     }),
   );
-  for (const attr of ["position", "color"])
-    glints.geometry.setAttribute(
-      attr,
-      new T.BufferAttribute(new Float32Array(52 * 3), 3),
-    );
+  function resetGlints() {
+    for (const attr of ["position", "color"])
+      glints.geometry.setAttribute(
+        attr,
+        new T.BufferAttribute(new Float32Array(capacity() * 3), 3),
+      );
+  }
+  resetGlints();
   glints.frustumCulled = false;
   actorLayer.add(glints);
   const flash = new T.InstancedMesh(
@@ -229,6 +245,83 @@ export function createWorld(canvas, game, studio, clock) {
     shake = 0,
     frames = 0;
   const fallen = [];
+  const weatherData = new Float32Array(650 * 3);
+  for (let i = 0; i < weatherData.length; i += 3) {
+    weatherData[i] = rand() * 44 - 22;
+    weatherData[i + 1] = rand() * 9;
+    weatherData[i + 2] = rand() * 36 - 18;
+  }
+  const shower = new T.Points(
+    new T.BufferGeometry().setAttribute(
+      "position",
+      new T.BufferAttribute(weatherData, 3),
+    ),
+    new T.PointsMaterial({
+      color: 0xaad4dc,
+      transparent: true,
+      opacity: 0.54,
+      size: 0.065,
+      depthWrite: false,
+    }),
+  );
+  shower.frustumCulled = false;
+  actorLayer.add(shower);
+  const eventLight = new T.PointLight(0xffb953, 0, 5, 1.5);
+  actorLayer.add(eventLight);
+  const ford = new T.Mesh(
+    new T.PlaneGeometry(1.5, 6.6),
+    new T.MeshStandardMaterial({
+      color: 0x55858c,
+      roughness: 0.21,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.84,
+    }),
+  );
+  ford.receiveShadow = true;
+  ford.rotation.x = -Math.PI / 2;
+  actorLayer.add(ford);
+  const bridge = new T.Group();
+  const plank = new T.BoxGeometry(0.25, 0.09, 1.25),
+    wood = new T.MeshStandardMaterial({ color: 0x815232, roughness: 0.86 });
+  for (let j = 0; j < 8; j++) {
+    let block = new T.Mesh(plank, wood);
+    block.position.set((j - 3.5) * 0.275, 0.09, 0);
+    block.rotation.y = 0.022 * Math.cos(j);
+    block.receiveShadow = true;
+    block.castShadow = true;
+    bridge.add(block);
+  }
+  actorLayer.add(bridge);
+  const remove = (o) => {
+    actorLayer.remove(o);
+    o.getObjectByName("actor-surface")?.skeleton?.dispose();
+  };
+  function refresh() {
+    for (const o of actors.values()) remove(o);
+    actors.clear();
+    for (const f of fallen) remove(f.model);
+    fallen.length = 0;
+    props.traverse((o) => {
+      o.isInstancedMesh && o.dispose();
+      if (o.isSprite || o.parent?.userData?.fieldLocal) o.material?.dispose();
+    });
+    props.clear();
+    trees.length = glows.length = 0;
+    for (const b of baskets)
+      for (const { mesh } of b.parts) {
+        actorLayer.remove(mesh);
+        mesh.dispose();
+      }
+    glints.geometry.dispose();
+    glints.geometry = new T.BufferGeometry();
+    resetGlints();
+    studio.reset(estate);
+    dress();
+    baskets = makeBaskets();
+    lastTitle = null;
+    quality = "";
+  }
   game.listen("hurt", () => (shake = 0.18));
   game.listen("kill", (evt) => {
     const old = actors.get("e" + evt.payload.actor);
@@ -285,10 +378,11 @@ export function createWorld(canvas, game, studio, clock) {
     function get(key, kind, v, index = 0) {
       visible.add(key);
       let o = actors.get(key);
-      if (!o || o.userData.family !== kind) {
-        if (o) actorLayer.remove(o);
+      if (!o || o.userData.family !== kind || o.userData.selection !== index) {
+        if (o) remove(o);
         o = model(kind, index);
         o.userData.family = kind;
+        o.userData.selection = index;
 
         actorLayer.add(o);
         actors.set(key, o);
@@ -309,7 +403,49 @@ export function createWorld(canvas, game, studio, clock) {
       });
       return o;
     }
-    body("keeper", "keeper", p, 0);
+    body("keeper", "keeper", p, s.hero ?? 0);
+    const task = opportunity(s);
+    eventLight.intensity = 0;
+    ford.visible = bridge.visible = false;
+    const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
+    if (bridgeSite && (s.bridge || task?.kind === "ford")) {
+      ford.visible = true;
+      bridge.visible = !!s.bridge;
+      ford.position.set(bridgeSite.x, 0.025, bridgeSite.z);
+      bridge.position.set(bridgeSite.x, 0, bridgeSite.z);
+      ford.rotation.z = bridge.rotation.y =
+        bridgeSite.z !== 0 ? Math.PI * 0.5 : 0;
+    }
+    if (task && !task.done) {
+      const id = task.kind,
+        kind = {
+          rescue: "hand",
+          press: "shed",
+          rot: "tree",
+          ruin: "crate",
+          frost: "lantern",
+          ford: "lantern",
+        }[id];
+      const vv = { ...task, yaw: Math.atan2(-task.x, -task.z) };
+      const o = get(
+        "site",
+        kind,
+        vv,
+        (estate.seed + 17) % product.models[kind].count,
+      );
+      if (id === "rescue") pose(o, { time: t });
+      o.scale.setScalar(id === "rot" ? 0.68 : id === "press" ? 0.76 : 1);
+      eventLight.position.set(task.x, 1.5, task.z);
+      eventLight.intensity = 5 + Math.cos(4 * t);
+      mark(task.x, task.z, 1.2 + 0.1 * Math.sin(4 * t), 0xffce74, 0.12);
+    }
+    if (s.fire) {
+      const a = s.itinerary.find((o) => o.kind === "frost");
+      eventLight.position.set(a.x, 1.2, a.z);
+      eventLight.intensity = 17 + Math.sin(t * 7);
+      get("brazier", "lantern", a, 1);
+    }
+
     mark(p.x, p.z, 0.78, 0xffec9c, 0.055, 0.97);
     if (p.swing)
       mark(
@@ -364,10 +500,22 @@ export function createWorld(canvas, game, studio, clock) {
       }
       basket.count = 0;
     }
-    for (const b of s.built) get("b" + b.id, b.kind, b);
-    for (const v of s.hands) body("h" + v.id, "hand", v, v.id);
+    for (const b of s.built)
+      get(
+        "b" + b.id,
+        b.kind,
+        b,
+        (estate.seed + b.id) % product.models[b.kind].count,
+      );
+    for (const v of s.hands)
+      body("h" + v.id, "hand", v, (estate.seed + v.id) % 80);
     for (const v of s.pests) {
-      body("e" + v.id, v.kind, v, v.id);
+      body(
+        "e" + v.id,
+        v.kind,
+        v,
+        (estate.seed + v.id) % product.models[v.kind].count,
+      );
       if (v.mark) {
         mark(v.mark.x, v.mark.z, 2.1, 0xff3720, 0.08);
         mark(v.mark.x, v.mark.z, 2.1 * (1 - v.slam / 1.16), 0xffc350, 0.09);
@@ -382,18 +530,18 @@ export function createWorld(canvas, game, studio, clock) {
       );
     }
     s.bolts.forEach((v, i) => {
-      get("bolt" + i, "bolt", v).position.y = 1.22;
+      get("bolt" + i, "bolt", v, (estate.seed + i) % 50).position.y = 1.22;
     });
     for (const [key, o] of actors)
       if (!visible.has(key)) {
-        actorLayer.remove(o);
+        remove(o);
         actors.delete(key);
       }
     for (let i = fallen.length - 1; i >= 0; i--) {
       const f = fallen[i],
         ratio = (t - f.time) / 0.44;
       if (ratio >= 1 || opts.reduced) {
-        actorLayer.remove(f.model);
+        remove(f.model);
         fallen.splice(i, 1);
       } else {
         pose(f.model, {
@@ -443,11 +591,15 @@ export function createWorld(canvas, game, studio, clock) {
     }
   }
   function draw(dt) {
+    if (estate !== product.estate) {
+      estate = product.estate;
+      refresh();
+    }
     const s = game.view(),
       p = s.player,
       isTitle =
         ["entry", "run-setup", "session-select"].includes(game.route) ||
-        (game.route === "preferences" && lastTitle);
+        (["preferences", "journal"].includes(game.route) && lastTitle);
     const transition = lastTitle !== isTitle;
     if (!opts.reduced) t += dt;
     else if (game.route === "active-session") t = s.frame / 30;
@@ -466,6 +618,13 @@ export function createWorld(canvas, game, studio, clock) {
       );
       renderer.setSize(W, H, false);
       renderer.shadowMap.enabled = quality === "high";
+      props.traverse((o) => {
+        if (o.geometry?.userData?.leanCount)
+          o.geometry.setDrawRange(
+            0,
+            quality === "high" ? Infinity : o.geometry.userData.leanCount,
+          );
+      });
       game.host({ width: W, height: H, ratio: renderer.getPixelRatio() });
       menuCam.aspect = aspect;
       menuCam.updateProjectionMatrix();
@@ -502,14 +661,31 @@ export function createWorld(canvas, game, studio, clock) {
       transition || opts.reduced ? 1 : 1 - Math.exp(-dt * 2.3),
     );
     const n = night.value;
-    scene.fog.density = isTitle ? 0.041 : 0.014;
-    scene.fog.color.copy(color(0xffbc77, 0x132254, n));
-    hemi.color.copy(color(0xfff3d9, 0x789dff, n));
-    hemi.groundColor.copy(color(0xffbc86, 0x715191, n));
-    hemi.intensity = mix(1.38, 1.1, n);
+    const weather = s.itinerary?.[s.day - 2]?.kind;
+    const rain =
+      weather === "ford" || (!isTitle && estate.biome === "river" && s.day > 1);
+    const snow = weather === "frost";
+    clock.wet.value = rain ? 0.95 : snow ? 0.65 : 0.22 + n * 0.22;
+    setFarmAtmosphere(clock.value, clock.wet.value);
+    shower.visible = (rain || snow) && !opts.reduced;
+    if (shower.visible) {
+      shower.material.size = snow ? 0.1 : 0.052;
+      const a = shower.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) {
+        let y = a.getY(i) - (snow ? 0.95 : 7.4) * dt;
+        a.setY(i, y < 0 ? y + 9 : y);
+      }
+      a.needsUpdate = true;
+      shower.position.x = Math.sin(t * 0.85) * 0.55;
+    }
+    scene.fog.density = isTitle ? 0.032 : rain ? 0.015 : 0.008;
+    scene.fog.color.copy(color(0xa1a8a7, 0x172841, n));
+    hemi.color.copy(color(0xcdd9df, 0x9bb6ea, n));
+    hemi.groundColor.copy(color(0x514739, 0x654d5b, n));
+    hemi.intensity = mix(1.55, 1.05, n);
     rim.color.copy(color(0xffc262, 0x65ceff, n));
     sun.color.copy(color(product.sun.color, 0x6d95ff, n));
-    sun.intensity = mix(product.sun.intensity * 0.91, 1.55, n);
+    sun.intensity = mix(product.sun.intensity * (rain ? 0.62 : 0.95), 1.55, n);
     beacon.intensity = 5 + 27 * n + Math.sin(5 * t) * 1.5;
     torch.intensity = isTitle ? 6 : 11 * n;
     torch.position.set(p.x, 2.35, p.z + 0.5);
@@ -531,8 +707,8 @@ export function createWorld(canvas, game, studio, clock) {
       menuCam.lookAt(0, wide ? 1.25 : 1.04, -11);
       hero.position.set(shift, 0.01, -9.35);
       foe.position.set(shift + (wide ? 1.64 : 1.1), 0, -11.3);
-      hound.position.set(shift - (wide ? 1.56 : 1.1), 0, -11.76);
-      fruit.position.set(shift - 0.91, -0.07, -8.67);
+      hound.position.set(shift - (wide ? 1.35 : 1.1), 0, -11.76);
+      fruit.position.set(shift - 0.91, -0.005, -8.67);
       torch.position.set(shift, 2, -7.8);
       hero.scale.setScalar(1.21);
       for (const o of [hero, foe, hound])
@@ -576,6 +752,11 @@ export function createWorld(canvas, game, studio, clock) {
       const a = vec.set(x, y, z).project(cam);
       return [((1 + a.x) * W) / 2, ((1 - a.y) * H) / 2];
     },
-    stats: () => ({ ...renderer.info.render }),
+    stats: () => ({
+      ...renderer.info.render,
+      models: studio.size(),
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+    }),
   };
 }

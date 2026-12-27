@@ -12,7 +12,7 @@ async function boot() {
   try {
     storage = window.localStorage;
   } catch {}
-  const clock = { value: 0 },
+  const clock = { value: 0, wet: { value: 0 } },
     studio = workshop(clock);
   const game = await createOrchardGame({ storage, studio });
   const canvas = document.getElementById("world"),

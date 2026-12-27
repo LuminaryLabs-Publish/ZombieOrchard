@@ -204,7 +204,7 @@ async function market() {
   assert.ok(game.view().kills > 0);
   assert.ok(tower.cool > 0 || tower.yaw !== 0);
   press(game, "title");
-  start(game);
+  start(game, { seed: 1 }); // South approach contacts the wall at the player start.
   pref(game, "assist", false);
   trade(game, "barricade");
   trade(game, "mend", false);
@@ -218,14 +218,16 @@ async function market() {
   trade(game, "mend");
   assert.equal(game.view().built[0].hp, game.view().built[0].max);
   press(game, "title");
-  start(game);
+  start(game, { seed: 1 });
   trade(game, "hire");
-  run(game, 660);
-  trade(game, "barricade");
+  run(game, 1050);
   press(game, "dusk");
   const s = game.view();
-  for (let i = 0; i < 700 && (s.heart.hp === 100 || s.player.hp === 100); i++)
-    game.step(dt);
+  for (let i = 0; i < 1200 && (s.heart.hp === 100 || s.player.hp === 100); i++)
+    game.step(
+      dt,
+      s.player.hp < 100 && s.player.x < 9 ? { x: 1, run: true } : {},
+    );
   const hp = s.player.hp,
     heart = s.heart.hp;
   assert.ok(hp < 100 && heart < 100);
@@ -257,12 +259,19 @@ async function defeatAndRetry() {
   assert.equal(game.route, "outcome");
   assert.equal(game.view().ended, "heart");
   assert.equal(game.read(3), null);
-  start(game, { plot: 3 });
-  assert.deepEqual(game.snapshot(), first);
+  start(game, { plot: 3, retry: true });
+  const retry = game.snapshot();
+  assert(retry["active-session"].practice);
+  assert.deepEqual(
+    { ...retry["active-session"], practice: false },
+    first["active-session"],
+  );
+  assert.deepEqual(retry["orchard-world"], first["orchard-world"]);
+  assert.equal(retry.valley.tried, 1);
   press(game, "title");
   start(game, { mode: "blight", seed: 1 });
   pref(game, "assist", false);
-  run(game, 10, { z: -1 });
+  run(game, 5, { z: 1 });
   press(game, "dusk");
   assert.ok(game.view().remaining > threats);
   run(game, 1200);

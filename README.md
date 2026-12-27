@@ -6,12 +6,13 @@ Keep the golden heart alive for five nights. Gather apples, sell baskets, hire p
 
 ## First harvest
 
-Choose a plot and difficulty. Walk toward the red fruit. Golden apples pay more, but each harvest attracts attention. Buy the axe or build a tower before calling dusk. A cider shed pays at dawn. During a siege, intercept attackers at the heart, move out of red rings and take the fight to the armored king. The run ends if the keeper or the heart falls.
+Press Play. Continue resumes the latest save. Use Settings for difficulty and appearance. Walk toward the red fruit. Golden apples pay more, but each harvest attracts attention. Buy the axe or build a tower before calling dusk. A cider shed pays at dawn. During a siege, intercept attackers at the heart, move out of red rings and take the fight to the armored king. The run ends if the keeper or the heart falls.
 
 | Action | Keyboard | Touch |
 |---|---|---|
 | Move and sprint | WASD or arrows, Shift | Stick and run button |
 | Collect and attack | E and Space | Apple and sword |
+| Take a nearby opportunity | F | Gold action |
 | Drink cider | H | Heart |
 | Build, trade, hire | B, M, R | Build, Market, Crew |
 | Equip and learn | I, G | Gear, Guide |
@@ -19,6 +20,18 @@ Choose a plot and difficulty. Walk toward the red fruit. Golden apples pay more,
 | Pause or return | Escape | Pause or Back |
 
 Automatic picking and swinging start enabled. Settings also include reduced motion, contrast, volume and lighter graphics. Three local plots save independently in this browser. Starting over on an occupied plot asks for confirmation. A completed run clears that plot.
+
+## Rebuild the valley
+
+From day two onward, follow the gold marker for a rescue, flooded ford, diseased tree, cider press, frost or ruined mill. Tasks cost supplies. The press gives free heals but draws runners. Cutting a diseased tree takes fewer resources than treating it and changes that night’s wave.
+
+Choose **The valley** at the results screen, from pause or on the title after a completed expedition. The three plots share one valley on this browser. Opening a new farm snapshots the current improvements. Finishing five nights reclaims a farm. Defeat still returns salvage and rescued specialists. Retrying the same seed is practice, with no second payout.
+
+* Use the map to revisit an outbreak or continue to the next of 18 farms. A trading post adds supplies. Watchposts protect against future outbreaks.
+* Restore the sawmill, forge, nursery, caravan and bell tower. Rescue the smith to temper axes and the orchardist to graft Honeycrisp, Wintergold and Ember. Pick stock for your next run in Seeds.
+* Later regions introduce mutations. Once the valley is restored, future winters bring new attacks on settled ground.
+
+The 1,500 procedural 3D designs comprise 440 rigged characters, 740 scenery and construction models and 320 field models across 23 families. The editable [brief](src/orchard/brief.json) and [Sequence documents](src/orchard/) drive the [model factories](src/art/). Play builds the selected variants on demand. The full model audit generates each mesh twice and checks position signatures independently of material color.
 
 ## Run and verify
 
@@ -36,7 +49,7 @@ For the additional checks use a clean sibling checkout named engine at [the pinn
 
 To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and three 0.179.1, then run `npm run vendor`. The engine's 0.0.7 branch retains 0.0.5 in package metadata. The commit and hashes in [versions.json](src/vendor/versions.json) identify the actual build.
 
-[Production plan](.agent/production/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/reviews.md) · [Checks](.agent/production/evidence/)
+[Production plan](.agent/production/valley/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/reviews.md) · [Checks](.agent/production/valley/evidence/)
 
 ## Credits
 
@@ -49,6 +62,9 @@ Run `node tests/seasons.mjs` for 24 seeded sessions spanning Gentle, Standard an
 ```sh
 export ORCHARD_FIXTURES="$(mktemp -d)"
 npm test
+node tests/journey.mjs
+npm run check:models
+npm run check:campaigns
 npm run build
 python tests/browser.py
 ```

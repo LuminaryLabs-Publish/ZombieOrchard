@@ -1,0 +1,42 @@
+{
+  "attempts": 19,
+  "won": 19,
+  "reloads": 19,
+  "nights": 95,
+  "events": {
+    "ruin": 12,
+    "rescue": 19,
+    "ford": 11,
+    "press": 6,
+    "frost": 11,
+    "rot": 5
+  },
+  "slots": [
+    1,
+    2,
+    3
+  ],
+  "mutations": true,
+  "restored": 18,
+  "year": 3,
+  "roles": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "facilities": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cultivars": [
+    1,
+    2,
+    3
+  ]
+}

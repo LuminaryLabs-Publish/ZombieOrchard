@@ -1,6 +1,6 @@
 # Zombie Orchard · current production
 
-Begin at [the production spine](production/spine.jsonl). Read the first record and latest checkpoints before continuing. The [plan](production/plan.md), [domain coverage](../docs/KIT_GRAPH.md), [reviews](production/reviews.md) and [evidence](production/evidence/) supersede the shell status below. Use the executable game as the reference. Keep the earlier audits for the requirements and original failure cases.
+Begin at [the production spine](production/spine.jsonl). Read the first record and latest checkpoints before continuing. The [plan](production/valley/plan.md), [domain coverage](../docs/KIT_GRAPH.md), [reviews](production/reviews.md) and [evidence](production/valley/evidence/) supersede the shell status below. Use the executable game as the reference. Keep the earlier audits for the requirements and original failure cases.
 
 ## Historical baseline
 

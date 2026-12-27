@@ -511,6 +511,12 @@ function spawn(s, emit) {
     stun: 0,
   };
   if (w) {
+    if (kind === "king")
+      e.hp = e.max = s.mode === "gentle" ? 48 : s.mode === "blight" ? 82 : 68;
+    if (s.mode === "blight" && s.day > 1 && kind === "brute") {
+      e.hp += 4;
+      e.max += 4;
+    }
     if (s.day === 1) e.speed *= 0.82;
     if (s.fire) e.speed *= 0.72;
     if (s.day > 1 && s.itinerary[s.day - 2]?.kind === "frost" && !s.fire)
@@ -548,6 +554,7 @@ export function dusk(s, emit) {
     4 + 3 * s.day + Math.floor(s.pressure / 24) + (s.mode === "blight" ? 3 : 0);
   if (s.voyage) {
     if (s.day === 1) s.remaining = s.mode === "blight" ? 8 : 5;
+    if (s.day > 1 && s.mode === "gentle") s.remaining -= 2;
     if (s.cleared) s.remaining -= 2;
     s.remaining +=
       Math.min(
@@ -710,7 +717,10 @@ export function advance(s, input, ctx) {
         e.mark = s.pattern === 1 ? { x: e.x, z: e.z } : { x: p.x, z: p.z };
       if (e.slam <= 0) {
         if (dist(p, e.mark) < 2.1) {
-          p.hp = Math.max(0, p.hp - 22);
+          p.hp = Math.max(
+            0,
+            p.hp - (s.mode === "gentle" ? 11 : s.mode === "blight" ? 29 : 22),
+          );
           p.hurt = 0.4;
           emit("hurt", p);
         }

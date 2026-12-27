@@ -1,4 +1,20 @@
-import { tools, catalog, groups, nights, clamp } from "../orchard/rules.js";
+import { journal } from "./journal.js";
+import {
+  opportunity,
+  events,
+  actions as choices,
+  roles,
+  town,
+  mutations,
+} from "../orchard/valley.js";
+import {
+  tools,
+  catalog,
+  groups,
+  available,
+  nights,
+  clamp,
+} from "../orchard/rules.js";
 const paths = {
   play: "M6 3L21 12L6 21Z",
   pause: "M7 4V20M17 4V20",
@@ -72,6 +88,7 @@ export function createUI(game, world, mix) {
   let prev = "",
     mode = "standard",
     plot = 1,
+    tab = 0,
     confirm = false,
     keys = new Set(),
     stick = null,
@@ -100,18 +117,23 @@ export function createUI(game, world, mix) {
   }
   const back = () => btn("back", "Back", "back", "plain");
   function menu(s, r) {
+    if (r === "journal") return journal(game, tab, btn, back);
     if (r === "entry") {
       let saved = game.latest;
       return (
         '<section class="title"><div class="logo"><h1><span>Zombie</span><span>Orchard</span></h1></div><div class="start">' +
         (saved
           ? btn("load-" + saved, "Continue", "play", "primary") +
-            btn("new", "New game", "plus")
-          : btn("new", "Play", "play", "primary")) +
+            btn("instant", "New orchard", "plus")
+          : btn("instant", "Play", "play", "primary")) +
         '<div class="pair">' +
         btn("saves", "Saves", "saves") +
         btn("settings", "Settings", "settings") +
-        "</div></div></section>"
+        "</div>" +
+        (game.valley.tried
+          ? btn("journal", "The valley", "book", "plain")
+          : "") +
+        "</div></section>"
       );
     }
     if (r === "run-setup") {
@@ -171,7 +193,9 @@ export function createUI(game, world, mix) {
               a ? "play" : "plus",
             );
           })
-          .join("") + back(),
+          .join("") +
+          btn("new", "Choose a plot", "plus") +
+          back(),
       );
     if (r === "preferences")
       return panel(
@@ -198,6 +222,23 @@ export function createUI(game, world, mix) {
             "",
             "toggle",
           ) +
+          '<small>Next orchard</small><div class="row">' +
+          ["gentle", "standard", "blight"]
+            .map((m) =>
+              btn("level-" + m, m, "", m === opts.difficulty ? "selected" : ""),
+            )
+            .join("") +
+          "</div>" +
+          '<div class="row">' +
+          btn("skin-prev", "‹", "", "", 'aria-label="Previous keeper"') +
+          btn(
+            "skin-random",
+            game.valley.hero < 0
+              ? "Random keeper"
+              : "Keeper " + (game.valley.hero + 1),
+          ) +
+          btn("skin-next", "›", "", "", 'aria-label="Next keeper"') +
+          "</div>" +
           back(),
       );
     if (r === "interrupt")
@@ -208,6 +249,7 @@ export function createUI(game, world, mix) {
           "</p>" +
           btn("back", "Resume", "play", "primary") +
           btn("save", "Save game", "saves") +
+          btn("journal", "The valley", "book") +
           btn("settings", "Settings", "settings") +
           btn("title", "Return to title", "back"),
         "Plot " + game.slot + " · " + s.phase + " " + s.day,
@@ -231,14 +273,17 @@ export function createUI(game, world, mix) {
           (game.best
             ? "<small>Personal best · " + game.best + "</small>"
             : "") +
-          btn("retry", "Play again", "play", "primary") +
+          (game.report ? "<p>" + game.report + "</p>" : "") +
+          btn("instant", "New orchard", "play", "primary") +
+          btn("journal", "The valley", "book") +
+          btn("retry", "Retry seed · practice", "back") +
           btn("title", "Title", "back"),
         s.mode + " · " + s.phase + " " + s.day,
       );
     if (r === "knowledge")
       return panel(
         "Field guide",
-        "<p><b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p><b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p><b>Survive</b> Return to the glowing heart by dusk. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Build.</p><p><b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p>" +
+        "<p><b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p><b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p><b>Survive</b> Return to the glowing heart by dusk. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Build.</p><p><b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p><b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>" +
           back(),
       );
     if (groups[r]) {
@@ -254,7 +299,7 @@ export function createUI(game, world, mix) {
           s.hands.map((v, i) => ["Ada", "Finn", "Mae"][i]).join(" · "),
         inventory: "Equipped · " + tools[s.tool].name,
       }[r];
-      const shop = groups[r]
+      const shop = available(s, r)
         .map((id) => {
           const [label, desc, cost] = catalog[id],
             owned = s.owned.includes(id),
@@ -268,13 +313,15 @@ export function createUI(game, world, mix) {
               "</em></span><b>" +
               (owned
                 ? "Owned"
-                : Object.entries(cost)
-                    .map(([k, v]) => v + " " + (k === "money" ? "coins" : k))
-                    .join(" · ")) +
+                : id === "heal" && s.cider
+                  ? "Free cider"
+                  : Object.entries(cost)
+                      .map(([k, v]) => v + " " + (k === "money" ? "coins" : k))
+                      .join(" · ")) +
               "</b>",
             "",
             "item",
-            owned || !can ? "disabled" : "",
+            owned || (!can && !(id === "heal" && s.cider)) ? "disabled" : "",
           );
         })
         .join("");
@@ -318,7 +365,7 @@ export function createUI(game, world, mix) {
     return (
       '<div class="hud"><div id="health"></div><div id="phase"></div><div id="stock" class="resources"></div>' +
       btn("interrupt", "", "pause", "square", 'aria-label="Pause"') +
-      '</div><div id="prompt"></div><canvas id="map" width="260" height="202" aria-label="Orchard map"></canvas><div id="flags"></div><div class="dock">' +
+      '</div><div id="prompt"></div><div id="context"></div><canvas id="map" width="260" height="202" aria-label="Orchard map"></canvas><div id="flags"></div><div class="dock">' +
       Object.entries(actions)
         .map(([k, [l, i, key]]) =>
           btn(k, "<span>" + l + "</span><kbd>" + key + "</kbd>", i),
@@ -374,7 +421,13 @@ export function createUI(game, world, mix) {
       secs = Math.ceil(s.left),
       count = s.remaining + s.pests.length,
       king = s.pests.find((a) => a.kind === "king");
+    const o = opportunity(s),
+      open = o && !o.done,
+      near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
     const key = [
+      near,
+      open,
+      s.cider,
       Math.ceil(p.hp),
       Math.ceil(s.heart.hp),
       s.money,
@@ -424,17 +477,59 @@ export function createUI(game, world, mix) {
         "</small></div>";
       el("stock").innerHTML = resources(s);
       el("rush").hidden = !day;
+      const eventBtn = (k) => {
+        const [cost, name] = choices[k];
+        const req = Object.entries(cost)
+          .map(([a, n]) => n + " " + a)
+          .join(" ");
+        return btn(
+          "event-" + k,
+          name + (req ? " · " + req : ""),
+          "",
+          "task",
+          Object.entries(cost).some(([a, n]) => s[a] < n) ? "disabled" : "",
+        );
+      };
+      el("context").innerHTML = near
+        ? eventBtn(o.kind) + (o.kind === "rot" ? eventBtn("cut") : "")
+        : "";
+      el("context").hidden = !near;
+      root
+        .querySelector(".dock")
+        .classList.toggle(
+          "opening",
+          day && s.day === 1 && !s.picked && secs > 44,
+        );
+
       el("prompt").textContent = s.note
         ? s.message
         : day
           ? s.day === 1 && s.picked < 1
             ? "Walk toward red apples"
-            : secs < 10
-              ? "Return to the golden heart"
-              : "Pressure " + Math.round(s.pressure) + "% · Prepare for dusk"
+            : open && secs > 7
+              ? near
+                ? o.kind === "rescue"
+                  ? "Rescue the " + roles[s.voyage.job]
+                  : events[o.kind][1]
+                : events[o.kind][0] +
+                  " · " +
+                  (o.x > 0
+                    ? "East"
+                    : o.x < 0
+                      ? "West"
+                      : o.z < 0
+                        ? "North"
+                        : "South")
+              : secs < 10
+                ? "Return to the golden heart"
+                : "Pressure " + Math.round(s.pressure) + "% · Prepare for dusk"
           : king
             ? "King · " + Math.ceil(king.hp) + " HP · Dodge the red circles"
-            : nights[s.day - 1];
+            : (s.voyage?.infected ? mutations[s.voyage.mutation] + " · " : "") +
+              nights[s.day - 1] +
+              (s.day === 1 && s.voyage
+                ? " · " + ["East", "South", "West", "North"][s.gate] + " gate"
+                : "");
       notice.textContent = s.note ? s.message : "";
     }
     const map = el("map"),
@@ -450,6 +545,10 @@ export function createUI(game, world, mix) {
     for (const b of s.built) dot(b, "#dfab7b", 6);
     dot(s.heart, "#ffc83d", 9);
     for (const a of s.pests) dot(a, "#eaff70", 6);
+    if (open) {
+      dot(o, "#321b16", 12);
+      dot(o, "#ffe396", 9);
+    }
     dot(p, "#fff", 7);
     let flags = "";
     for (const v of [...s.built, ...s.pests]) {
@@ -471,7 +570,40 @@ export function createUI(game, world, mix) {
     mix.unlock();
     mix.click();
     dirty = true;
-    if (k === "new") {
+    if (k === "instant") {
+      plot = slots.find((i) => !game.read(i)) || 0;
+      if (plot)
+        game.act("start", {
+          plot,
+          seed: crypto.getRandomValues(new Uint32Array(1))[0],
+          autoSeed: true,
+        });
+      else {
+        plot = 1;
+        confirm = false;
+        mode = opts.difficulty;
+        game.act("new");
+      }
+    } else if (k === "event") game.act("event", arg);
+    else if (k === "level") game.act("pref", { key: "difficulty", value: arg });
+    else if (k === "skin")
+      game.act(
+        "look",
+        arg === "random"
+          ? -1
+          : (game.valley.hero + (arg === "next" ? 1 : -1) + 60) % 60,
+      );
+    else if (k === "journal") {
+      tab = 0;
+      game.act(k);
+    } else if (k === "tab") {
+      tab = +arg;
+      const p = root.querySelector(".panel");
+      if (p) p.scrollTop = 0;
+    } else if (["town", "route", "works", "graft", "crop"].includes(k))
+      game.act(k, +arg);
+    else if (k === "new") {
+      mode = opts.difficulty;
       plot = slots.find((i) => !game.read(i)) || 1;
       confirm = false;
       game.act("new");
@@ -495,6 +627,7 @@ export function createUI(game, world, mix) {
         });
     } else if (k === "retry")
       game.act("start", {
+        retry: true,
         mode: game.view().mode,
         plot: game.slot,
         seed: game.view().seed,
@@ -575,6 +708,10 @@ export function createUI(game, world, mix) {
       return;
     }
     if (game.route !== "active-session") return;
+    if (e.code === "KeyF" && !e.repeat) {
+      dispatch("event-use");
+      return;
+    }
     if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
     if (!e.repeat && ["Space", "KeyE"].includes(e.code))
       game.step(0, { [e.code === "Space" ? "attack" : "collect"]: true });

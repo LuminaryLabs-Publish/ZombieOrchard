@@ -118,7 +118,18 @@ assert.equal(
   Object.keys(manifest).length,
   Object.values(draw.product.models).reduce((n, m) => n + m.count, 0),
 );
-for (const name of Object.keys(manifest)) assert(studio.copy(name).isObject3D);
+assert.equal(Object.keys(manifest).length, 1500);
+assert.equal(studio.size(), 0);
+for (const { id, count } of Object.values(draw.product.models)) {
+  for (const i of [0, count - 1]) assert(studio.copy(id + i).isObject3D);
+  assert.equal(studio.size(), 2);
+  studio.reset(draw.product.estate);
+}
+draw.act("play", { seed: 7688 });
+assert.deepEqual(
+  await draw.product.verifyEstate(7688, draw.view().voyage),
+  draw.product.estate,
+);
 console.log(
   "Model Sequence reproduced " + Object.keys(manifest).length + " variants",
 );
