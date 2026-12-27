@@ -294,7 +294,7 @@ export function createUI(game, world, mix) {
     if (r === "knowledge")
       return panel(
         "Field guide",
-        "<p><b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p><b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p><b>Survive</b> Return to the glowing heart by dusk. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Build.</p><p><b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p><b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>" +
+        "<p><b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p><b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p><b>Survive</b> Return to the glowing heart by dusk. The red gate on the map marks the first attack. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Build.</p><p><b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p><b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>" +
           back(),
       );
     if (groups[r]) {
@@ -518,36 +518,41 @@ export function createUI(game, world, mix) {
       el("prompt").textContent = s.note
         ? s.message
         : day
-          ? s.day === 1 && s.picked < 1
-            ? opts.auto
-              ? "Walk toward red apples"
-              : "Hold E or tap the apple near fruit"
-            : s.day === 1 &&
-                s.tool === "branch" &&
-                !s.built.length &&
-                s.money >= 28 &&
-                s.scrap &&
-                secs > 10
-              ? "Market · Buy an axe before dusk"
-              : open && secs > 7
-                ? near
-                  ? o.kind === "rescue"
-                    ? "Rescue the " + roles[s.voyage.job]
-                    : events[o.kind][1]
-                  : events[o.kind][0] +
-                    " · " +
-                    (o.x > 0
-                      ? "East"
-                      : o.x < 0
-                        ? "West"
-                        : o.z < 0
-                          ? "North"
-                          : "South")
-                : secs < 10
-                  ? "Return to the golden heart"
-                  : "Pressure " +
-                    Math.round(s.pressure) +
-                    "% · Prepare for dusk"
+          ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
+            ? town(s.voyage.site) + " · Daybreak"
+            : s.day === 1 && s.picked < 1 && secs >= 10
+              ? opts.auto
+                ? "Walk toward red apples"
+                : "Hold E or tap the apple near fruit"
+              : s.day === 1 &&
+                  s.tool === "branch" &&
+                  !s.built.length &&
+                  s.money >= 28 &&
+                  s.scrap &&
+                  secs > 10
+                ? "Market · Buy an axe before dusk"
+                : open && secs > 7
+                  ? near
+                    ? o.kind === "rescue"
+                      ? "Rescue the " + roles[s.voyage.job]
+                      : events[o.kind][1]
+                    : events[o.kind][0] +
+                      " · " +
+                      (o.x > 0
+                        ? "East"
+                        : o.x < 0
+                          ? "West"
+                          : o.z < 0
+                            ? "North"
+                            : "South")
+                  : secs < 10
+                    ? s.day === 1 && s.voyage
+                      ? ["East", "South", "West", "North"][s.gate] +
+                        " gate · Guard the heart"
+                      : "Return to the golden heart"
+                    : "Pressure " +
+                      Math.round(s.pressure) +
+                      "% · Prepare for dusk"
           : king
             ? "King · " + Math.ceil(king.hp) + " HP · Dodge the red circles"
             : (s.voyage?.infected ? mutations[s.voyage.mutation] + " · " : "") +
@@ -568,6 +573,16 @@ export function createUI(game, world, mix) {
     }
     for (const a of s.fruit) dot(a, a.gold ? "#ffdb3b" : "#e48a56", 2.6);
     for (const b of s.built) dot(b, "#dfab7b", 6);
+    if (s.voyage && s.day === 1) {
+      const gate = [
+        { x: 18, z: 0 },
+        { x: 0, z: 14 },
+        { x: -18, z: 0 },
+        { x: 0, z: -14 },
+      ][s.gate];
+      dot(gate, "#fff3c4", 10);
+      dot(gate, "#d5391d", 7);
+    }
     dot(s.heart, "#ffc83d", 9);
     for (const a of s.pests) dot(a, "#eaff70", 6);
     if (open) {

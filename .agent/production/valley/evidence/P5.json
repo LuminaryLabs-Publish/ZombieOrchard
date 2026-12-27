@@ -1,0 +1,290 @@
+{
+  "base": "708d2935f18fd078b153af44b9c8ff73678aa2ef",
+  "build": "8ffc5fa4334c2c78a105d1204432c7a839c1f975ed8f67b7d7e88b4537fde804",
+  "kitFiles": 2366,
+  "workflowChanges": 0,
+  "host": [
+    {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 1,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2460,
+      "ended": "won",
+      "frames": 3548,
+      "simSeconds": 118.26666666666667,
+      "elapsedMs": 4282.03,
+      "headlessTickP95ms": 6.534
+    },
+    {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 14,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2620,
+      "ended": "won",
+      "frames": 4690,
+      "simSeconds": 156.33333333333334,
+      "elapsedMs": 3219.21,
+      "headlessTickP95ms": 3.485
+    }
+  ],
+  "checks": [
+    "Smoke passed",
+    "Campaign, market, clock, recovery and replay passed.",
+    "Pinned bundles, malformed saves, store boundaries and 750 scenery variants passed",
+    "63 boundary projections passed",
+    "Model Sequence reproduced 1510 variants",
+    "Valley \u00b7 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
+    "Historical save resumed and resaved. Corrupt departures, legacy boundary, fallback routes and harvest supply passed."
+  ],
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 6,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "browser": {
+    "entry": {
+      "frame": 2,
+      "calls": 29,
+      "triangles": 111382,
+      "points": 380,
+      "lines": 0,
+      "models": 41,
+      "geometries": 28,
+      "textures": 12
+    },
+    "rescue": {
+      "frame": 3,
+      "calls": 78,
+      "triangles": 142492,
+      "points": 406,
+      "lines": 0,
+      "models": 39,
+      "geometries": 58,
+      "textures": 15
+    },
+    "tested": [
+      "full plot protection",
+      "field action rescue",
+      "action persisted",
+      "all journal tabs",
+      "restored map",
+      "audio decode"
+    ],
+    "sound": [
+      32,
+      32
+    ],
+    "errors": [],
+    "browser": "143.0.7499.0"
+  },
+  "campaigns": {
+    "worlds": {
+      "starts": 800,
+      "regions": [
+        134,
+        134,
+        133,
+        133,
+        133,
+        133
+      ],
+      "minTrees": 38,
+      "maxTrees": 49,
+      "repeats": 0
+    },
+    "sessions": 96,
+    "ticks": 442045,
+    "resolvedEvents": 174,
+    "groups": {
+      "gentle/harvest": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/fortify": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/crew": {
+        "won": 7,
+        "keeper": 1,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/combat": {
+        "won": 8,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/harvest": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/fortify": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/crew": {
+        "won": 4,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/combat": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/harvest": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/fortify": {
+        "won": 3,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/crew": {
+        "won": 2,
+        "keeper": 6,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/combat": {
+        "won": 1,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      }
+    },
+    "stalls": 0,
+    "examples": []
+  },
+  "domain": {
+    "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+    "build": {
+      "src": "sha256:9a3c5a8670bd79db8f4224ff1619fdc580d92fdbe7a035ba01bfaf261f276046",
+      "files": 40,
+      "comparedToDist": true
+    },
+    "composition": {
+      "registeredKits": 22,
+      "projectKits": 2
+    },
+    "authoring": {
+      "actors": 6,
+      "parts": 12,
+      "triangles": 49666,
+      "variants": 440,
+      "maximumSoleErrorMm": 1,
+      "scope": "Topology of base costumes and tools. Pose checks cover all 440 skinned designs."
+    },
+    "camel": {
+      "runtime": "WASM",
+      "affordableTowers": 1,
+      "blockedDoubleSpend": true
+    },
+    "harness": {
+      "route": "harvest",
+      "writeDenied": true
+    },
+    "mcp": {
+      "localResource": "orchard://trial/harvest",
+      "fruit": 26
+    },
+    "compute": {
+      "provider": "javascript-compute",
+      "distances": 26
+    },
+    "inference": {
+      "adapter": "local-1nn",
+      "selectedFruit": 1
+    },
+    "xr": {
+      "simulated": true,
+      "targetId": "1",
+      "duplicateSuppressed": true
+    },
+    "network": {
+      "loopbackFrames": 1,
+      "collected": "1",
+      "duplicateSnapshotRejected": true
+    },
+    "agent": {
+      "goal": "orchard-harvest",
+      "status": "verified",
+      "changedSource": "stale"
+    }
+  }
+}

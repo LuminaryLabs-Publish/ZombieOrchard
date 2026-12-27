@@ -49,7 +49,7 @@ For the additional checks use a clean sibling checkout named engine at [the pinn
 
 To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and three 0.179.1, then run `npm run vendor`. The engine's 0.0.7 branch retains 0.0.5 in package metadata. The commit and hashes in [versions.json](src/vendor/versions.json) identify the actual build.
 
-[Production plan](.agent/production/valley/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/reviews.md) · [Checks](.agent/production/valley/evidence/)
+[Production plan](.agent/production/valley/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/valley/reviews.md) · [Checks](.agent/production/valley/evidence/)
 
 ## Credits
 
@@ -70,3 +70,7 @@ python tests/browser.py
 ```
 
 The harness uses saves reached through regular controls. It loads these into an isolated browser, advances the final ticks and presses Play again. Screenshots and draw counts describe the tested views. They cannot predict frame rate on a phone or desktop GPU.
+
+For a test of the first pickup alone, build the site, set EVIDENCE to an empty output folder and run `python tests/opening.py`. For a late-game browser check after generating the journey fixtures, set FOCUS to rescue, ford, rot, press, frost or ruin before running `python tests/browser.py`. The local profile must be disposable. The test harness creates its own isolated browser.
+
+[Valley production notes, counts and captures](.agent/production/valley/)

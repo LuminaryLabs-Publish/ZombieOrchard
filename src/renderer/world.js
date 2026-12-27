@@ -445,7 +445,18 @@ export function createWorld(canvas, game, studio, clock) {
     for (const a of s.fruit) {
       const basket = baskets[+a.gold],
         tree = estate.trees[a.tree];
-      const high = a.z < tree.z - 0.35 && Math.abs(a.x - tree.x) < 1.08;
+      const opening = s.voyage && s.day === 1 && a.tree === 0 && !s.picked;
+      const high =
+        !opening && a.z < tree.z - 0.35 && Math.abs(a.x - tree.x) < 1.08;
+      if (opening)
+        mark(
+          a.x,
+          a.z,
+          0.64 + 0.04 * Math.sin(4 * clock.value),
+          0xffdb72,
+          0.055,
+          0.85,
+        );
       tmp.position.set(
         a.x,
         (high ? 1.34 : 0.23) + 0.07 * Math.sin(clock.value * 2 + a.id),
@@ -566,7 +577,9 @@ export function createWorld(canvas, game, studio, clock) {
       const v = tr.p;
       tr.small = [p, ...s.pests].some(
         (a) =>
-          Math.abs(v.x - a.x) < 1.26 && v.z - a.z > -0.55 && v.z - a.z < 2.1,
+          Math.abs(v.x - a.x) < 1.26 &&
+          v.z - a.z > -0.55 &&
+          v.z - a.z < (a === p ? 3.15 : 2.1),
       );
     }
   }

@@ -93,6 +93,9 @@ with sync_playwright() as p:
   for a in ['knowledge','inventory','roster','construction']:
    click(a);route(a);before=state();frame();assert state()==before;click('back')
   click('dusk');frame(4);proof('night');assert len(state()['pests'])>=1
+  e=state()['pests'][0]
+  assert [e['x']>13,e['z']>9,e['x']< -13,e['z']< -9][state()['gate']]
+  report['gateMatchesSpawn']=True
   page.set_viewport_size({'width':390,'height':844});proof('compact')
   pad=page.locator('#stick').bounding_box();assert pad
   x,y=pad['x']+pad['width']/2,pad['y']+pad['height']/2
@@ -116,7 +119,8 @@ with sync_playwright() as p:
     page.evaluate("value=>{localStorage.setItem('zombieOrchard.2.3',JSON.stringify(value));localStorage.setItem('orchard.latest','[3,2,1]')}",data)
     boot();click('load-3');route('active-session');frame(2)
     route('outcome');assert state()['ended']==ending
-    proof(ending);click('journal');route('journal');proof('valley-'+ending);click('tab-1');click('tab-2');click('tab-3');click('tab-0');click('back');click('retry');route('active-session');assert state()['day']==1 and state()['kills']==0
+    proof(ending);finished=state();click('journal');route('journal');proof('valley-'+ending);click('tab-1');click('tab-2');click('tab-3');click('tab-0');click('back');click('retry');route('active-session');assert state()['day']==1 and state()['kills']==0
+    assert state()['practice'] and state()['seed']==finished['seed'] and state()['itinerary']==finished['itinerary']
     frame();click('interrupt');click('title')
    report['outcomes']=['victory and retry','heart defeat and retry']
  report['sound']=page.evaluate("""async()=>{const context=new AudioContext();const durations=[];

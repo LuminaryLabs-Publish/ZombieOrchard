@@ -833,7 +833,7 @@ export function advance(s, input, ctx) {
         if (s.voyage.roles.includes(3)) p.hp = Math.min(100, p.hp + 12);
       }
       notice(s, "Dawn · +" + woodGain + " wood · +" + pay + " coins");
-      emit("day", h);
+      emit("day", s.itinerary?.[s.day - 2] ?? h);
     }
   }
   if (s.ended) emit(s.ended === "won" ? "won" : "lost", p);
