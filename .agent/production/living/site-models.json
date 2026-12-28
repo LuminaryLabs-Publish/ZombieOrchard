@@ -1,0 +1,122 @@
+{
+  "keeper": {
+    "geometry": "51ffb694",
+    "triangles": 10454,
+    "stamp": "55153ac3"
+  },
+  "hand": {
+    "geometry": "bd4c75c6",
+    "triangles": 9252,
+    "stamp": "90f02091"
+  },
+  "walker": {
+    "geometry": "87651319",
+    "triangles": 7346,
+    "stamp": "12980d38"
+  },
+  "runner": {
+    "geometry": "bd468b8d",
+    "triangles": 7258,
+    "stamp": "11d9a6e5"
+  },
+  "brute": {
+    "geometry": "3b49e00c",
+    "triangles": 7658,
+    "stamp": "c94e40db"
+  },
+  "king": {
+    "geometry": "6688b321",
+    "triangles": 9458,
+    "stamp": "96a7225c"
+  },
+  "barn": {
+    "geometry": "ddb31d4",
+    "triangles": 11820,
+    "stamp": "a7ffb5dc"
+  },
+  "tree": {
+    "geometry": "94a410c9",
+    "triangles": 1396,
+    "stamp": "5e9ab0cd"
+  },
+  "pine": {
+    "geometry": "3d074943",
+    "triangles": 1242,
+    "stamp": "bda162ff"
+  },
+  "fence": {
+    "geometry": "8f35e6d8",
+    "triangles": 540,
+    "stamp": "b367876b"
+  },
+  "pumpkin": {
+    "geometry": "38283af9",
+    "triangles": 1494,
+    "stamp": "ddf78ba1"
+  },
+  "stone": {
+    "geometry": "c068c729",
+    "triangles": 246,
+    "stamp": "63929c07"
+  },
+  "crate": {
+    "geometry": "a2b36f4e",
+    "triangles": 1480,
+    "stamp": "5cd955c7"
+  },
+  "lantern": {
+    "geometry": "e49e120",
+    "triangles": 516,
+    "stamp": "da9a022e"
+  },
+  "heart": {
+    "geometry": "d8726b2b",
+    "triangles": 3436,
+    "stamp": "c4a36183"
+  },
+  "shed": {
+    "geometry": "fe46cabb",
+    "triangles": 1964,
+    "stamp": "b3724ff4"
+  },
+  "turret": {
+    "geometry": "25428ba0",
+    "triangles": 776,
+    "stamp": "5fc23e76"
+  },
+  "barricade": {
+    "geometry": "6376ad12",
+    "triangles": 568,
+    "stamp": "93594d77"
+  },
+  "ford": {
+    "geometry": "24393235",
+    "triangles": 4008,
+    "stamp": "97f424e6"
+  },
+  "apple": {
+    "geometry": "40cce123",
+    "triangles": 952,
+    "stamp": "7bf78d88"
+  },
+  "ground": {
+    "geometry": "85d1eac8",
+    "triangles": 50688,
+    "stamp": "4c0afef8"
+  },
+  "grass": {
+    "geometry": "6459a1a0",
+    "triangles": 51024,
+    "stamp": "7c353eb6"
+  },
+  "hill": {
+    "geometry": "9e3d2393",
+    "triangles": 1892,
+    "stamp": "8bfb5c28"
+  },
+  "bolt": {
+    "geometry": "ad407cbe",
+    "triangles": 400,
+    "stamp": "974458f6"
+  }
+}

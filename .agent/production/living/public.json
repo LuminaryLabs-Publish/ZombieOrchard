@@ -1,0 +1,379 @@
+{
+  "base": "https://luminarylabs-publish.github.io/ZombieOrchard/",
+  "expectedCommit": "e69670d2d0663566fb8491a8f5c633bd1d259b1b",
+  "checked": 53,
+  "matched": 53,
+  "files": [
+    {
+      "file": "index.html",
+      "ok": true,
+      "bytes": 1088,
+      "sha256": "22496b23d74c8672da9e05e9966bdffb999a7dd1c45398652170efd76695348d",
+      "error": ""
+    },
+    {
+      "file": "src/apple.svg",
+      "ok": true,
+      "bytes": 324,
+      "sha256": "e174a1f5deca59ef6c2a3bc1796f816d79945df4cd77e42d57773fef15ca9622",
+      "error": ""
+    },
+    {
+      "file": "src/art/actorFaces.js",
+      "ok": true,
+      "bytes": 14648,
+      "sha256": "b9ccde2948ebd1f9f172b7b1854f3a966e82e7b58e243d63ac43b5c066ddb422",
+      "error": ""
+    },
+    {
+      "file": "src/art/actorSurface.js",
+      "ok": true,
+      "bytes": 10090,
+      "sha256": "05d623d92995788f0a10280ca707093f4186162a2704310c64cf1fba2db15834",
+      "error": ""
+    },
+    {
+      "file": "src/art/actorTools.js",
+      "ok": true,
+      "bytes": 3307,
+      "sha256": "feae31ebdc903a10ae164d9bd6fa0f004bfaf0ddde04d36d529f4b8b940c094d",
+      "error": ""
+    },
+    {
+      "file": "src/art/actorWardrobe.js",
+      "ok": true,
+      "bytes": 26845,
+      "sha256": "070f210e6642369947f9d3486fcdaa2bfe2fb8580448c5c92579a6135af97052",
+      "error": ""
+    },
+    {
+      "file": "src/art/farmMaterials.js",
+      "ok": true,
+      "bytes": 11002,
+      "sha256": "a8fd629f237465afd0642ac1428a60d10925acab168c0dd76eb780a0c10644f1",
+      "error": ""
+    },
+    {
+      "file": "src/art/field.js",
+      "ok": true,
+      "bytes": 15851,
+      "sha256": "306d2d0fde735d737f8746fe34203162246c624ac96a52c4f7cd8913dcc732b3",
+      "error": ""
+    },
+    {
+      "file": "src/art/figures.js",
+      "ok": true,
+      "bytes": 10897,
+      "sha256": "d014e238b84994fa1fc6425218ff4e692ede3ba7d450d53ebc63849abb27a9e5",
+      "error": ""
+    },
+    {
+      "file": "src/art/landscape.js",
+      "ok": true,
+      "bytes": 36529,
+      "sha256": "7636c935372ee372ebd0ab7fe8ec51b03c9b0004467c346469833cce2a89c44a",
+      "error": ""
+    },
+    {
+      "file": "src/art/scenery.js",
+      "ok": true,
+      "bytes": 73839,
+      "sha256": "bb2e761f16eadce2653be4c7718d1c20dae8ac8b77028fee48536a2a4e23853b",
+      "error": ""
+    },
+    {
+      "file": "src/art/surfaces.js",
+      "ok": true,
+      "bytes": 1939,
+      "sha256": "468031cb233cf5ae50d0865e9e8d2157f1155b20f1f163c415e6fc87d3d44c76",
+      "error": ""
+    },
+    {
+      "file": "src/art/workshop.js",
+      "ok": true,
+      "bytes": 6397,
+      "sha256": "b27a7fe0fe9fb01df6485696ba6ca0f97a26ca64bf045e6398e12f5c652bf419",
+      "error": ""
+    },
+    {
+      "file": "src/audio/day.mp3",
+      "ok": true,
+      "bytes": 448940,
+      "sha256": "d9b963b1ed6fafd34ae0f96bd3db4371093ae914616a0c3d8ecef0d9f7e2e318",
+      "error": ""
+    },
+    {
+      "file": "src/audio/mixer.js",
+      "ok": true,
+      "bytes": 3177,
+      "sha256": "483f93474bab7dd566cb6de0e8a241ac5a392f4b76e2940b72889d1af7a5b2ab",
+      "error": ""
+    },
+    {
+      "file": "src/audio/night.mp3",
+      "ok": true,
+      "bytes": 448940,
+      "sha256": "8c3ab532b3576364b7a23d925ae189344ddf27b706d32ec7b939e658a32d0607",
+      "error": ""
+    },
+    {
+      "file": "src/boot.js",
+      "ok": true,
+      "bytes": 1679,
+      "sha256": "daaaa3dc0f44fbddddc1c3231b029596cfe2576db1bfa9529f728eb957bd97f4",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/bungee-LICENSE.txt",
+      "ok": true,
+      "bytes": 4380,
+      "sha256": "ff43f39d2143afa2ef0a7009629d25f62de23f0614ecdaea6dd07f6c58c5d2b1",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/bungee.woff2",
+      "ok": true,
+      "bytes": 13912,
+      "sha256": "a3fec78e48d6e11c9dd4f2e7d60692b334c30a23075a07e473992b1ac1700ecc",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/lilita-one-LICENSE.txt",
+      "ok": true,
+      "bytes": 4392,
+      "sha256": "255d5debbb80eb2ea762644311f266a279e8778f00156655a516e2b7781a63e1",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/lilita-one.woff2",
+      "ok": true,
+      "bytes": 10388,
+      "sha256": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/nunito-sans-LICENSE.txt",
+      "ok": true,
+      "bytes": 4393,
+      "sha256": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b",
+      "error": ""
+    },
+    {
+      "file": "src/fonts/nunito-sans.woff2",
+      "ok": true,
+      "bytes": 14708,
+      "sha256": "391a11628a55b6c9b919e16528ce7d9f2a4bc34d29fee815ecd826d5116ceb14",
+      "error": ""
+    },
+    {
+      "file": "src/game.js",
+      "ok": true,
+      "bytes": 18425,
+      "sha256": "eab9260b10b8a87921131356927b7e6b74f695eccec6b7efcce04d92c80df0e4",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/assembly.js",
+      "ok": true,
+      "bytes": 7186,
+      "sha256": "0a9397ae92e6610b646674330cb65faf9e00700923b3deb84761f995a3d588f1",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/brief.json",
+      "ok": true,
+      "bytes": 2727,
+      "sha256": "acbed89bd94b48cc25b738af954d4a559d781975858758d7fd0832456241330a",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/collection.nexus",
+      "ok": true,
+      "bytes": 1626,
+      "sha256": "678374f38b934c11c8f03ab18bf96683b3f18ae4801f7cb1f4c2f8605cea33e7",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/estate.js",
+      "ok": true,
+      "bytes": 7477,
+      "sha256": "0196d31cfb84485b9c66df26e585ac007162a259e4055f3cf332941f65419619",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/estate.nexus",
+      "ok": true,
+      "bytes": 1055,
+      "sha256": "8addbc8cbf13f5f5c3c003a919632367d6a4af2693a4ef6353cb1309eb5e5e5c",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/factory.js",
+      "ok": true,
+      "bytes": 7668,
+      "sha256": "5f1b159ecfd2d66b0977af1b61cea44cb7d3630d5e936d641942bbb94eb57de1",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/land.js",
+      "ok": true,
+      "bytes": 9720,
+      "sha256": "f7e227e704bfe0e7126571c3ca7bcf3cc740baee2b01e186e48d4eeb3b405d1f",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/ledger.js",
+      "ok": true,
+      "bytes": 1966,
+      "sha256": "d4ac56a4fff65e2f3ab7b4ad8c8842bb40ba116670bbf50ceeb2f663c83add54",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/ledger.nexus",
+      "ok": true,
+      "bytes": 470,
+      "sha256": "67c9941860390361b7a7e95ac1c1f6211ad800a99c6e8805499519bc2efceea7",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/models.nexus",
+      "ok": true,
+      "bytes": 466,
+      "sha256": "dfd8445a7baf02252cf83ddcaae819fc875bb6493e31d355ccfa50f7636d1fbf",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/presentation.js",
+      "ok": true,
+      "bytes": 2635,
+      "sha256": "676af2c284261844bfa81312f144c9ea5728db5e5b789ad2b8b574861be6adc7",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/presentation.nexus",
+      "ok": true,
+      "bytes": 685,
+      "sha256": "cb5f317038ab04abd88108685e8734e148db3a1c2c9e774af867b9e487aae518",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/rules.js",
+      "ok": true,
+      "bytes": 24120,
+      "sha256": "f5115788597088ceaec09594119da10072fab780b506316adfb88563f6fe4a71",
+      "error": ""
+    },
+    {
+      "file": "src/orchard/valley.js",
+      "ok": true,
+      "bytes": 10356,
+      "sha256": "7e417379b19ff50bfbc7fa915e9393c3952bf7a76766f0b7a3bc7c2c05e3ac32",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/atmosphere.js",
+      "ok": true,
+      "bytes": 5288,
+      "sha256": "eef2ea194355daa78bf751a3a70857c71f4cd2f74401d8954377d0b880081bbe",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/camera.js",
+      "ok": true,
+      "bytes": 2110,
+      "sha256": "eab0ce5459b67f78d071d65aa637323149799494b680faaae70513e281c2d363",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/cartography.js",
+      "ok": true,
+      "bytes": 10299,
+      "sha256": "f9e9cde22de73a80e13700bdc0992c45d73f46ad12b067bfc628ab9aff45832e",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/journal.js",
+      "ok": true,
+      "bytes": 6199,
+      "sha256": "70bfd5ca3b2f40c13968dabec807a6363e76fc763ca77eb553fa78350bb794c5",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/margins.js",
+      "ok": true,
+      "bytes": 6168,
+      "sha256": "19c706766df84c161c498c372a868cd0ab3cca12b117b4c6ed68495e03ef58ac",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/motion.js",
+      "ok": true,
+      "bytes": 1123,
+      "sha256": "7ea44e5e5f8d373a528accb6f5cd2440a657686478eaffb617c293a5a9ef0d45",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/print.js",
+      "ok": true,
+      "bytes": 4127,
+      "sha256": "47eabce029de247ef29ec26690a9e382af13bf9e00ef7a57d6ceb2eb49277a30",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/ui.js",
+      "ok": true,
+      "bytes": 30091,
+      "sha256": "b2dfad12174b1ae191a3496352759197f26cd844712c3adb3937e642bfd4517a",
+      "error": ""
+    },
+    {
+      "file": "src/renderer/world.js",
+      "ok": true,
+      "bytes": 30059,
+      "sha256": "c25b02db5644ca63d37a39c456a5d0eb43c735bf6bac55bb8fe8bf5c8ccbf36e",
+      "error": ""
+    },
+    {
+      "file": "src/styles.css",
+      "ok": true,
+      "bytes": 26519,
+      "sha256": "5acad6ff457e871b3a36fdc2f8e67119163bb05a4cceedd0950e8c8eff530784",
+      "error": ""
+    },
+    {
+      "file": "src/vendor/NexusEngine-LICENSE.txt",
+      "ok": true,
+      "bytes": 1070,
+      "sha256": "4a0ae6ed06f277f289a4b0c20b6949640aa02bc491f0cb46b2be24d843256ca7",
+      "error": ""
+    },
+    {
+      "file": "src/vendor/Three-LICENSE.txt",
+      "ok": true,
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+      "error": ""
+    },
+    {
+      "file": "src/vendor/nexus.js",
+      "ok": true,
+      "bytes": 2265887,
+      "sha256": "66b392f445fe7224d70d5fafa2848351842f255f7a9763d267a437a756a7ade6",
+      "error": ""
+    },
+    {
+      "file": "src/vendor/three.js",
+      "ok": true,
+      "bytes": 699778,
+      "sha256": "6621de6eb4be5ce181e8a8da502cbe215446bfd5fd93dc4c31916f0ef39f896d",
+      "error": ""
+    },
+    {
+      "file": "src/vendor/versions.json",
+      "ok": true,
+      "bytes": 425,
+      "sha256": "41a4013aba586236e1f161b1b420c1704e3c3f56460e9277880cc0ed5319b3c2",
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+[
+  {
+    "count": 750,
+    "unique": 750,
+    "materials": 5,
+    "summary": {
+      "barn": {
+        "generated": 60,
+        "maxTris": 13308,
+        "maxDraws": 2,
+        "span": [
+          12.995,
+          8.096,
+          6.918
+        ]
+      },
+      "tree": {
+        "generated": 100,
+        "maxTris": 2348,
+        "maxDraws": 2,
+        "span": [
+          3.705,
+          3.179,
+          3.507
+        ]
+      },
+      "pine": {
+        "generated": 60,
+        "maxTris": 1450,
+        "maxDraws": 2,
+        "span": [
+          3.256,
+          5.082,
+          3.362
+        ]
+      },
+      "fence": {
+        "generated": 70,
+        "maxTris": 836,
+        "maxDraws": 1,
+        "span": [
+          3.017,
+          1.334,
+          0.348
+        ]
+      },
+      "ford": {
+        "generated": 10,
+        "maxTris": 4076,
+        "maxDraws": 3,
+        "span": [
+          3.24,
+          0.632,
+          6.777
+        ]
+      },
+      "pumpkin": {
+        "generated": 50,
+        "maxTris": 3210,
+        "maxDraws": 1,
+        "span": [
+          1.228,
+          0.743,
+          0.806
+        ]
+      },
+      "stone": {
+        "generated": 60,
+        "maxTris": 1340,
+        "maxDraws": 1,
+        "span": [
+          1.357,
+          0.652,
+          1.072
+        ]
+      },
+      "crate": {
+        "generated": 50,
+        "maxTris": 1880,
+        "maxDraws": 1,
+        "span": [
+          0.975,
+          0.802,
+          0.975
+        ]
+      },
+      "lantern": {
+        "generated": 50,
+        "maxTris": 1088,
+        "maxDraws": 2,
+        "span": [
+          1.447,
+          2.533,
+          0.41
+        ]
+      },
+      "heart": {
+        "generated": 50,
+        "maxTris": 4776,
+        "maxDraws": 2,
+        "span": [
+          2.058,
+          1.969,
+          2.053
+        ]
+      },
+      "shed": {
+        "generated": 60,
+        "maxTris": 3148,
+        "maxDraws": 2,
+        "span": [
+          2.03,
+          1.891,
+          1.88
+        ]
+      },
+      "turret": {
+        "generated": 60,
+        "maxTris": 1450,
+        "maxDraws": 1,
+        "span": [
+          1.974,
+          1.885,
+          1.76
+        ]
+      },
+      "barricade": {
+        "generated": 70,
+        "maxTris": 1440,
+        "maxDraws": 1,
+        "span": [
+          1.61,
+          1.219,
+          1.152
+        ]
+      }
+    }
+  },
+  {
+    "count": 320,
+    "unique": 320,
+    "biomes": 6,
+    "summary": {
+      "apple": {
+        "generated": 60,
+        "maxTris": 952,
+        "maxDraws": 2,
+        "span": [
+          0.579,
+          0.632,
+          0.567
+        ]
+      },
+      "ground": {
+        "generated": 70,
+        "maxTris": 50688,
+        "maxDraws": 1,
+        "span": [
+          110,
+          4.727,
+          110
+        ]
+      },
+      "grass": {
+        "generated": 80,
+        "maxTris": 70172,
+        "maxDraws": 1,
+        "span": [
+          45.684,
+          0.69,
+          39.551
+        ]
+      },
+      "hill": {
+        "generated": 60,
+        "maxTris": 2160,
+        "maxDraws": 1,
+        "span": [
+          13,
+          5.82,
+          9.4
+        ]
+      },
+      "bolt": {
+        "generated": 50,
+        "maxTris": 486,
+        "maxDraws": 1,
+        "span": [
+          0.138,
+          0.128,
+          0.7
+        ]
+      }
+    }
+  },
+  {
+    "actors": 440,
+    "bones": 13,
+    "triangles": 3836004,
+    "minBodyTriangles": 7128,
+    "maxBodyTriangles": 10872,
+    "poses": 3960,
+    "maxSoleErrorMm": 0.0001,
+    "byFamily": {
+      "keeper": 60,
+      "hand": 80,
+      "walker": 100,
+      "runner": 80,
+      "brute": 70,
+      "king": 50
+    },
+    "uniqueGeometry": 440
+  },
+  {
+    "designs": 1510,
+    "planned": 1500,
+    "additionalCrossings": 10,
+    "counts": {
+      "actor": 440,
+      "scenery": 750,
+      "field": 320
+    },
+    "types": {
+      "keeper": 60,
+      "hand": 80,
+      "walker": 100,
+      "runner": 80,
+      "brute": 70,
+      "king": 50,
+      "barn": 60,
+      "tree": 100,
+      "pine": 60,
+      "fence": 70,
+      "pumpkin": 50,
+      "stone": 60,
+      "crate": 50,
+      "lantern": 50,
+      "heart": 50,
+      "shed": 60,
+      "turret": 60,
+      "barricade": 70,
+      "ford": 10,
+      "apple": 60,
+      "ground": 70,
+      "grass": 80,
+      "hill": 60,
+      "bolt": 50
+    },
+    "reproduced": true,
+    "method": "Nexus models.nexus twice, centimeter-quantized local positions excluding material and color",
+    "sha256": "364ea3c1638b1f99cd0c27ea8041fa8a3dfc381683bc20a3ba8740ad7a470d02"
+  }
+]

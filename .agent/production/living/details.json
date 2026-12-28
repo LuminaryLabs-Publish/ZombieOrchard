@@ -1,0 +1,98 @@
+{
+  "keeper": {
+    "engine": "three.js r179",
+    "geometry": "51ffb694",
+    "triangles": "10454",
+    "farm": "917/0",
+    "name": "keeper \u00b7 6",
+    "info": "skin / woven cloth / leather / iron  \u00b7  55153ac3",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "1f72834352e7e51e45b11139d685f638593159f3c57e1f09084fec5617ec2bcb"
+  },
+  "king": {
+    "engine": "three.js r179",
+    "geometry": "6688b321",
+    "triangles": "9458",
+    "farm": "917/0",
+    "name": "king \u00b7 6",
+    "info": "skin / woven cloth / leather / iron  \u00b7  96a7225c",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "9f641a14e3aef397e545bc5ed31569de3366d35a26a9cdb9ee567228d8b87efd"
+  },
+  "heart": {
+    "engine": "three.js r179",
+    "geometry": "d8726b2b",
+    "triangles": "3436",
+    "farm": "917/0",
+    "name": "heart \u00b7 6",
+    "info": "fieldstone / brass / lit fruit  \u00b7  c4a36183",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "a6bc80154236c4012ceea1985095d6cd3a3d44a9592bab2dd8b2d0a558273747"
+  },
+  "barn": {
+    "engine": "three.js r179",
+    "geometry": "ddb31d4",
+    "triangles": "11820",
+    "farm": "917/0",
+    "name": "barn \u00b7 6",
+    "info": "wood / iron / brass / stone  \u00b7  a7ffb5dc",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "b7c5377c65c5a519ae2996db7cf2ed2826dfae094f0f09fb26c07edb2e631a3d"
+  },
+  "tree": {
+    "engine": "three.js r179",
+    "geometry": "94a410c9",
+    "triangles": "1396",
+    "farm": "917/0",
+    "name": "tree \u00b7 6",
+    "info": "bark / spur wood / peel / broadleaf  \u00b7  5e9ab0cd",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "deccc3eb593f8743f1eb90b8e014d62ec0a6d8c622b1f2c49b75ed9ab531e40e"
+  },
+  "apple": {
+    "engine": "three.js r179",
+    "geometry": "40cce123",
+    "triangles": "952",
+    "farm": "917/0",
+    "name": "apple \u00b7 6",
+    "info": "waxy peel / leaf / stem  \u00b7  7bf78d88",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "7cb3de1a8aafcd69517f1c6826796651d84cbaf4c190218e7762f9864593d69d"
+  },
+  "ford": {
+    "engine": "three.js r179",
+    "geometry": "24393235",
+    "triangles": "4008",
+    "farm": "917/0",
+    "name": "ford \u00b7 6",
+    "info": "bank stone / wet pine / flowing water  \u00b7  97f424e6",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 1.3,
+    "sha256": "c349665b6300df0ea16f6e5509e0fa40943c20192f2a709a61851e2f25fa9e8f"
+  },
+  "grass": {
+    "engine": "three.js r179",
+    "geometry": "6459a1a0",
+    "triangles": "51024",
+    "farm": "917/0",
+    "name": "grass \u00b7 6",
+    "info": "leaf litter / grass blades  \u00b7  7c353eb6",
+    "width": 2048,
+    "height": 2048,
+    "zoom": 4,
+    "sha256": "803cab65a0c46777f04a2d0f2ba914c88ce5eb98dd0c19476c781412fd5f5483"
+  }
+}

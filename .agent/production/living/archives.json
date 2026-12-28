@@ -1,0 +1,17 @@
+{
+  "Zombie-Orchard-Actors.zip": {
+    "items": 3080,
+    "bytes": 222643750,
+    "sha256": "829942b96bc6e6319e3b5f680bc392e1c2e2bd074e3d1cf4eb150f44b31aa20e"
+  },
+  "Zombie-Orchard-World.zip": {
+    "items": 8050,
+    "bytes": 366340266,
+    "sha256": "833b96a39828cc8f6e5962fece9b8b7c03e59a3e174945446f81bca025b842db"
+  },
+  "Zombie-Orchard-Web.zip": {
+    "items": 53,
+    "bytes": 1786588,
+    "sha256": "6f7749b87f8297ab92be2db84d57b23edcddd4938c304f8e86a2c1c5dc14a91c"
+  }
+}

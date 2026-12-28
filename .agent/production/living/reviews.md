@@ -29,3 +29,19 @@ The repair draws visible fruit rings in one batch and rejects off-camera pickups
 ## P5 · Clean release candidate
 
 Freeze the accepted game tree, rebuild without previous output and compare each runtime file. Reconcile the catalogue with the capture receipts, then replay the opening, contact and night cues, all ledger pages, travel, settlement, failure and recovery. Reopen compact controls, automatic and manual harvest, migration and all sites. Hold the release on a functional regression. Record unresolved hardware and external playtest goals separately.
+
+P5 retained a3ad569. The clean export matched dist. Each of the 11,130 indexed captures reconciled again and the independent model suite reproduced the same 1,510-design catalogue. The full WebGL walkthrough and both legacy outcome fixtures completed with no browser errors. Touch, manual attacks, two occupied plots, shop, night direction, ledger and exact-seed practice survived the release build. The host completed two Standard campaigns, the 95-night journey, 180 additional strategy checks, 108 route checks and 5,120 southern ridge placements. The existing Pages action succeeded and all 53 hosted files matched. No change to the runtime after this point is authorized by a passing receipt alone. Reopen the affected checks if runtime bytes change.
+
+### P5 reopened during the public audits
+
+The [first audit set](previous/) belongs to a3ad569. The production camera made the keeper and signal appear stacked at the ford. The [ground camera](previous/world-high.json) exposed a real intersection. Both the interaction and the physical marker had been placed at the same coordinate. Moving the interaction would change reachability and saved-state behavior. Place the marker on the dry inside bank, face it toward the action and leave the original ring available to the keeper. Apply the same rule to other event models and the lit brazier.
+
+At e69670d, [200,000 event anchors](anchors.json) spanning all six events and four orientations remained in interaction range. The [new crossing](world-high.json) has an unobstructed approach at the tested position. Deck, profile, reopened scene and day survey matched their prior pixel hashes. The earlier night capture was taken one frame into dusk. The revised night diagnostic requests settled illumination through reduced motion. The normal animation remains active in the gameplay walkthrough.
+
+The [new P5 run](cycles/P5.json) repeated the two campaigns, full journey, all 12 cohorts, 108 route scenarios, camera limits, controller checks, both endings and all compact layouts. The [repair retest](bank.json) checked the original ford, all plots, ledger and load. No browser errors. P4's cost and clock measurements apply to the candidate before this placement-only change. There is no new hardware performance claim.
+
+### Supplemental inspection
+
+Review [the 24 sheets](channels.json) at the actual browser farm. The first section plane fell between the keeper and the offset tool. It now follows the actor pivot. The 80 field-wide grass designs read as faint specks at thumbnail size. Recheck their geometry in the seven-view sheets, including lean mode, and use the enlarged field sample in [the detail set](details.json). The materials diagnostic uses one design per family. Some surfaces have no AO map, visible as white in the mask pass. Preserve the separates for use during authoring.
+
+The first attempt to compare browser signatures to the inventory mixed a live survey and daylight tint with an unplaced, dry catalogue. Rebuilding with the [matching site and wetness](site-models.json) reproduced browser positions, triangle counts and full material stamps for 24 of 24. All 22 non-terrain families also retained the catalogue position hash and triangle count at the sampled index. Ground and grass depend on the planted field. The [stored inventory](captures/coverage.json) still verifies against its original catalogue independently.

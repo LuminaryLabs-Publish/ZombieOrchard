@@ -36,6 +36,9 @@ options("pass", [
   "Final",
   "Clay",
   "Wireframe",
+  "Section",
+  "Shadow",
+  "Occlusion",
   "Albedo",
   "Normals",
   "Roughness",
@@ -115,7 +118,9 @@ function channel(m, mode) {
   if (mode === "Final") return;
   if (mode === "Wireframe")
     return new T.MeshBasicMaterial({ wireframe: true, color: 0xffdeb1 });
-  if (mode === "Clay")
+  if (mode === "Shadow")
+    return new T.ShadowMaterial({ opacity: 1, color: 0x050505 });
+  if (mode === "Clay" || mode === "Section")
     return new T.MeshStandardMaterial({
       color: 0xc4ac8b,
       roughness: 0.79,
@@ -124,6 +129,8 @@ function channel(m, mode) {
   const standard = m.isMeshStandardMaterial;
   const expr = {
     Albedo: "diffuseColor.rgb",
+    // White means no AO mask is bound. Vertex tint is visible in Albedo.
+    Occlusion: m.aoMap ? "vec3(ambientOcclusion)" : "vec3(1.)",
     Normals: m.isMeshBasicMaterial ? "vec3(0.)" : "normal * .5 + .5",
     Roughness: standard ? "vec3(roughnessFactor)" : "vec3(0.)",
     Metalness: standard ? "vec3(metalnessFactor)" : "vec3(0.)",
@@ -284,6 +291,8 @@ function draw() {
     }
   }
   const box = new T.Box3().setFromObject(view, true);
+  // Cut through the body pivot. A tool or scale reference can move the box center.
+  const sliceX = meta.family === "actor" ? view.position.x : (box.min.x + box.max.x) * 0.5;
   if ($("scale").checked) {
     reference = studio.copy("keeper0");
     mount.add(reference);
@@ -297,7 +306,12 @@ function draw() {
   }
   prior = box.getBoundingSphere(new T.Sphere());
   prior.radius *= 1.11;
+  renderer.clippingPlanes = $("pass").value === "Section"
+    ? [new T.Plane(new T.Vector3(-1, 0, 0), sliceX)]
+    : [];
   const size = meta.size.map((v) => v.toFixed(2)).join(" × ");
+  $("stage").dataset.geometry = meta.geometry;
+  $("stage").dataset.triangles = meta.triangles;
   $("signature").textContent = id + " · " + index;
   $("info").textContent = meta.profile + "  ·  " + meta.stamp;
   $("report").textContent = [
@@ -341,7 +355,10 @@ function update() {
       hurt: task === "injury" ? 1 : 0,
       attack: task === "attack" ? 1 - (seconds % 1) : 0,
     });
-  for (const [mesh, shader] of parts) mesh.material = shader;
+  for (const [mesh, shader] of parts) {
+    mesh.material = shader;
+    if (shader.isShadowMaterial) mesh.receiveShadow = true;
+  }
   renderer.render(scene, cam);
 }
 async function load() {

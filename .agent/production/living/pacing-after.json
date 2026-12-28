@@ -1,0 +1,254 @@
+[
+  {
+    "n": 8,
+    "elapsed": 35084,
+    "fps": 0.30640071084965353,
+    "p50": 726.1000000014901,
+    "p95": 10152.599999999627,
+    "p99": 10152.599999999627,
+    "over50ms": 8,
+    "stats": {
+      "frame": 20,
+      "calls": 48,
+      "triangles": 205148,
+      "points": 402,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 2.0833999999999975,
+        "grain": 0,
+        "zoom": 1.0416666666666667,
+        "x": 0,
+        "z": 3,
+        "y": 0,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 3.10008,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 22
+      },
+      "models": 38,
+      "geometries": 45,
+      "textures": 14
+    },
+    "route": "active-session",
+    "viewport": [
+      960,
+      540
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "idle",
+    "quality": "low"
+  },
+  {
+    "n": 8,
+    "elapsed": 21407.799999998882,
+    "fps": 0.6054780627729723,
+    "p50": 18.5,
+    "p95": 6031.9000000003725,
+    "p99": 6031.9000000003725,
+    "over50ms": 4,
+    "stats": {
+      "frame": 31,
+      "calls": 62,
+      "triangles": 190646,
+      "points": 393,
+      "lines": 0,
+      "travel": {
+        "speed": 5.250000002198833,
+        "still": 0,
+        "grain": 0.007000000189795295,
+        "zoom": 1,
+        "x": 10.675558409585417,
+        "z": 2.973655065338862,
+        "y": -0.04385973926636934,
+        "focusX": 10.600101411921132,
+        "focusZ": 2.973656849647999,
+        "clock": 5.1667799999999975,
+        "canopies": 1,
+        "particles": 9,
+        "visibleFruit": 13
+      },
+      "models": 38,
+      "geometries": 58,
+      "textures": 14
+    },
+    "route": "active-session",
+    "viewport": [
+      960,
+      540
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "walk",
+    "quality": "low"
+  },
+  {
+    "n": 8,
+    "elapsed": 30818.599999999627,
+    "fps": 0.35923088667165404,
+    "p50": 945.6999999992549,
+    "p95": 7556.5,
+    "p99": 7556.5,
+    "over50ms": 7,
+    "stats": {
+      "frame": 44,
+      "calls": 59,
+      "triangles": 187410,
+      "points": 393,
+      "lines": 0,
+      "travel": {
+        "speed": 4.282975648877271e-26,
+        "still": 2.449899999999994,
+        "grain": 0,
+        "zoom": 1.0416666666666667,
+        "x": 10.85003340958544,
+        "z": 2.973655065338862,
+        "y": -0.046449072300147935,
+        "focusX": 10.85003340958543,
+        "focusZ": 2.973655065338862,
+        "clock": 7.7499799999999945,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 13
+      },
+      "models": 40,
+      "geometries": 58,
+      "textures": 14
+    },
+    "route": "active-session",
+    "viewport": [
+      960,
+      540
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "night",
+    "quality": "low"
+  },
+  {
+    "n": 8,
+    "elapsed": 20602,
+    "fps": 0.5097327089107649,
+    "p50": 1328.7000000011176,
+    "p95": 6260.4000000003725,
+    "p99": 6260.4000000003725,
+    "over50ms": 7,
+    "stats": {
+      "frame": 24,
+      "calls": 47,
+      "triangles": 125500,
+      "points": 387,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 2.116800000000003,
+        "grain": 0,
+        "zoom": 1.0416666666666667,
+        "x": 0,
+        "z": 3,
+        "y": 0,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 3.4000540000000035,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 7
+      },
+      "models": 38,
+      "geometries": 44,
+      "textures": 13
+    },
+    "route": "active-session",
+    "viewport": [
+      390,
+      844
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "idle",
+    "quality": "low"
+  },
+  {
+    "n": 8,
+    "elapsed": 14599.300000000745,
+    "fps": 0.8879318956234955,
+    "p50": 1278.0999999996275,
+    "p95": 3128.9000000003725,
+    "p99": 3128.9000000003725,
+    "over50ms": 5,
+    "stats": {
+      "frame": 35,
+      "calls": 42,
+      "triangles": 146404,
+      "points": 392,
+      "lines": 0,
+      "travel": {
+        "speed": 4.071244676046995,
+        "still": 0,
+        "grain": 0.005445785953146967,
+        "zoom": 1,
+        "x": 11.538590956770125,
+        "z": 2.638235108078236,
+        "y": -0.07315994247595231,
+        "focusX": 11.48769433553356,
+        "focusZ": 2.6562463214854377,
+        "clock": 5.683454000000013,
+        "canopies": 1,
+        "particles": 3,
+        "visibleFruit": 12
+      },
+      "models": 38,
+      "geometries": 47,
+      "textures": 13
+    },
+    "route": "active-session",
+    "viewport": [
+      390,
+      844
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "walk",
+    "quality": "low"
+  },
+  {
+    "n": 8,
+    "elapsed": 19739,
+    "fps": 0.44169367439442925,
+    "p50": 1329.3999999985099,
+    "p95": 8862.300000000745,
+    "p99": 8862.300000000745,
+    "over50ms": 8,
+    "stats": {
+      "frame": 48,
+      "calls": 40,
+      "triangles": 145382,
+      "points": 391,
+      "lines": 0,
+      "travel": {
+        "speed": 7.598860075297465e-29,
+        "still": 2.68330000000001,
+        "grain": 0,
+        "zoom": 1.0416666666666667,
+        "x": 11.713065956770063,
+        "z": 2.638235108078236,
+        "y": -0.07572628562466069,
+        "focusX": 11.713065956770063,
+        "focusZ": 2.638235108078236,
+        "clock": 8.616754000000022,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 11
+      },
+      "models": 40,
+      "geometries": 47,
+      "textures": 13
+    },
+    "route": "active-session",
+    "viewport": [
+      390,
+      844
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "label": "night",
+    "quality": "low"
+  }
+]

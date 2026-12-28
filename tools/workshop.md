@@ -16,3 +16,17 @@ Run `python -m http.server 5173 --bind 127.0.0.1` in the repository root. Open [
 `src/orchard/models.nexus` binds surface descriptors from `src/art/surfaces.js` to the workshop's sculpt operation. Shared geometry lives in the figure, scenery and field modules. Keep changes in those producers so each consumer uses the same mesh.
 
 Run `node tests/articulation.mjs` for deterministic canopy edit isolation and sole contact on the field and ford. With Playwright and Chromium available, run `EVIDENCE=../review-workshop CHROMIUM=/path/to/chromium python tests/workshop.py` for synchronized browser contact sheets. Inspect the original PNGs before deciding whether to accept an edit. The seven-direction inventory gate is a separate whole-catalog test.
+
+## Making comparable images
+
+A survey changes the ground and grass meshes. Weather changes the material tint used by the model stamp. Keep the farm, site, wetness, control values and index constant when comparing two revisions. The browser check uses Old Orchard, seed 917, design 6, daylight and 0.22 wetness. Run these from the root with CHROMIUM set to a Chromium executable and Python Playwright installed.
+
+```sh
+node tools/inspection/site.mjs > ../site-models.json
+EVIDENCE=../channels python tools/inspection/materials.py
+EVIDENCE=../details DETAIL=1 python tools/inspection/materials.py
+```
+
+The first command builds independent signatures for these exact conditions. The second exports a 12-panel sheet per family. The last exports eight 2,048-pixel detail crops. The grass asset spans the field, so its diagnostic crop uses four times magnification. For the whole-catalog geometry inventory use the [inspection procedure](inspection/README.md).
+
+Section cuts actors through their body pivot. A long weapon can shift the bounds away from the torso. For scenery, the cutting plane goes through the selected object's bounds before adding the keeper for comparison. Shadow shows self-shadowing on the object. Occlusion is a mask diagnostic. White means no separate ambient occlusion texture is bound. Use the final and albedo images to inspect shading in the vertex colors. For cast shadows on soil use the field views.
