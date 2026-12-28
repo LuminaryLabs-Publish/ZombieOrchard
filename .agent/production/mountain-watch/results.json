@@ -1,0 +1,709 @@
+{
+  "game": "4fbed2ad915a4fd32eb6f279de721c72c16bcb63",
+  "tree": "2137d3ee0d7f1b98669ab388ce67a7c77c6d7bff",
+  "original": "d69472847636771df2299c095a90d339d7213546",
+  "deployment": "https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52237760953",
+  "workflowBlob": "2532acdfb94fe786eae0b40da8927ec803a553a6",
+  "engine": {
+    "commit": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+    "branch": "0.0.7",
+    "packageVersion": "0.0.5",
+    "three": "0.179.1",
+    "esbuild": "0.25.12",
+    "files": {
+      "nexus": {
+        "modules": 1786,
+        "sha256": "66b392f445fe7224d70d5fafa2848351842f255f7a9763d267a437a756a7ade6"
+      },
+      "three": {
+        "modules": 2,
+        "sha256": "6621de6eb4be5ce181e8a8da502cbe215446bfd5fd93dc4c31916f0ef39f896d"
+      }
+    }
+  },
+  "rebuild": {
+    "files": 93,
+    "bundleIncludingExistingAudio": 56,
+    "sourceListFingerprint": "23bb04a918f634a440008959f772904a534f4243ab28ce27a31bfe8d10380741",
+    "notStaged": [
+      "src/audio/day.mp3",
+      "src/audio/night.mp3"
+    ]
+  },
+  "summaryFileSHA256": {
+    "p1": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "p2": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "p3": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "p4": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "p5": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "a1": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "a2": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    },
+    "a3": {
+      "journey": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+      "watch": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea"
+    }
+  },
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "watch": {
+    "receipt": {
+      "revision": "mountain-1",
+      "before": [
+        "terminal",
+        "target",
+        "pressure",
+        "concurrency",
+        "cadence"
+      ],
+      "attempts": [
+        {
+          "operation": "single crowd",
+          "remaining": 1,
+          "demand": 62,
+          "requestedSlots": 62,
+          "gaps": [
+            "concurrency"
+          ]
+        },
+        {
+          "operation": "queue reinforcements",
+          "remaining": 0,
+          "demand": 62,
+          "requestedSlots": 32,
+          "gaps": []
+        }
+      ],
+      "remaining": 0,
+      "after": []
+    },
+    "waves": [
+      {
+        "day": 6,
+        "total": 26,
+        "peak": 20,
+        "kings": false,
+        "lanes": [
+          1,
+          0,
+          2
+        ],
+        "kills": 26,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 7,
+        "total": 30,
+        "peak": 22,
+        "kings": false,
+        "lanes": [
+          0,
+          2,
+          1
+        ],
+        "kills": 30,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 8,
+        "total": 34,
+        "peak": 24,
+        "kings": false,
+        "lanes": [
+          2,
+          1,
+          0
+        ],
+        "kills": 34,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 9,
+        "total": 38,
+        "peak": 26,
+        "kings": false,
+        "lanes": [
+          1,
+          0,
+          2
+        ],
+        "kills": 38,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 10,
+        "total": 42,
+        "peak": 27,
+        "kings": true,
+        "lanes": [
+          0,
+          2,
+          1
+        ],
+        "kills": 42,
+        "keeper": 72.94,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 11,
+        "total": 46,
+        "peak": 27,
+        "kings": false,
+        "lanes": [
+          2,
+          1,
+          0
+        ],
+        "kills": 46,
+        "keeper": 87.94,
+        "house": 100,
+        "ended": ""
+      }
+    ],
+    "sampledThrough": 10000,
+    "renewal": {
+      "expired": 9,
+      "unprotected": 9,
+      "renewed": 10,
+      "charged": 75
+    },
+    "failure": {
+      "defeat": "heart",
+      "day": 6,
+      "paid": 1,
+      "settled": 1
+    },
+    "outside": {
+      "gates": 3,
+      "oneBasketPerDay": true,
+      "retainedOnReload": true,
+      "nightDamage": true
+    }
+  },
+  "fittedCampaigns": {
+    "worlds": {
+      "starts": 50000,
+      "regions": [
+        8334,
+        8334,
+        8333,
+        8333,
+        8333,
+        8333
+      ],
+      "minTrees": 34,
+      "maxTrees": 49,
+      "repeats": 0
+    },
+    "sessions": 6000,
+    "ticks": 28595272,
+    "resolvedEvents": 10747,
+    "groups": {
+      "gentle/harvest": {
+        "won": 486,
+        "keeper": 14,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/fortify": {
+        "won": 496,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/crew": {
+        "won": 492,
+        "keeper": 8,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/combat": {
+        "won": 495,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/harvest": {
+        "won": 280,
+        "keeper": 220,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/fortify": {
+        "won": 239,
+        "keeper": 261,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/crew": {
+        "won": 270,
+        "keeper": 230,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/combat": {
+        "won": 280,
+        "keeper": 220,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/harvest": {
+        "won": 128,
+        "keeper": 372,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/fortify": {
+        "won": 165,
+        "keeper": 335,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/crew": {
+        "won": 129,
+        "keeper": 371,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/combat": {
+        "won": 104,
+        "keeper": 396,
+        "heart": 0,
+        "stuck": 0
+      }
+    },
+    "stalls": 0,
+    "examples": []
+  },
+  "gates": {
+    "seeds": 50000,
+    "gates": 200000,
+    "replays": 18,
+    "rocks": 33747,
+    "pines": 85369,
+    "hills": 344230,
+    "porch": [
+      -14,
+      -16.25
+    ],
+    "rejected": [
+      "locked panel",
+      "zero attempts",
+      "one attempt"
+    ]
+  },
+  "lateWaveChecks": {
+    "sites": 18,
+    "tests": 162,
+    "reopened": 162,
+    "peak": 32,
+    "timeouts": 0,
+    "waves": {
+      "gentle6": 23,
+      "gentle10": 39,
+      "gentle21": 83,
+      "standard6": 26,
+      "standard10": 42,
+      "standard21": 86,
+      "blight6": 31,
+      "blight10": 47,
+      "blight21": 91
+    },
+    "won": 117,
+    "lost": 45
+  },
+  "chases": {
+    "shoulder": 1458,
+    "returnToRoad": 162,
+    "escapedOnFoot": 3,
+    "pickerReturns": 72
+  },
+  "terrain": {
+    "sites": 18,
+    "projections": 720,
+    "maxTriangles": 83099
+  },
+  "locations": {
+    "total": 200000,
+    "fords": 30023,
+    "orientations": 24
+  },
+  "presentation": {
+    "checks": [
+      {
+        "hz": 30,
+        "error": 1.6653345369377348e-16,
+        "walkGrain": 0.006995413250934253,
+        "settled": {
+          "speed": 4.4108740288876924e-10,
+          "still": 0.9666666666666666,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 60,
+        "error": 1.3877787807814457e-16,
+        "walkGrain": 0.006994782698434005,
+        "settled": {
+          "speed": 4.41087402888771e-10,
+          "still": 0.966666666666668,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 90,
+        "error": 2.3592239273284576e-16,
+        "walkGrain": 0.006994538733906957,
+        "settled": {
+          "speed": 4.4108740288876955e-10,
+          "still": 0.9666666666666652,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 120,
+        "error": 2.636779683484747e-16,
+        "walkGrain": 0.006994409579523975,
+        "settled": {
+          "speed": 4.410874028887672e-10,
+          "still": 0.9666666666666657,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      }
+    ],
+    "cameraBounds": 126,
+    "legacyFord": true
+  },
+  "sight": {
+    "seeds": 512,
+    "variants": 60,
+    "visits": 5120,
+    "minimum": 29.183979395665844,
+    "exposed": 0,
+    "first": -1
+  },
+  "models": {
+    "designs": 1510,
+    "planned": 1500,
+    "additionalCrossings": 10,
+    "counts": {
+      "actor": 440,
+      "scenery": 750,
+      "field": 320
+    },
+    "types": {
+      "keeper": 60,
+      "hand": 80,
+      "walker": 100,
+      "runner": 80,
+      "brute": 70,
+      "king": 50,
+      "barn": 60,
+      "tree": 100,
+      "pine": 60,
+      "fence": 70,
+      "pumpkin": 50,
+      "stone": 60,
+      "crate": 50,
+      "lantern": 50,
+      "heart": 50,
+      "shed": 60,
+      "turret": 60,
+      "barricade": 70,
+      "ford": 10,
+      "apple": 60,
+      "ground": 70,
+      "grass": 80,
+      "hill": 60,
+      "bolt": 50
+    },
+    "reproduced": true,
+    "method": "Nexus models.nexus twice, centimeter-quantized local positions excluding material and color",
+    "sha256": "50233be0dfd50dbe7cf027b0dd6f733ada2ddc538f811e59a2e1cdb4c8d38c14"
+  },
+  "oldSaveChecks": [
+    "legacy reload ok",
+    "river-v3 reload ok",
+    "prior gen4 save gentle 1 night reopen ok",
+    "prior gen4 save standard 1 night reopen ok",
+    "prior gen4 save blight 1 night reopen ok"
+  ],
+  "controls": {
+    "tested": [
+      "render",
+      "keyboard",
+      "touch",
+      "settings",
+      "pause",
+      "reload plot 2",
+      "store",
+      "tool",
+      "menus",
+      "night wave",
+      "mobile"
+    ],
+    "outcomes": [
+      "victory and retry",
+      "heart defeat and retry"
+    ],
+    "errors": [],
+    "compactViewports": [
+      [
+        390,
+        844
+      ],
+      [
+        568,
+        320
+      ],
+      [
+        320,
+        568
+      ]
+    ],
+    "browser": "158.0.8127.0"
+  },
+  "views": {
+    "first": {
+      "approach": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 282845
+      },
+      "door": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 282845
+      },
+      "portrait": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 251541
+      },
+      "victory": {
+        "day": 5,
+        "phase": "night",
+        "z": 0.545,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 349541
+      },
+      "map": {
+        "day": 6,
+        "phase": "day",
+        "z": 0.545,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 349539
+      },
+      "watch": {
+        "day": 6,
+        "phase": "night",
+        "z": 0.545,
+        "pests": 1,
+        "ward": 3,
+        "triangles": 349349
+      },
+      "siege": {
+        "day": 6,
+        "phase": "night",
+        "z": -14.76,
+        "pests": 14,
+        "ward": 3,
+        "triangles": 361615
+      },
+      "mobile": {
+        "day": 6,
+        "phase": "night",
+        "z": -14.76,
+        "pests": 14,
+        "ward": 3,
+        "triangles": 364109
+      },
+      "browser": "158.0.8127.0"
+    },
+    "lowerDetail": {
+      "approach": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 214548
+      },
+      "door": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 214548
+      },
+      "portrait": {
+        "day": 1,
+        "phase": "day",
+        "z": -16.25,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 163288
+      },
+      "victory": {
+        "day": 5,
+        "phase": "night",
+        "z": 0.545,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 225450
+      },
+      "map": {
+        "day": 6,
+        "phase": "day",
+        "z": 0.545,
+        "pests": 0,
+        "ward": 0,
+        "triangles": 225448
+      },
+      "watch": {
+        "day": 6,
+        "phase": "night",
+        "z": 0.545,
+        "pests": 1,
+        "ward": 3,
+        "triangles": 225258
+      },
+      "siege": {
+        "day": 6,
+        "phase": "night",
+        "z": -14.76,
+        "pests": 14,
+        "ward": 3,
+        "triangles": 298990
+      },
+      "mobile": {
+        "day": 6,
+        "phase": "night",
+        "z": -14.76,
+        "pests": 14,
+        "ward": 3,
+        "triangles": 270532
+      },
+      "browser": "158.0.8127.0"
+    }
+  },
+  "market": {
+    "browser": "158.0.8127.0",
+    "seed": 9182,
+    "waiting": {
+      "day": 9,
+      "money": 278,
+      "ward": 0,
+      "wardRest": 1
+    },
+    "waiting-mobile": {
+      "day": 9,
+      "money": 278,
+      "ward": 0,
+      "wardRest": 1
+    },
+    "offer": {
+      "day": 10,
+      "money": 364,
+      "ward": 0,
+      "wardRest": 0
+    },
+    "renewed": {
+      "day": 10,
+      "money": 289,
+      "ward": 3,
+      "wardRest": 0
+    },
+    "reopened": {
+      "day": 10,
+      "money": 289,
+      "ward": 3,
+      "wardRest": 0
+    }
+  }
+}
