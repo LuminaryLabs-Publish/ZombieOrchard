@@ -1,0 +1,158 @@
+{
+  "report": {
+    "designs": 1510,
+    "planned": 1500,
+    "additionalCrossings": 10,
+    "counts": {
+      "actor": 440,
+      "scenery": 750,
+      "field": 320
+    },
+    "types": {
+      "keeper": 60,
+      "hand": 80,
+      "walker": 100,
+      "runner": 80,
+      "brute": 70,
+      "king": 50,
+      "barn": 60,
+      "tree": 100,
+      "pine": 60,
+      "fence": 70,
+      "pumpkin": 50,
+      "stone": 60,
+      "crate": 50,
+      "lantern": 50,
+      "heart": 50,
+      "shed": 60,
+      "turret": 60,
+      "barricade": 70,
+      "ford": 10,
+      "apple": 60,
+      "ground": 70,
+      "grass": 80,
+      "hill": 60,
+      "bolt": 50
+    },
+    "reproduced": true,
+    "method": "Nexus models.nexus twice, centimeter-quantized local positions excluding material and color",
+    "sha256": "364ea3c1638b1f99cd0c27ea8041fa8a3dfc381683bc20a3ba8740ad7a470d02"
+  },
+  "counts": {
+    "full": 10570,
+    "lean": 560
+  },
+  "total": 11130,
+  "minPixels": 743,
+  "maxPixels": 850084,
+  "projection": "1024x1024 orthographic, flat lighting for geometry",
+  "fields": [
+    "stamp",
+    "candidateSha256",
+    "front",
+    "rear",
+    "left",
+    "right",
+    "top",
+    "underside",
+    "three-quarter"
+  ],
+  "index": {
+    "keeper.json.gz": {
+      "representations": 60,
+      "sha256": "52bcf0b03e1522d8adc6cc27eec658b054a38381b53eabcef3eed8cb2884410c"
+    },
+    "hand.json.gz": {
+      "representations": 80,
+      "sha256": "ac21b81fee72afaaecba73c108f5e5c0e43c585ba524cdb1bdd8180d28749239"
+    },
+    "walker.json.gz": {
+      "representations": 100,
+      "sha256": "f60d5732fdb86079d26ddcb853673c8903c1c69cb05d3b5873dca76eb4cbcadf"
+    },
+    "runner.json.gz": {
+      "representations": 80,
+      "sha256": "76412d439dbe652cc58abcf1968d9fee998da6d89702a267faac4b4782a3c402"
+    },
+    "brute.json.gz": {
+      "representations": 70,
+      "sha256": "a3bfeb8383e4a5939ec9ae1b47373836c977c408f677715ccd17d1807e4ce7c4"
+    },
+    "king.json.gz": {
+      "representations": 50,
+      "sha256": "e5faad8b76d2db9dc6166efe731690e5568d706d684f7429d1fa334d17772ca5"
+    },
+    "barn.json.gz": {
+      "representations": 60,
+      "sha256": "37475d405359c8bf5ad579d432449c01e0d4f605876fc9e77f98fb0ef948d42e"
+    },
+    "tree.json.gz": {
+      "representations": 100,
+      "sha256": "68f734476747fd154337127fa0bdd0c5025a8c15fbe4cbd2c91329caf6744978"
+    },
+    "pine.json.gz": {
+      "representations": 60,
+      "sha256": "ee7399bf2ebee4af1a965836019aef050d8fe6eac811bb96592fb56cab7ed7f3"
+    },
+    "fence.json.gz": {
+      "representations": 70,
+      "sha256": "99eaa0caf0032ad47764db3868f031f32d6c4f873285c362e4c28836c9e198ae"
+    },
+    "pumpkin.json.gz": {
+      "representations": 50,
+      "sha256": "da92122f09a6e517396755803ae51b80cfa8086dd6bbaaece22ce2dcf8956cfb"
+    },
+    "stone.json.gz": {
+      "representations": 60,
+      "sha256": "b9359627438c93ab165b621436247e9d8cc7f7f5e397d814aa8f87d174dd1607"
+    },
+    "crate.json.gz": {
+      "representations": 50,
+      "sha256": "5d0e6c2a1fc9d9a9c8f30db0a34a590cd27daac71eae0b07dfc08e90474cd89e"
+    },
+    "lantern.json.gz": {
+      "representations": 50,
+      "sha256": "39ade0cfbd627538300c01dbe47a852a1ab1bd901eb2a82e9d9918f088187e93"
+    },
+    "heart.json.gz": {
+      "representations": 50,
+      "sha256": "1d9da80a1a35a1b409858122b2ac003e08b2b39d9e9cd44c703b83d52cc41038"
+    },
+    "shed.json.gz": {
+      "representations": 60,
+      "sha256": "f2c41a7c0b7eedcd2ceca691745a73ff5751539cb3bf7d542d0eb9769045bbae"
+    },
+    "turret.json.gz": {
+      "representations": 60,
+      "sha256": "4841d40c1322997501df9d214c3db8ae6bf22939cc1c90b2f8e4885aa3fe450f"
+    },
+    "barricade.json.gz": {
+      "representations": 70,
+      "sha256": "086b9576f5d0291589e7512b92e300a6724da158fa604fcf9f009f85e1f182a2"
+    },
+    "ford.json.gz": {
+      "representations": 10,
+      "sha256": "3ce593ba3229e04a40ce694e1692f4a2ebcef6ebdd8d499e678870f784f8aa99"
+    },
+    "apple.json.gz": {
+      "representations": 60,
+      "sha256": "2f95b5ebf69b1e137b4f0173e39ef0dccf1c0a0d90981283516ca82435d5adb1"
+    },
+    "ground.json.gz": {
+      "representations": 70,
+      "sha256": "06bb88d02532ac0add2942112e02cf809fb4ca52ec5321fcba7b713700ab4b87"
+    },
+    "grass.json.gz": {
+      "representations": 160,
+      "sha256": "6c5e9138fc2651463f7e5d1952174ff28adaf08cf35b0cdba00ac5435b950943"
+    },
+    "hill.json.gz": {
+      "representations": 60,
+      "sha256": "1e478d21ff3497ed7dd0796d8467658f2732dd4ec044594a90c7652349e52157"
+    },
+    "bolt.json.gz": {
+      "representations": 50,
+      "sha256": "b3cc8b58ef6ea958dd4ab04c6c14899827c0bf8a3883dcf0e8db6496bbd0d2a6"
+    }
+  }
+}

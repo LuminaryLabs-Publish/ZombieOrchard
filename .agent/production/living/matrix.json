@@ -1,0 +1,95 @@
+{
+  "worlds": {
+    "starts": 50000,
+    "regions": [
+      8334,
+      8334,
+      8333,
+      8333,
+      8333,
+      8333
+    ],
+    "minTrees": 34,
+    "maxTrees": 49,
+    "repeats": 0
+  },
+  "sessions": 6000,
+  "ticks": 28595272,
+  "resolvedEvents": 10747,
+  "groups": {
+    "gentle/harvest": {
+      "won": 486,
+      "keeper": 14,
+      "heart": 0,
+      "stuck": 0
+    },
+    "gentle/fortify": {
+      "won": 496,
+      "keeper": 4,
+      "heart": 0,
+      "stuck": 0
+    },
+    "gentle/crew": {
+      "won": 492,
+      "keeper": 8,
+      "heart": 0,
+      "stuck": 0
+    },
+    "gentle/combat": {
+      "won": 495,
+      "keeper": 5,
+      "heart": 0,
+      "stuck": 0
+    },
+    "standard/harvest": {
+      "won": 280,
+      "keeper": 220,
+      "heart": 0,
+      "stuck": 0
+    },
+    "standard/fortify": {
+      "won": 239,
+      "keeper": 261,
+      "heart": 0,
+      "stuck": 0
+    },
+    "standard/crew": {
+      "won": 270,
+      "keeper": 230,
+      "heart": 0,
+      "stuck": 0
+    },
+    "standard/combat": {
+      "won": 280,
+      "keeper": 220,
+      "heart": 0,
+      "stuck": 0
+    },
+    "blight/harvest": {
+      "won": 128,
+      "keeper": 372,
+      "heart": 0,
+      "stuck": 0
+    },
+    "blight/fortify": {
+      "won": 165,
+      "keeper": 335,
+      "heart": 0,
+      "stuck": 0
+    },
+    "blight/crew": {
+      "won": 129,
+      "keeper": 371,
+      "heart": 0,
+      "stuck": 0
+    },
+    "blight/combat": {
+      "won": 104,
+      "keeper": 396,
+      "heart": 0,
+      "stuck": 0
+    }
+  },
+  "stalls": 0,
+  "examples": []
+}

@@ -1,0 +1,153 @@
+{
+  "first-harvest": {
+    "quality": "low",
+    "pose": "play",
+    "sha256": "a283127cb5fada8e5feacb1ac6eb9589ef0b8d0614005184985e2f5afd545737"
+  },
+  "survey": {
+    "quality": "low",
+    "pose": [
+      0,
+      48,
+      0,
+      0,
+      0,
+      0,
+      17
+    ],
+    "sha256": "9bab64051f4be756575c85f19f3cbbb45f231cd2433bbe60080598e0a266c404"
+  },
+  "clearance": {
+    "quality": "low",
+    "pose": [
+      0,
+      48,
+      0,
+      0,
+      0,
+      0,
+      17,
+      true
+    ],
+    "sha256": "75fb211022e54210b287b2facaf20ef9aab8180b7e4b4da28dbd931e206c334d"
+  },
+  "north": {
+    "quality": "low",
+    "pose": [
+      0,
+      1.65,
+      -14,
+      0,
+      1.28,
+      0,
+      0
+    ],
+    "sha256": "99ee24e23b8894caca8505e91b18152df45b5a689c904fd69d61f1b315ce39ff"
+  },
+  "south": {
+    "quality": "low",
+    "pose": [
+      0,
+      1.65,
+      14,
+      0,
+      1.28,
+      0,
+      0
+    ],
+    "sha256": "4fd70262372c218eacaa411d775e98a787bfff32915344226f10b61b4154262f"
+  },
+  "east": {
+    "quality": "low",
+    "pose": [
+      18,
+      1.65,
+      0,
+      0,
+      1.28,
+      0,
+      0
+    ],
+    "sha256": "0c0b0efcd0ee3793b15c202dbde18879329b723e2f1bef9d1a61628da94d09bc"
+  },
+  "west": {
+    "quality": "low",
+    "pose": [
+      -18,
+      1.65,
+      0,
+      0,
+      1.28,
+      0,
+      0
+    ],
+    "sha256": "b74f943651049d1a2a87c8b680f4815a5c2f77df3ea70c8a5620417e705d4911"
+  },
+  "threshold": {
+    "quality": "low",
+    "pose": [
+      0,
+      1.44,
+      -10,
+      0,
+      2,
+      -18,
+      0
+    ],
+    "sha256": "b6e1c7944b23b088a940286bb2e15fe7806d84aca0ca5fee1bdc380135c7ca84"
+  },
+  "rain": {
+    "quality": "low",
+    "pose": "play",
+    "sha256": "4ea494f1aef4ca1b0a6fb1286d40fe1b880d9ab3a8de8aeb167d0537d4a80d79"
+  },
+  "water": {
+    "quality": "low",
+    "pose": [
+      -6.7,
+      1.57,
+      2.9,
+      -4,
+      0.58,
+      0,
+      0
+    ],
+    "sha256": "9e22ea161878ce39e4c1d55b308b4793379d516e8e7c1c2e7a652b20b19fe996"
+  },
+  "deck": {
+    "quality": "low",
+    "pose": [
+      -6.7,
+      1.57,
+      2.9,
+      -4,
+      0.58,
+      0,
+      0
+    ],
+    "sha256": "9e212b34ddd46025adb2148bad9140ab1469520d9c1453d98f537e8b87fdbe59"
+  },
+  "profile": {
+    "quality": "low",
+    "pose": [
+      -4,
+      0.51,
+      3.1,
+      -4,
+      0.17,
+      0,
+      0
+    ],
+    "sha256": "235ebedbf9337b9ae66c730f5feea249581347b1a9f5adc2b37328caace32ad7"
+  },
+  "reopened": {
+    "quality": "low",
+    "pose": "play",
+    "sha256": "03ac128b0bf2ef198281a71dec0631eafb2f18a9004ccd4b3d307995e81ae3b0"
+  },
+  "night": {
+    "quality": "low",
+    "pose": "play",
+    "sha256": "ecf8afeb37836b3b125518cb73ed0e67c6dd138e35a0a118a15cdf951f5f931b"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "build": {
+    "src": "sha256:aafb48eff96ae2921fa45667c5c1ad4ee6326ed13f9a132eeb78aa9df5c8ab10",
+    "files": 52,
+    "comparedToDist": true
+  },
+  "composition": {
+    "registeredKits": 22,
+    "projectKits": 2
+  },
+  "authoring": {
+    "actors": 6,
+    "parts": 12,
+    "triangles": 53594,
+    "variants": 440,
+    "maximumSoleErrorMm": 1,
+    "scope": "Topology of base costumes and tools. Pose checks cover all 440 skinned designs."
+  },
+  "camel": {
+    "runtime": "WASM",
+    "affordableTowers": 1,
+    "blockedDoubleSpend": true
+  },
+  "harness": {
+    "route": "harvest",
+    "writeDenied": true
+  },
+  "mcp": {
+    "localResource": "orchard://trial/harvest",
+    "fruit": 26
+  },
+  "compute": {
+    "provider": "javascript-compute",
+    "distances": 26
+  },
+  "inference": {
+    "adapter": "local-1nn",
+    "selectedFruit": 1
+  },
+  "xr": {
+    "simulated": true,
+    "targetId": "1",
+    "duplicateSuppressed": true
+  },
+  "network": {
+    "loopbackFrames": 1,
+    "collected": "1",
+    "duplicateSnapshotRejected": true
+  },
+  "agent": {
+    "goal": "orchard-harvest",
+    "status": "verified",
+    "changedSource": "stale"
+  }
+}

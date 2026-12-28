@@ -1,0 +1,202 @@
+{
+  "tree": {
+    "recipe": "living-orchard-models-4",
+    "base": "1be15cee",
+    "edited": "89aea3d9",
+    "tint": "1be15cee"
+  },
+  "reports": [
+    {
+      "kind": "keeper",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 64,
+      "maxSlide": 1.7772239894833365e-15,
+      "maxPenetration": 3.3306690738754696e-16
+    },
+    {
+      "kind": "keeper",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 128,
+      "maxSlide": 1.7798229048217483e-15,
+      "maxPenetration": 3.3306690738754696e-16
+    },
+    {
+      "kind": "keeper",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 188,
+      "maxSlide": 0.000001472755040613894,
+      "maxPenetration": 3.3306690738754696e-16
+    },
+    {
+      "kind": "keeper",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 256,
+      "maxSlide": 2.6668472207145996e-15,
+      "maxPenetration": 5.551115123125783e-16
+    },
+    {
+      "kind": "hand",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 58,
+      "maxSlide": 8.989550626504553e-16,
+      "maxPenetration": 2.220446049250313e-16
+    },
+    {
+      "kind": "hand",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 114,
+      "maxSlide": 9.155133597044475e-16,
+      "maxPenetration": 3.0531133177191805e-16
+    },
+    {
+      "kind": "hand",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 172,
+      "maxSlide": 8.524664267482077e-7,
+      "maxPenetration": 2.3201926491189795e-16
+    },
+    {
+      "kind": "hand",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 228,
+      "maxSlide": 1.7979101253009106e-15,
+      "maxPenetration": 3.0531133177191805e-16
+    },
+    {
+      "kind": "walker",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 114,
+      "maxSlide": 1.7979101253009106e-15,
+      "maxPenetration": 7.632783294297951e-16
+    },
+    {
+      "kind": "walker",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 228,
+      "maxSlide": 1.79383492860469e-15,
+      "maxPenetration": 7.632783294297951e-16
+    },
+    {
+      "kind": "walker",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 340,
+      "maxSlide": 1.79383492860469e-15,
+      "maxPenetration": 7.632783294297951e-16
+    },
+    {
+      "kind": "walker",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 454,
+      "maxSlide": 1.8024035702895147e-15,
+      "maxPenetration": 7.632783294297951e-16
+    },
+    {
+      "kind": "runner",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 78,
+      "maxSlide": 0.0000017358184188109056,
+      "maxPenetration": 2.220446049250313e-16
+    },
+    {
+      "kind": "runner",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 150,
+      "maxSlide": 0.000001735818417922042,
+      "maxPenetration": 2.220446049250313e-16
+    },
+    {
+      "kind": "runner",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 232,
+      "maxSlide": 0.0000017358184179021477,
+      "maxPenetration": 3.3306690738754696e-16
+    },
+    {
+      "kind": "runner",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 296,
+      "maxSlide": 0.0000017358184195804043,
+      "maxPenetration": 2.220446049250313e-16
+    },
+    {
+      "kind": "brute",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 114,
+      "maxSlide": 0.000002721140983052007,
+      "maxPenetration": 4.718447854656915e-16
+    },
+    {
+      "kind": "brute",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 228,
+      "maxSlide": 0.000002721140983052007,
+      "maxPenetration": 4.718447854656915e-16
+    },
+    {
+      "kind": "brute",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 340,
+      "maxSlide": 0.000002721140983052007,
+      "maxPenetration": 4.996003610813204e-16
+    },
+    {
+      "kind": "brute",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 454,
+      "maxSlide": 0.000002721140983052007,
+      "maxPenetration": 4.996003610813204e-16
+    },
+    {
+      "kind": "king",
+      "hz": 30,
+      "samples": 240,
+      "contacts": 112,
+      "maxSlide": 1.790180836524724e-15,
+      "maxPenetration": 4.718447854656915e-16
+    },
+    {
+      "kind": "king",
+      "hz": 60,
+      "samples": 480,
+      "contacts": 224,
+      "maxSlide": 1.790180836524724e-15,
+      "maxPenetration": 4.718447854656915e-16
+    },
+    {
+      "kind": "king",
+      "hz": 90,
+      "samples": 720,
+      "contacts": 336,
+      "maxSlide": 1.837955691102267e-15,
+      "maxPenetration": 4.718447854656915e-16
+    },
+    {
+      "kind": "king",
+      "hz": 120,
+      "samples": 960,
+      "contacts": 450,
+      "maxSlide": 0.000002266537831898535,
+      "maxPenetration": 4.718447854656915e-16
+    }
+  ]
+}

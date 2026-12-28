@@ -1,0 +1,62 @@
+{
+  "isolatedUI": true,
+  "viewports": [
+    [
+      320,
+      568
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      1152,
+      688
+    ],
+    [
+      760,
+      480
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "captures": [
+    "320-568-map",
+    "568-320-map",
+    "390-844-map",
+    "1152-688-map",
+    "1152-688-exchange",
+    "1152-688-inventory",
+    "1152-688-roster",
+    "1152-688-construction",
+    "1152-688-knowledge",
+    "1152-688-journal-0",
+    "1152-688-journal-1",
+    "1152-688-journal-2",
+    "1152-688-journal-3",
+    "760-480-map",
+    "1920-1080-map",
+    "repaired"
+  ],
+  "errors": [],
+  "fordReload": true,
+  "walker": [
+    "motion",
+    "reduced motion"
+  ],
+  "keyboard": [
+    "L",
+    "B",
+    "M",
+    "I",
+    "R",
+    "G",
+    "Escape"
+  ]
+}
