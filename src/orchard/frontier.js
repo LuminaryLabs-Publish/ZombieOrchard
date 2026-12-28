@@ -1,5 +1,6 @@
 // Pure, editable survey operations. Streaming and synchronous collision use the
 // same operation implementations as the recorded Nexus Sequences.
+import {sight} from "./shroud.js";
 import {mix} from "./estate.js";
 export const stage="open";
 export const cell=n=>Math.floor((n+18)/36);
@@ -69,6 +70,7 @@ const operations={
  expedition:p=>({...p,portal:p.door?mix(p.salt,8105)>>>0:null}),
  siege:p=>({...p,siegePeriod:210}),
  "frontier-ledger":p=>({...p,title:p.home?"Old orchard":p.east?"East hollow":p.rock>.6?"High crags":p.spring?"Alder fen":"Wildwood"}),
+ shroud:p=>({...p,sight}),
  surface:p=>({...p,tint:p.rock>.56?0x777363:p.spring?0x596f45:0x809354}),
  "plot-state":p=>({...p,revision:1}),
  stream:p=>({...p,radius:2}),

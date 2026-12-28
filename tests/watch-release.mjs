@@ -17,6 +17,7 @@ try {
   await import("./frontier.mjs");
   await import("./roaming.mjs");
   await import("./claims.mjs");
+  await import("./shroud.mjs");
 } finally {
   if (!external) rmSync(root, { recursive: true, force: true });
 }

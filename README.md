@@ -32,6 +32,12 @@ Buy a **three-night ward** in the Market during the day for **75 coins**. It shi
 
 Older layouts retain their original five-night campaign. Start a new orchard to use the mountain trails on those plots. Practice runs do not offer the endless watch.
 
+## The fog lifts as you walk
+
+Unexplored surface ground begins in darkness. Follow the moving fog bank to uncover roads and landmarks. The light around you travels with you. Explored ground stays visible when you turn back or reload. The orchard chart hides unvisited territory. A warning can still point toward danger outside the camera.
+
+Earlier Frontier saves keep their farms and claims. Their exploration history starts at the loaded position because older saves did not record the route. Use **Reduce motion** to stop fog animation. Underground rooms keep their own discovery map.
+
 ## Beyond the gates
 
 Walk east through the lanterns. Follow the cart track to East Hollow. Every plot is 36 × 36 world units. The valley continues in either direction, with denser woods in the lowlands and exposed slopes higher up. The cliff behind the house is still solid. Go around it.

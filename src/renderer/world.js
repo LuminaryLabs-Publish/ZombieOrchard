@@ -1,3 +1,4 @@
+import {rollingShroud} from "./shroud.js";
 import {trailScene} from "./frontier.js";
 import {rise,keyOf,stage} from "../orchard/frontier.js";
 import { cavern, makePorchClock } from "./cavern.js";
@@ -123,6 +124,7 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
+  const shroud=rollingShroud(scene,game.product.front,clock);
   const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [];
   function dress() {
@@ -997,6 +999,7 @@ export function createWorld(canvas, game, studio, clock) {
       cam.lookAt(focus);
     }
     frontier(s,isTitle,estate);
+    shroud(s,!isTitle,isTitle?0:height(p.x,p.z));
     if(!isTitle&&estate.homestead){
       sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
       sun.position.fromArray(product.sun.position).multiplyScalar(1.78).add(sun.target.position);

@@ -1,5 +1,6 @@
 import { checkDescent, underground } from "./descent.js";
 import {at,cell} from "./frontier.js";
+import {chart,validateMist} from "./shroud.js";
 import {checkLand,roam,work,remote} from "./homestead.js";
 import { mountainOffer, mountainStock, isMountainItem, forge } from "./clock.js";
 import { isOutside, constrainPlayer, legalPlayer, pursuitAim } from "./gates.js";
@@ -387,7 +388,7 @@ export function validateSave(v, field, watch) {
     !(v.range&&remote(v.player))&&!legalPlayer(v.player, field)
   )
     throw Error("Invalid keeper");
-  checkLand(v);
+  checkLand(v);validateMist(v);
   checkDescent(v,field,watch);
   if (v.dive && !v.dive.portal && !legalPlayer(v.dive.porch,field)) throw Error("Invalid return point");
   const ids = new Set();
@@ -857,6 +858,7 @@ export function advance(s, input, ctx) {
       dt * (run ? 8.7 : 5.25) * Math.min(len, 1) * footing(s, p),
     );
   resolve(s, p, field, radii,ctx.front,old);
+  chart(s);
   work(s,input,ctx);
   if (input.collect || input.auto) pick(s, p, emit, input.collect ? 2.1 : 1.4);
   if (s.phase === "day") {

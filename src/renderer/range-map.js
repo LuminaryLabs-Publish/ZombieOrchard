@@ -13,8 +13,8 @@ export function rangeMap(game,s){
  for(let z=-2;z<=2;z++)for(let x=-2;x<=2;x++){
    const i=x+a,j=z+b,q=kit.get(s,i,j),c=record(s,q),seen=q.home||c;
    const name=q.home?"Home":c?.owned?(complete(s,q)?"Claim":"Breach"):!seen?"":q.title;
-   const ink=q.home?"#68704b":c?.owned?"#809249":seen?q.rock>.6?"#98836b":"#d1ac6b":"#cfb790";
-   body+='<g transform="translate('+((x+2)*82)+' '+((z+2)*55)+')"><rect x="1" y="1" rx="2" width="80" height="53" fill="'+ink+'" opacity="'+(seen?1:.32)+'"/>';
+   const ink=q.home?"#68704b":c?.owned?"#809249":seen?q.rock>.6?"#98836b":"#d1ac6b":"#282820";
+   body+='<g transform="translate('+((x+2)*82)+' '+((z+2)*55)+')"><rect x="1" y="1" rx="2" width="80" height="53" fill="'+ink+'" opacity="'+(seen?1:.93)+'"/>';
    if(seen){
     body+='<text x="41" y="17" fill="#271c13">'+name+'</text>';
     body+='<text x="41" y="39" fill="#441e13">'+(c?.found?"◆ Mine":q.home?"⌂":i+" / "+j)+'</text>';
@@ -38,7 +38,7 @@ export function pocket(canvas,s){
  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){
   const i=cell(p.x)+x,j=cell(p.z)+z,c=s.range.cells[addr(i,j)];
   const u=130+(i*36-p.x)*1.55,v=101+(j*36-p.z)*1.55;
-  g.fillStyle=!i&&!j?"#ffd16d":c?.owned?"#9ba750":c?"#987b4c":"#594739";g.fillRect(u-27,v-27,54,54);
+  g.fillStyle=!i&&!j?"#ffd16d":c?.owned?"#9ba750":c?"#987b4c":"#11171a";g.fillRect(u-27,v-27,54,54);
   if(c?.found){g.fillStyle="#fff";g.fillRect(u-4,v-20,8,8)}
  }
  g.fillStyle="#fa503b";g.fillRect(125,96,10,10);g.restore()

@@ -57,3 +57,13 @@ Each reconstruction used an independently read Git tree and locally cached blobs
 | Return and failure | Reopened 162 encounters. Compared the release input digest, repeated the 95-night campaign and tested recovery from storage failure. |
 
 The follow-up commit carries evidence only. The gameplay release remains the revision linked above.
+
+## Later update • rolling fog of war
+
+![Same place loaded without history and with the west road explored](fog.jpg)
+
+The shroud Sequence adds the nineteenth Frontier operation. Each current-generation surface save uses 18 bit rows per explored plot. The renderer updates a 54 × 54 local mask when a new patch opens or the active plot changes. A depth-independent overlay darkens distant terrain and crowns. Fog noise uses world position and the existing motion clock. Reduced motion freezes the noise. The dungeon keeps its own map.
+
+The upper capture shows a save without prior travel history. In the lower capture, the keeper has walked east from the farm. The western road and gate remain exposed. The unvisited east side is still dark.
+
+This change reopens exploration, presentation, map and persistence checks after the original Frontier audits. The full host suite, 95-night comparison, 18 site forks, four-quadrant exploration and reload checks passed. An older save opened, cleared a stump, built a turret and entered a mine. The shroud added one surface draw call and two triangles at the east gate in the low graphics test. No change to underground draw count.

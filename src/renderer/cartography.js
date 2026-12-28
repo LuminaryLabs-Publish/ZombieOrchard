@@ -1,3 +1,4 @@
+import {explored} from "../orchard/shroud.js";
 import { target, opportunity, town, events } from "../orchard/valley.js";
 import { supplies } from "../orchard/rules.js";
 
@@ -146,6 +147,22 @@ function crossing(s) {
   const f = s.itinerary?.find((e) => e.kind === "ford");
   return f && (s.bridge || opportunity(s)?.kind === "ford") ? f : null;
 }
+// Coalesce consecutive hidden squares into one ink run per row.
+function uncharted(s,paint){
+  if(s.generator!==4)return;
+  for(let z=-24;z<24;z+=2){
+    let start=null;
+    for(let x=-24;x<=24;x+=2){
+      if(x<24&&!explored(s,x+1,z+1))start??=x;
+      else if(start!==null){paint(start,z,x-start);start=null}
+    }
+  }
+}
+function shadowPlate(s){
+  let path="";
+  uncharted(s,(x,z,w)=>{path+="M"+x*10+" "+z*10+"h"+w*10+"v20h-"+w*10+"z"});
+  return path?'<path d="'+path+'" fill="#282820" opacity=".98"/>':""
+}
 function estateMap(estate, s, atlas) {
   const gates = activeGates(s),
     f = crossing(s),
@@ -199,6 +216,7 @@ function estateMap(estate, s, atlas) {
     ${s.pests.map((p) => `<path transform="${transform(p)}" d="M-4-4L4 4 M-4 4L4-4" stroke="#912315" stroke-width="4"/>`).join("")}
     ${!s.endless ? `<path transform="${transform(s.heart)}" d="M0 10L-9 0C-15-11-5-14 0-7C6-15 15-10 9 0Z" fill="#ffd64d" stroke="#7b3d17" stroke-width="2"/>` : ""}
     ${task && !task.done ? `<circle transform="${transform(task)}" r="13" stroke-dasharray="3 4" fill="none" stroke="#9a3a15" stroke-width="3"/>` : ""}
+    ${shadowPlate(s)}
     <g transform="${transform(s.player)}" data-keeper="true">
       <circle r="10" stroke="#fff1ce" stroke-width="2" fill="#254737"/><path d="M0 6L-5-5L0-3L5-5Z" transform="rotate(${(-s.player.yaw * 180) / Math.PI})" fill="#fff1ce"/>
     </g></svg>`;
@@ -305,6 +323,8 @@ export function miniMap(canvas, estate, s, atlas) {
   for (const a of s.pests) dot(a, "#b8ec76", 0.85);
   const task = opportunity(s);
   if (task && !task.done) dot(task, "#fce391", 1.05);
+  c.fillStyle="#131a1f";
+  uncharted(s,(x,z,w)=>c.fillRect(x,z,w+.1,2.1));
   dot(s.player, "#fff", 1);
   c.restore();
 }

@@ -1,3 +1,4 @@
+import {explored} from "../orchard/shroud.js";
 import {routeBack,rangeMap,pocket} from "./range-map.js";
 import {plans,prices,record,complete} from "../orchard/homestead.js";
 import {at,cell,sides} from "../orchard/frontier.js";
@@ -150,7 +151,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
     (s.endless || (s.day === 1 && s.picked && s.tool !== "branch")) &&
     secs > 18 && (s.gathered ?? 0) !== (1 << house.forage.length) - 1
   )
-    return "Forage beyond the gates · See map";
+    return "Explore beyond the gates · Fog clears as you walk";
   return "";
 }
 const toggleNames = {
@@ -456,7 +457,7 @@ export function createUI(game, world, mix) {
           " <b>Find your way</b> Press L for the map. Open a tab to pause. Escape closes the ledger.</p>" +
           "<p>" +
           icon("apple") +
-          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
+          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
           icon("build") +
           " <b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
           icon("heart") +
@@ -883,7 +884,7 @@ export function createUI(game, world, mix) {
     }
     let flags = "";
     for (const v of dive ? s.pests : [...s.built, ...s.pests]) {
-      if (v.hp >= v.max && v.kind !== "king") continue;
+      if (!explored(s,v.x,v.z)||v.hp >= v.max && v.kind !== "king") continue;
       const [x, y] = world.project(v.x, v.kind === "king" ? 3.2 : 2.35, v.z);
       flags +=
         '<i style="left:' +
