@@ -1,0 +1,735 @@
+{
+  "review": {
+    "p1": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 11
+      }
+    },
+    "p2": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 11
+      }
+    },
+    "p3": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 11
+      }
+    },
+    "p4": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 11
+      }
+    },
+    "p4fix": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 14
+      },
+      "staleConflict": true
+    },
+    "p5": {
+      "sha256": {
+        "watch.json": "1bb06234fcef998fb4298b35c0ae54fe021f9100b6d11890f55ca70d8cc98dea",
+        "journey.json": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+        "sites.json": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a",
+        "deep-fight.json": "93cdfaa67d0199db573bff79915dcffb697c89e8b3df887c31a2daf8a0a6722f",
+        "deep-king.json": "f1f622304be167f2528f60ce34c2c245e22a4dbc25269d9bbb0df0299b56d9b1",
+        "deep-home.json": "70c5b1f2d4aba5cfb03077b2e3edba7a5f30abbd141302f28c4103eefd7d10bc"
+      },
+      "bossReloads": 18,
+      "clock": {
+        "site": 0,
+        "seed": 9182,
+        "day": 9,
+        "name": "The Taproot",
+        "cleared": 9,
+        "ore": 25,
+        "spent": 10,
+        "wave": 38,
+        "dayAfter": 10,
+        "deathHealth": 25,
+        "corruptRejected": 14
+      },
+      "staleConflict": true,
+      "sandboxSourcesSha256": "d2b7ecab27f137fb7d62491b2cc33a27d0927a0bf9aed0abb4bebd17f88fe46b",
+      "testLog": [
+        "Smoke passed",
+        "{\"campaign\":\"standard\",\"harvest\":false,\"picked\":2,\"seed\":9182,\"waves\":[5,10,13,16,19],\"kills\":63,\"health\":83,\"heart\":100,\"score\":2470,\"ended\":\"won\",\"frames\":3548,\"simSeconds\":118.26666666666667,\"elapsedMs\":3778.25,\"headlessTickP95ms\":5.617}",
+        "{\"campaign\":\"standard\",\"harvest\":true,\"picked\":14,\"seed\":9182,\"waves\":[5,10,13,16,19],\"kills\":63,\"health\":83,\"heart\":100,\"score\":2650,\"ended\":\"won\",\"frames\":4692,\"simSeconds\":156.4,\"elapsedMs\":3140.16,\"headlessTickP95ms\":4.937}",
+        "Campaign, market, clock, recovery and replay passed.",
+        "{\"seed\":9182,\"porch\":[0,-16.66],\"stoppedAt\":[1.4980768823627523e-14,-16.25],\"porchGap\":0.41000000000000014,\"campaignReward\":1,\"canStay\":true,\"nextDay\":6,\"open\":\"active-session\",\"aim\":-16.66}",
+        "{\"day\":6,\"total\":26,\"peak\":20,\"kings\":false,\"lanes\":[1,0,2],\"kills\":26,\"keeper\":100,\"house\":100,\"ended\":\"\"}",
+        "{\"day\":7,\"total\":30,\"peak\":22,\"kings\":false,\"lanes\":[0,2,1],\"kills\":30,\"keeper\":100,\"house\":100,\"ended\":\"\"}",
+        "{\"day\":8,\"total\":34,\"peak\":24,\"kings\":false,\"lanes\":[2,1,0],\"kills\":34,\"keeper\":100,\"house\":100,\"ended\":\"\"}",
+        "{\"day\":9,\"total\":38,\"peak\":26,\"kings\":false,\"lanes\":[1,0,2],\"kills\":38,\"keeper\":100,\"house\":100,\"ended\":\"\"}",
+        "{\"day\":10,\"total\":42,\"peak\":27,\"kings\":true,\"lanes\":[0,2,1],\"kills\":42,\"keeper\":72.94,\"house\":100,\"ended\":\"\"}",
+        "{\"day\":11,\"total\":46,\"peak\":27,\"kings\":false,\"lanes\":[2,1,0],\"kills\":46,\"keeper\":87.94,\"house\":100,\"ended\":\"\"}",
+        "Ward, save, failure, no double payout and three exterior gates passed.",
+        "Victory reload, pending choice, old tabs, one settlement and carried ward passed.",
+        "{\"site\":0,\"seed\":9182,\"day\":9,\"name\":\"The Taproot\",\"cleared\":9,\"ore\":25,\"spent\":10,\"wave\":38,\"dayAfter\":10,\"deathHealth\":25,\"corruptRejected\":14}",
+        "Stale boss room cannot replay an extraction or overwrite an upgrade.",
+        "Forge levels 0–3, ward boundary and blocked entrance passed.",
+        "{\"shoulder\":1458,\"returnToRoad\":162,\"escapedOnFoot\":3,\"pickerReturns\":72}",
+        "Pinned bundles, malformed saves, store boundaries and 750 scenery variants passed",
+        "Stationary defense result heart on night 5",
+        "63 boundary projections passed",
+        "Model Sequence reproduced 1510 variants",
+        "Valley · 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
+        "Historical save resumed and resaved. Corrupt departures, legacy boundary, fallback routes and harvest supply passed.",
+        "{\"seeds\":512,\"variants\":60,\"visits\":5120,\"minimum\":29.183979395665844,\"exposed\":0,\"first\":-1}"
+      ]
+    }
+  },
+  "paidJourney": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "paidForks": [
+    {
+      "site": 0,
+      "theme": "roots",
+      "initial": 114,
+      "bought": 9,
+      "ore": 9,
+      "day": 10
+    },
+    {
+      "site": 1,
+      "theme": "cistern",
+      "initial": 135,
+      "bought": 8,
+      "ore": 12,
+      "day": 9
+    },
+    {
+      "site": 2,
+      "theme": "ossuary",
+      "initial": 143,
+      "bought": 8,
+      "ore": 9,
+      "day": 9
+    },
+    {
+      "site": 3,
+      "theme": "forge",
+      "initial": 158,
+      "bought": 8,
+      "ore": 10,
+      "day": 9
+    },
+    {
+      "site": 4,
+      "theme": "frost",
+      "initial": 156,
+      "bought": 8,
+      "ore": 12,
+      "day": 9
+    },
+    {
+      "site": 5,
+      "theme": "crystal",
+      "initial": 165,
+      "bought": 8,
+      "ore": 13,
+      "day": 9
+    },
+    {
+      "site": 6,
+      "theme": "roots",
+      "initial": 219,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 7,
+      "theme": "cistern",
+      "initial": 206,
+      "bought": 7,
+      "ore": 15,
+      "day": 8
+    },
+    {
+      "site": 8,
+      "theme": "ossuary",
+      "initial": 190,
+      "bought": 7,
+      "ore": 11,
+      "day": 8
+    },
+    {
+      "site": 9,
+      "theme": "forge",
+      "initial": 187,
+      "bought": 7,
+      "ore": 12,
+      "day": 8
+    },
+    {
+      "site": 10,
+      "theme": "frost",
+      "initial": 206,
+      "bought": 7,
+      "ore": 14,
+      "day": 8
+    },
+    {
+      "site": 11,
+      "theme": "crystal",
+      "initial": 191,
+      "bought": 7,
+      "ore": 12,
+      "day": 8
+    },
+    {
+      "site": 12,
+      "theme": "roots",
+      "initial": 209,
+      "bought": 7,
+      "ore": 16,
+      "day": 8
+    },
+    {
+      "site": 13,
+      "theme": "cistern",
+      "initial": 209,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 14,
+      "theme": "ossuary",
+      "initial": 211,
+      "bought": 7,
+      "ore": 14,
+      "day": 8
+    },
+    {
+      "site": 15,
+      "theme": "forge",
+      "initial": 208,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 16,
+      "theme": "frost",
+      "initial": 210,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 17,
+      "theme": "crystal",
+      "initial": 203,
+      "bought": 7,
+      "ore": 15,
+      "day": 8
+    }
+  ],
+  "watch": {
+    "receipt": {
+      "revision": "mountain-1",
+      "before": [
+        "terminal",
+        "target",
+        "pressure",
+        "concurrency",
+        "cadence"
+      ],
+      "attempts": [
+        {
+          "operation": "single crowd",
+          "remaining": 1,
+          "demand": 62,
+          "requestedSlots": 62,
+          "gaps": [
+            "concurrency"
+          ]
+        },
+        {
+          "operation": "queue reinforcements",
+          "remaining": 0,
+          "demand": 62,
+          "requestedSlots": 32,
+          "gaps": []
+        }
+      ],
+      "remaining": 0,
+      "after": []
+    },
+    "waves": [
+      {
+        "day": 6,
+        "total": 26,
+        "peak": 20,
+        "kings": false,
+        "lanes": [
+          1,
+          0,
+          2
+        ],
+        "kills": 26,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 7,
+        "total": 30,
+        "peak": 22,
+        "kings": false,
+        "lanes": [
+          0,
+          2,
+          1
+        ],
+        "kills": 30,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 8,
+        "total": 34,
+        "peak": 24,
+        "kings": false,
+        "lanes": [
+          2,
+          1,
+          0
+        ],
+        "kills": 34,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 9,
+        "total": 38,
+        "peak": 26,
+        "kings": false,
+        "lanes": [
+          1,
+          0,
+          2
+        ],
+        "kills": 38,
+        "keeper": 100,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 10,
+        "total": 42,
+        "peak": 27,
+        "kings": true,
+        "lanes": [
+          0,
+          2,
+          1
+        ],
+        "kills": 42,
+        "keeper": 72.94,
+        "house": 100,
+        "ended": ""
+      },
+      {
+        "day": 11,
+        "total": 46,
+        "peak": 27,
+        "kings": false,
+        "lanes": [
+          2,
+          1,
+          0
+        ],
+        "kills": 46,
+        "keeper": 87.94,
+        "house": 100,
+        "ended": ""
+      }
+    ],
+    "sampledThrough": 10000,
+    "renewal": {
+      "expired": 9,
+      "unprotected": 9,
+      "renewed": 10,
+      "charged": 75
+    },
+    "failure": {
+      "defeat": "heart",
+      "day": 6,
+      "paid": 1,
+      "settled": 1
+    },
+    "outside": {
+      "gates": 3,
+      "oneBasketPerDay": true,
+      "retainedOnReload": true,
+      "nightDamage": true
+    }
+  },
+  "generation": {
+    "floors": 50000,
+    "sites": 18,
+    "chambers": 575882,
+    "reciprocalDoors": 594514,
+    "bosses": 50000,
+    "peakEnemies": 6,
+    "relocations": 274964,
+    "receiptReplays": 54,
+    "shortest": 3,
+    "longest": 5,
+    "themes": {
+      "roots": 8262,
+      "forge": 8350,
+      "cistern": 8434,
+      "frost": 8248,
+      "crystal": 8381,
+      "ossuary": 8325
+    }
+  },
+  "controlledRuns": {
+    "sites": 18,
+    "runs": 6000,
+    "steps": 11053524,
+    "crossings": 35567,
+    "reloaded": 6000,
+    "secondFloors": 1007,
+    "bosses": 4748,
+    "extracted": 4737,
+    "deaths": 1263,
+    "forfeits": 1263,
+    "forged": 11133,
+    "defended": 4908,
+    "lost": 1092,
+    "stalls": 0,
+    "groups": {
+      "standard/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 319,
+        "lost": 23
+      },
+      "standard/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 325,
+        "lost": 17
+      },
+      "standard/descend": {
+        "extracted": 301,
+        "deaths": 41,
+        "defended": 305,
+        "lost": 37
+      },
+      "standard/retreat": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 309,
+        "lost": 33
+      },
+      "standard/unarmed": {
+        "extracted": 0,
+        "deaths": 342,
+        "defended": 108,
+        "lost": 234
+      },
+      "standard/sweep": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 317,
+        "lost": 25
+      },
+      "gentle/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 315,
+        "lost": 27
+      },
+      "gentle/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 319,
+        "lost": 23
+      },
+      "gentle/descend": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 314,
+        "lost": 28
+      },
+      "gentle/retreat": {
+        "extracted": 330,
+        "deaths": 0,
+        "defended": 308,
+        "lost": 22
+      },
+      "gentle/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "gentle/sweep": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 308,
+        "lost": 16
+      },
+      "blight/direct": {
+        "extracted": 322,
+        "deaths": 2,
+        "defended": 284,
+        "lost": 40
+      },
+      "blight/treasure": {
+        "extracted": 323,
+        "deaths": 1,
+        "defended": 290,
+        "lost": 34
+      },
+      "blight/descend": {
+        "extracted": 97,
+        "deaths": 227,
+        "defended": 295,
+        "lost": 29
+      },
+      "blight/retreat": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 285,
+        "lost": 39
+      },
+      "blight/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "blight/sweep": {
+        "extracted": 322,
+        "deaths": 2,
+        "defended": 291,
+        "lost": 33
+      }
+    }
+  },
+  "stress": {
+    "sites": 18,
+    "tests": 162,
+    "reopened": 162,
+    "peak": 32,
+    "timeouts": 0,
+    "waves": {
+      "gentle6": 23,
+      "gentle10": 39,
+      "gentle21": 83,
+      "standard6": 26,
+      "standard10": 42,
+      "standard21": 86,
+      "blight6": 31,
+      "blight10": 47,
+      "blight21": 91
+    },
+    "won": 117,
+    "lost": 45
+  },
+  "foothill": {
+    "sites": 18,
+    "projections": 720,
+    "maxTriangles": 83099
+  },
+  "presentation": {
+    "checks": [
+      {
+        "hz": 30,
+        "error": 1.6653345369377348e-16,
+        "walkGrain": 0.006995413250934253,
+        "settled": {
+          "speed": 4.4108740288876924e-10,
+          "still": 0.9666666666666666,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 60,
+        "error": 1.3877787807814457e-16,
+        "walkGrain": 0.006994782698434005,
+        "settled": {
+          "speed": 4.41087402888771e-10,
+          "still": 0.966666666666668,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 90,
+        "error": 2.3592239273284576e-16,
+        "walkGrain": 0.006994538733906957,
+        "settled": {
+          "speed": 4.4108740288876955e-10,
+          "still": 0.9666666666666652,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      },
+      {
+        "hz": 120,
+        "error": 2.636779683484747e-16,
+        "walkGrain": 0.006994409579523975,
+        "settled": {
+          "speed": 4.410874028887672e-10,
+          "still": 0.9666666666666657,
+          "grain": 0,
+          "zoom": 1.0416666666666667
+        }
+      }
+    ],
+    "cameraBounds": 126,
+    "legacyFord": true
+  },
+  "approaches": {
+    "shoulder": 1458,
+    "returnToRoad": 162,
+    "escapedOnFoot": 3,
+    "pickerReturns": 72
+  }
+}

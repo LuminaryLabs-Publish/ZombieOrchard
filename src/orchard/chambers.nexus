@@ -1,0 +1,15 @@
+{
+  "id": "orchard-chambers",
+  "version": "1",
+  "inputs": { "layout": "object" },
+  "steps": [
+    {
+      "id": "fit",
+      "use": "orchard.fit-vaults",
+      "version": "1",
+      "bind": { "layout": "input.layout" }
+    }
+  ],
+  "outputs": { "chambers": "object" },
+  "publish": { "chambers": "fit.chambers" }
+}

@@ -105,7 +105,11 @@ for (let j = 0; j < 35 && stats.won < 19; j++) {
     }
   }
   assert.equal(g.route, "outcome");
-  if (s.ended === "won") stats.won++;
+  if (s.ended === "won") {
+    stats.won++;
+    if (stats.won <= 18)
+      record("victory-" + s.voyage.site, { plot, ledger:g.valley, decision:s });
+  }
   assert.equal(g.valley.won, stats.won);
   assert.equal(g.valley.tried, j + 1);
   act("journal");

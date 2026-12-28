@@ -1,0 +1,15 @@
+{
+  "id": "orchard-encounters",
+  "version": "1",
+  "inputs": { "chambers": "object" },
+  "steps": [
+    {
+      "id": "guards",
+      "use": "orchard.post-guards",
+      "version": "1",
+      "bind": { "chambers": "input.chambers" }
+    }
+  ],
+  "outputs": { "floor": "object" },
+  "publish": { "floor": "guards.floor" }
+}

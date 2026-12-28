@@ -1,0 +1,397 @@
+{
+  "source": "Isolated chamber scenes, seed 9182, day 10, depth 1, low graphics",
+  "previews": [
+    {
+      "site": 0,
+      "triangles": 85356,
+      "calls": 36,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 1,
+      "triangles": 79770,
+      "calls": 37,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 2,
+      "triangles": 76644,
+      "calls": 34,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 3,
+      "triangles": 80844,
+      "calls": 44,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 4,
+      "triangles": 73318,
+      "calls": 36,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 5,
+      "triangles": 73030,
+      "calls": 37,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 6,
+      "triangles": 83398,
+      "calls": 36,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 7,
+      "triangles": 79278,
+      "calls": 38,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 8,
+      "triangles": 76642,
+      "calls": 35,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 9,
+      "triangles": 80796,
+      "calls": 45,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 10,
+      "triangles": 74244,
+      "calls": 37,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 11,
+      "triangles": 73596,
+      "calls": 36,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 12,
+      "triangles": 84876,
+      "calls": 37,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 13,
+      "triangles": 80224,
+      "calls": 38,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 14,
+      "triangles": 77208,
+      "calls": 34,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 15,
+      "triangles": 80616,
+      "calls": 45,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 16,
+      "triangles": 74098,
+      "calls": 37,
+      "geometries": 28,
+      "textures": 5
+    },
+    {
+      "site": 17,
+      "triangles": 73294,
+      "calls": 36,
+      "geometries": 28,
+      "textures": 5
+    }
+  ],
+  "high": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "clock": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 325877,
+        "calls": 74
+      },
+      "porch": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 327321,
+        "calls": 83
+      },
+      "entry": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 85080,
+        "calls": 37
+      },
+      "map": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 85080,
+        "calls": 37
+      },
+      "fight": {
+        "day": 9,
+        "room": 1,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 3,
+        "triangles": 109320,
+        "calls": 41
+      },
+      "portrait": {
+        "day": 9,
+        "room": 1,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 3,
+        "triangles": 108852,
+        "calls": 34
+      },
+      "king": {
+        "day": 9,
+        "room": 8,
+        "depth": 1,
+        "hp": 100,
+        "ore": 18,
+        "pests": 1,
+        "triangles": 90736,
+        "calls": 27
+      },
+      "choice": {
+        "day": 9,
+        "room": 8,
+        "depth": 1,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 81102,
+        "calls": 34
+      },
+      "cistern": {
+        "day": 9,
+        "room": 0,
+        "depth": 2,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 79566,
+        "calls": 37
+      },
+      "forge": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 286955,
+        "calls": 77
+      },
+      "surface": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 84,
+        "ore": 15,
+        "pests": 1,
+        "triangles": 327211,
+        "calls": 82
+      }
+    },
+    "errors": []
+  },
+  "low": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "clock": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 252958,
+        "calls": 70
+      },
+      "porch": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 254402,
+        "calls": 79
+      },
+      "entry": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 85080,
+        "calls": 37
+      },
+      "map": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 85080,
+        "calls": 37
+      },
+      "fight": {
+        "day": 9,
+        "room": 1,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 3,
+        "triangles": 109320,
+        "calls": 41
+      },
+      "portrait": {
+        "day": 9,
+        "room": 1,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 3,
+        "triangles": 108852,
+        "calls": 34
+      },
+      "king": {
+        "day": 9,
+        "room": 8,
+        "depth": 1,
+        "hp": 100,
+        "ore": 18,
+        "pests": 1,
+        "triangles": 90736,
+        "calls": 27
+      },
+      "choice": {
+        "day": 9,
+        "room": 8,
+        "depth": 1,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 81102,
+        "calls": 34
+      },
+      "cistern": {
+        "day": 9,
+        "room": 0,
+        "depth": 2,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 79566,
+        "calls": 37
+      },
+      "forge": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 84,
+        "ore": 25,
+        "pests": 0,
+        "triangles": 192330,
+        "calls": 65
+      },
+      "surface": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 84,
+        "ore": 15,
+        "pests": 1,
+        "triangles": 254292,
+        "calls": 78
+      }
+    },
+    "errors": []
+  },
+  "ward": {
+    "browser": "158.0.8127.0",
+    "seed": 9182,
+    "waiting": {
+      "day": 9,
+      "money": 278,
+      "ward": 0,
+      "wardRest": 1
+    },
+    "waiting-mobile": {
+      "day": 9,
+      "money": 278,
+      "ward": 0,
+      "wardRest": 1
+    },
+    "offer": {
+      "day": 10,
+      "money": 364,
+      "ward": 0,
+      "wardRest": 0
+    },
+    "renewed": {
+      "day": 10,
+      "money": 289,
+      "ward": 3,
+      "wardRest": 0
+    },
+    "reopened": {
+      "day": 10,
+      "money": 289,
+      "ward": 3,
+      "wardRest": 0
+    }
+  }
+}

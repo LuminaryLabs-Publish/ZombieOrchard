@@ -12,6 +12,8 @@ try {
   await import("./homestead-probe.mjs");
   await import("./watch.mjs");
   await import("./continuation.mjs");
+  await import("./clock.mjs");
+  await import("./clock-effects.mjs");
 } finally {
   if (!external) rmSync(root, { recursive: true, force: true });
 }

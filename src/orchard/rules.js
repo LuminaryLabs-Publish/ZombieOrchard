@@ -1,3 +1,5 @@
+import { checkDescent, underground } from "./descent.js";
+import { mountainOffer, mountainStock, isMountainItem, forge } from "./clock.js";
 import { isOutside, constrainPlayer, legalPlayer, pursuitAim } from "./gates.js";
 import {
   ACTIVE,
@@ -28,6 +30,7 @@ export const tools = {
   scythe: { name: "Moon scythe", damage: 4, reach: 4.1, delay: 0.38 },
 };
 export function offer(id, watch) {
+  if (isMountainItem(id)) return mountainOffer(id,watch);
   return id === "ward"
     ? [
         "Three-night ward",
@@ -337,7 +340,7 @@ export function validateSave(v, field, watch) {
     if (
       !Object.hasOwn(enemies, p.kind) ||
       !(p.hp > 0) ||
-      (extended
+      (extended && !v.dive
         ? !Number.isInteger(p.lane) ||
           p.lane < 0 ||
           p.lane > 2 ||
@@ -381,6 +384,8 @@ export function validateSave(v, field, watch) {
     !legalPlayer(v.player, field)
   )
     throw Error("Invalid keeper");
+  checkDescent(v,field,watch);
+  if (v.dive && !legalPlayer(v.dive.porch,field)) throw Error("Invalid return point");
   const ids = new Set();
   for (const a of [...v.fruit, ...v.pests, ...v.hands, ...v.built]) {
     if (
@@ -428,10 +433,12 @@ export function notice(s, message) {
   s.note = 2.6;
 }
 export function available(s, r) {
+  if (s.dive) return [];
   const a = [...(groups[r] || [])],
     w = s.voyage;
   if (!w) return a;
   if (r === "exchange") {
+    a.unshift(...mountainStock(s));
     if (canBuyWard(s)) {
       if (s.endless) a.unshift("ward");
       else a.push("ward");
@@ -459,7 +466,10 @@ export function trade(s, id, limits, field, emit, watch) {
     notice(s, msg);
     return false;
   };
-  if (id !== "ward" && !Object.hasOwn(catalog, id)) return false;
+  if (s.dive && id !== "heal") return false;
+  if (isMountainItem(id)) {
+    if (!watch?.clock || !watch.forge || !mountainStock(s).includes(id)) return false;
+  } else if (id !== "ward" && !Object.hasOwn(catalog, id)) return false;
   if (
     id === "ward" &&
     (!field.homestead || !watch?.ward || !available(s, "exchange").includes(id))
@@ -525,6 +535,7 @@ export function trade(s, id, limits, field, emit, watch) {
       yaw: 0,
       moving: false,
     });
+  else if (isMountainItem(id)) forge(s,id);
   else if (id === "ward") s.ward = watch.ward.nights;
   else if (id === "sell") s.money += s.voyage?.roles.includes(4) ? 24 : 18;
   else if (id === "temper") s.tempered = true;
@@ -723,7 +734,7 @@ function dawn(s, field, emit, watch) {
 }
 
 export function dusk(s, emit, watch) {
-  if (s.phase !== "day") return false;
+  if (s.dive || s.phase !== "day") return false;
   s.phase = "night";
   s.age = 0;
   s.left = 0;
@@ -783,6 +794,7 @@ function resolve(s, p, field, radii) {
   constrainPlayer(p, field);
 }
 export function footing(s, p) {
+  if (s.dive) return 1;
   const f = s.itinerary?.find((o) => o.kind === "ford");
   if (!f || (!s.bridge && (s.phase !== "day" || s.itinerary[s.day - 2] !== f)))
     return 1;
@@ -797,6 +809,11 @@ export function advance(s, input, ctx) {
     h = s.heart,
     dt = STEP;
   if (s.ended) return;
+  const weapon = tools[s.tool];
+  const power = weapon.damage + (s.blade ?? 0) +
+    (s.tool === "axe" && s.tempered ? 3 : 0) +
+    (s.voyage?.crop === 3 && s.apples >= 2 ? 1 : 0);
+  if (s.dive) return underground(s,input,ctx,weapon,power);
   s.frame++;
   s.age += dt;
   s.note = Math.max(0, s.note - dt);
@@ -848,7 +865,6 @@ export function advance(s, input, ctx) {
       s.spawn = wave ? wave.interval : campaignCadence(s.day);
     }
   }
-  const weapon = tools[s.tool];
   function hit(e, damage) {
     if (e.hp <= 0) return;
     e.hp -= damage;
@@ -873,12 +889,7 @@ export function advance(s, input, ctx) {
         dist(e, p) <= weapon.reach &&
         (s.tool === "scythe" || Math.cos(face(p, e) - p.yaw) > -0.25)
       ) {
-        hit(
-          e,
-          weapon.damage +
-            (s.tool === "axe" && s.tempered ? 3 : 0) +
-            (s.voyage?.crop === 3 && s.apples >= 2 ? 1 : 0),
-        );
+        hit(e, power);
         if (e.kind !== "king") {
           e.x += Math.sin(p.yaw) * 0.36;
           e.z += Math.cos(p.yaw) * 0.36;
@@ -904,7 +915,7 @@ export function advance(s, input, ctx) {
       shoot(
         b,
         linked ? 11 : 9,
-        linked ? 5 : 3,
+        (linked ? 5 : 3) + (s.rune ?? 0),
         s.voyage?.roles.includes(5) ? 0.8 : 1,
       );
     }
@@ -985,7 +996,8 @@ export function advance(s, input, ctx) {
         ) {
           const bite =
             victim === p && isOutside(p, field) ? e.damage * 2 : e.damage;
-          victim.hp = Math.max(0, victim.hp - bite);
+          const armor = victim === h && s.endless ? (s.brace ?? 0) * .1 : 0;
+          victim.hp = Math.max(0, victim.hp - bite * (1 - armor));
           victim.hurt = 0.4;
           if (victim.kind === "barricade") hit(e, 4);
           emit("hurt", victim);

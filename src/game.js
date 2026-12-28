@@ -1,3 +1,5 @@
+import { clockOperations, mineHost } from "./orchard/clock.js";
+import { useClock } from "./orchard/descent.js";
 import { watchOperations } from "./orchard/watch.js";
 import { ledgerOperations } from "./orchard/ledger.js";
 import { presentationOperations } from "./orchard/presentation.js";
@@ -88,23 +90,27 @@ export async function createOrchardGame({
       [sim],
       [
         ...watchOperations,
+        ...clockOperations,
         ...ledgerOperations,
         ...presentationOperations,
         ...(studio ? (studio.operations ?? [studio.operation]) : []),
       ],
     ),
     n = e.n;
-  const [doc, brief, ledgerDoc, watchDoc, presentationDoc] = await Promise.all([
+  const [doc, brief, ledgerDoc, watchDoc, presentationDoc, threshold, clock, forge, ...scenes] = await Promise.all([
     source("collection.nexus"),
     source("brief.json"),
     source("ledger.nexus"),
     source("watch.nexus"),
     source("presentation.nexus"),
+    ...["farmhouse","clock","rewards","dungeon","chambers","encounters"].map(name=>source(name+".nexus")),
   ]);
   const product = await produce(e, doc, brief, verify),
     legacy = product.estate;
-  for (const definition of [ledgerDoc, presentationDoc, watchDoc]) {
+  for (const definition of [ledgerDoc, presentationDoc, watchDoc, threshold, clock, forge]) {
     const inputs = { brief };
+    if (definition === threshold) inputs.watch = product.watch;
+    if (definition === clock) inputs.threshold = product.threshold;
     const check = n.sequence.lint(definition, { inputs });
     if (!check.ok) throw Error(JSON.stringify(check.diagnostics));
     const result = await n.sequence.run(definition, inputs, { record: true });
@@ -116,6 +122,9 @@ export async function createOrchardGame({
       throw Error(definition.id + " receipt mismatch");
     Object.assign(product, result.outputs);
   }
+  Object.assign(product.watch, {clock:product.clock, forge:product.forge});
+  const mine = mineHost(n, scenes, verify);
+  product.verifyFloor = request => mine.produce(request,true);
   let history = null,
     travelled = 0;
   let field = legacy,
@@ -304,6 +313,7 @@ export async function createOrchardGame({
     }
   };
   ctx = {
+    mine,
     emit,
     field,
     watch: product.watch,
@@ -314,6 +324,7 @@ export async function createOrchardGame({
     history = null;
     travelled = 0;
     e.world.setResource(Run, s);
+    mine.prepare(s);
     route = screen;
     acc = 0;
     input = {};
@@ -382,6 +393,9 @@ export async function createOrchardGame({
   function act(action, arg) {
     bufferedAttack = bufferedPick = false;
     const s = state();
+    if (s.dive && route !== "entry" &&
+        (["page","event","dusk","trade","equip"].includes(action) ||
+        (menus.includes(action) && !["ledger","interrupt"].includes(action)))) return false;
     if (
       action === "page" &&
       menus.includes(route) &&
@@ -554,7 +568,9 @@ export async function createOrchardGame({
       groups[route] &&
       available(s, route).includes(arg)
     ) {
+      if (!currentPlot()) return false;
       const ok = trade(s, arg, ctx.limits, field, emit, product.watch);
+      if (ok && arg === "clock") mine.prepare(s);
       if (ok) {
         if (
           route === "construction" &&
@@ -571,6 +587,14 @@ export async function createOrchardGame({
       return true;
     }
     if (route !== "active-session") return false;
+    if (["descend","extract","deeper"].includes(action)) {
+      if (!currentPlot() || !useClock(s,action,ctx)) return false;
+      history = null;
+      acc = travelled = 0;
+      mine.prepare(s);
+      save();
+      return true;
+    }
     if (menus.includes(action)) {
       route = action;
       acc = 0;
@@ -609,17 +633,21 @@ export async function createOrchardGame({
     acc += clamp(delta, 0, 0.25);
     while (acc + 1e-10 >= STEP && route === "active-session") {
       const s = state(),
-        old = s.phase;
+        old = s.phase,
+        room = s.dive?.room,
+        cleared = s.dive?.cleared.length;
       if (studio) history = capturePoses(s, history);
       const beforeX = s.player.x,
         beforeZ = s.player.z;
       e.tick(STEP);
-      if (fx && !s.ended) {
+      const crossed = room !== s.dive?.room;
+      if (crossed) { history = null; travelled = 0; }
+      if (fx && !s.ended && !crossed) {
         travelled += Math.hypot(s.player.x - beforeX, s.player.z - beforeZ);
         if (travelled >= product.strides.step) {
           travelled %= product.strides.step;
           emit(
-            footing(s, s.player) < 1 || (s.day > 1 && field.biome === "river")
+            footing(s, s.player) < 1 || (!s.dive && s.day > 1 && field.biome === "river")
               ? "splash"
               : "step",
             s.player,
@@ -659,7 +687,11 @@ export async function createOrchardGame({
             ),
           );
         } catch {}
-      } else if (old !== s.phase || s.frame % 300 === 0) save();
+      } else {
+        if (old !== s.phase) mine.prepare(s);
+        if (old !== s.phase || crossed || cleared !== s.dive?.cleared.length ||
+            (s.dive ? s.dive.ticks % 120 === 0 : s.frame % 300 === 0)) save();
+      }
     }
   }
   function snapshot() {

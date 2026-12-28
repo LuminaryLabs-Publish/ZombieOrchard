@@ -1,0 +1,25 @@
+{
+  "id": "orchard-clock",
+  "version": "1",
+  "inputs": {
+    "brief": "object",
+    "threshold": "object"
+  },
+  "steps": [
+    {
+      "id": "clock",
+      "use": "orchard.wind-clock",
+      "version": "1",
+      "bind": {
+        "brief": "input.brief",
+        "threshold": "input.threshold"
+      }
+    }
+  ],
+  "outputs": {
+    "clock": "object"
+  },
+  "publish": {
+    "clock": "clock.clock"
+  }
+}

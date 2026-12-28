@@ -1,0 +1,25 @@
+{
+  "id": "orchard-farmhouse",
+  "version": "1",
+  "inputs": {
+    "brief": "object",
+    "watch": "object"
+  },
+  "steps": [
+    {
+      "id": "farmhouse",
+      "use": "orchard.threshold",
+      "version": "1",
+      "bind": {
+        "brief": "input.brief",
+        "watch": "input.watch"
+      }
+    }
+  ],
+  "outputs": {
+    "threshold": "object"
+  },
+  "publish": {
+    "threshold": "farmhouse.threshold"
+  }
+}

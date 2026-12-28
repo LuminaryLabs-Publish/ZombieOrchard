@@ -1532,6 +1532,142 @@ meter:last-child::-webkit-meter-optimum-value {
 .seed-stock span:not(.found) svg {
   color: #694229;
 }
+.mine-stock,
+.finds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.mine-stock {
+  flex-wrap: wrap;
+  column-gap: 1.25em;
+  font-size: 0.9rem;
+  color: var(--pine);
+}
+.mine-stock .finds,
+.mine-stock .finds svg {
+  color: var(--red);
+}
+.finds {
+  white-space: nowrap;
+}
+.finds svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.finds svg + svg {
+  margin-left: 0.4em;
+}
+.item[data-act="trade-clock"] > svg {
+  width: 1.9em;
+  height: 1.9em;
+  stroke-width: 1.5;
+  color: var(--red);
+}
+.underground .depth-survey {
+  grid-template-columns: minmax(0, 1fr) minmax(185px, 35%);
+}
+.underground .book .section-title {
+  font-size: clamp(17px, 5vw, 25px);
+  letter-spacing: 0.025em;
+}
+.underground .passages {
+  display: grid;
+  width: 100%;
+  gap: 4px 1em;
+  padding: 5px 0;
+  border-block: 1px dashed var(--line);
+}
+.book .depth-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.underground #context {
+  bottom: max(24px, env(safe-area-inset-bottom));
+}
+.underground #health {
+  padding-block: 9px;
+}
+.underground #stock {
+  top: max(73px, calc(env(safe-area-inset-top) + 59px));
+}
+@media (pointer: coarse), (max-width: 700px) {
+  #context kbd {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .underground #stock {
+    top: max(123px, calc(env(safe-area-inset-top) + 109px));
+  }
+}
+@media (orientation: portrait) {
+  .underground .depth-survey .survey {
+    max-height: min(36vh, 340px);
+  }
+  .underground .passages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .underground #context {
+    bottom: max(4%, env(safe-area-inset-bottom));
+    flex-direction: column;
+  }
+  .underground #context .task {
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .underground .book .page:has(.survey-page) {
+    grid-template-columns: 46% 1fr;
+  }
+  .underground .book .section-title {
+    font-size: 18px;
+  }
+  .underground .survey-page .fold {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .underground .passages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 9px;
+  }
+  .underground .depth-foot {
+    grid-column: 1 / -1;
+    font-size: 13px;
+  }
+  .underground #stock {
+    top: max(60px, calc(env(safe-area-inset-top) + 54px));
+    max-width: none;
+    font-size: 11px;
+  }
+  .underground #prompt {
+    transform: none;
+    top: max(92px, calc(env(safe-area-inset-top) + 86px));
+    left: max(2%, env(safe-area-inset-left));
+    max-width: min(20%, 140px);
+    padding-inline: 5px;
+  }
+  .underground #context {
+    bottom: max(4px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 485px) and (orientation: landscape) {
+  .underground #context .task {
+    padding-inline: 5px;
+  }
+  .underground #prompt {
+    max-width: 25%;
+  }
+}
 @media (max-width: 550px) {
   .book .locals div {
     flex-direction: column;

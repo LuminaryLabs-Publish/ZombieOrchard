@@ -205,6 +205,11 @@
       ]
     }
   },
+  "mountain": {
+    "door": "porch", "radius": 3, "price": 250, "usesPerDay": 1,
+    "recoveryHealth": 25,
+    "forge": { "temperdeep": 5, "brace": 5, "rune": 1 }
+  },
   "ward": { "price": 75, "nights": 3, "unprotectedNights": 1 },
   "watch": {
     "revision": "mountain-1",

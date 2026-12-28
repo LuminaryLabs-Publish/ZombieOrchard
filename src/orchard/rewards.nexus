@@ -1,0 +1,23 @@
+{
+  "id": "orchard-rewards",
+  "version": "1",
+  "inputs": {
+    "brief": "object"
+  },
+  "steps": [
+    {
+      "id": "rewards",
+      "use": "orchard.deep-forge",
+      "version": "1",
+      "bind": {
+        "brief": "input.brief"
+      }
+    }
+  ],
+  "outputs": {
+    "forge": "object"
+  },
+  "publish": {
+    "forge": "rewards.forge"
+  }
+}

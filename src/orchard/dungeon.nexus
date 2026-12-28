@@ -1,0 +1,15 @@
+{
+  "id": "orchard-dungeon",
+  "version": "1",
+  "inputs": { "request": "object" },
+  "steps": [
+    {
+      "id": "survey",
+      "use": "orchard.excavate",
+      "version": "1",
+      "bind": { "request": "input.request" }
+    }
+  ],
+  "outputs": { "layout": "object" },
+  "publish": { "layout": "survey.layout" }
+}

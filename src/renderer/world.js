@@ -1,3 +1,4 @@
+import { cavern, makePorchClock } from "./cavern.js";
 import { eventAnchor, groundHeight } from "../orchard/land.js";
 import { footing } from "../orchard/rules.js";
 import { veil, fadeLeaves } from "./atmosphere.js";
@@ -58,7 +59,8 @@ export function createWorld(canvas, game, studio, clock) {
     action = "",
     until = 0;
   const tint = new T.Color();
-  const height = (x, z) => groundHeight(estate, x, z, sample);
+  let vault, porchClock;
+  const height = (x, z) => sample?.dive ? 0 : groundHeight(estate, x, z, sample);
   const horizon = sky(night, clock);
   scene.add(horizon);
   scene.fog = new T.FogExp2(0xffba77, 0.037);
@@ -402,6 +404,10 @@ export function createWorld(canvas, game, studio, clock) {
     return item;
   }
   function updateRun(s, dt, reset) {
+    // Keep surface props and crew in the saved Run. Only actors participating
+    // in the active room are projected into its local coordinate system.
+    if (s.dive)
+      s = { ...s, hands: [], built: [], fruit: [], bolts: [], itinerary: [], fire: false };
     let shadowCount = 0;
     for (const v of [
       s.player,
@@ -481,9 +487,9 @@ export function createWorld(canvas, game, studio, clock) {
       return o;
     }
     body("keeper", "keeper", p, s.hero ?? 0);
-    const task = opportunity(s);
+    const task = s.dive ? null : opportunity(s);
     eventLight.intensity = 0;
-    if (estate.homestead) {
+    if (estate.homestead && !s.dive) {
       // A basket changes from full to empty when the keeper takes the
       // supplies. Keep the same position at dusk and after save recovery.
       for (const [i, site] of estate.homestead.forage.entries()) {
@@ -702,6 +708,7 @@ export function createWorld(canvas, game, studio, clock) {
     flash.count = count;
     flash.instanceMatrix.needsUpdate = true;
     if (flash.instanceColor) flash.instanceColor.needsUpdate = true;
+    if (s.dive) return;
     const decay = 1 - Math.exp(-product.focus.canopyFade * dt);
     for (const tr of trees) {
       const v = tr.p,
@@ -783,14 +790,19 @@ export function createWorld(canvas, game, studio, clock) {
       isTitle =
         ["entry", "run-setup", "session-select"].includes(game.route) ||
         (["preferences", "journal"].includes(game.route) && lastTitle);
-    const transition = lastTitle !== isTitle;
+    const below = !isTitle && !!s.dive;
+    const transition = lastTitle !== isTitle || below !== !!vault;
     const changedRoute = game.route !== lastRoute;
     lastRoute = game.route;
     if (transition) {
       until = 0;
       action = "";
     }
-    if (!opts.reduced) t += dt;
+    // The surface clock is suspended in the mountain. Animate combat from
+    // elapsed play time even with environmental motion switched off.
+    if (below) {
+      if (game.route === "active-session") t += dt;
+    } else if (!opts.reduced) t += dt;
     else if (game.route === "active-session") t = s.frame / 30;
     clock.value = opts.reduced ? 0 : t;
     frames++;
@@ -840,6 +852,33 @@ export function createWorld(canvas, game, studio, clock) {
       focus.set(p.x, 0, p.z);
       lastTitle = isTitle;
     }
+    if (below) {
+      if (!vault) {
+        vault = cavern(softMap);
+        vault.scene.add(actorLayer);
+      }
+      const reset = transition || changedRoute || resized;
+      const entered = vault.draw(s, dt, opts, w, h, reset, signal.zoom, t);
+      if (entered) {
+        until = 0;
+        for (const f of fallen) remove(f.model);
+        fallen.length = 0;
+      }
+      focus.copy(vault.focus);
+      shower.visible = false;
+      updateRun(s, dt, reset || entered);
+      renderer.render(vault.scene, vault.camera);
+      if (frames % 180 === 0)
+        game.metrics({ frames, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles });
+      return;
+    }
+    if (vault) {
+      scene.add(actorLayer);
+      vault.dispose();
+      vault = null;
+      for (const f of fallen) remove(f.model);
+      fallen.length = 0;
+    }
     const dark = isTitle
       ? 0.22
       : s.phase === "night"
@@ -888,6 +927,15 @@ export function createWorld(canvas, game, studio, clock) {
     // Avoid extra point lights for the threshold or paid watch.
     const protect = !isTitle && estate.homestead && s.endless;
     const home = protect ? estate.homestead.porch : null;
+    if (porchClock) porchClock.body.visible = false;
+    if (home && s.clock) {
+      if (!porchClock) {
+        porchClock = makePorchClock();
+        scene.add(porchClock.body);
+      }
+      porchClock.body.visible = true;
+      porchClock.update(s, home.x, height(home.x,home.z), home.z);
+    }
     const lampColor = !home ? 0xffac38 : s.ward > 0 ? 0x78f9de :
       s.heart.hurt > 0 || s.heart.hp < 30 ? 0xff5733 : 0xffac38;
     for (const light of houseLamps) {
@@ -977,7 +1025,7 @@ export function createWorld(canvas, game, studio, clock) {
   return {
     draw,
     project(x, y, z) {
-      const a = vec.set(x, y, z).project(cam);
+      const a = vec.set(x, y, z).project(vault?.camera ?? cam);
       return [((1 + a.x) * W) / 2, ((1 - a.y) * H) / 2];
     },
     stats: () => ({
@@ -990,7 +1038,7 @@ export function createWorld(canvas, game, studio, clock) {
         focusX: focus.x,
         focusZ: focus.z,
         clock: t,
-        canopies: trees.filter((v) => v.fade > 0.1).length,
+        canopies: vault ? 0 : trees.filter((v) => v.fade > 0.1).length,
         particles: actorLayer.visible ? flash.count : 0,
         visibleFruit: actorLayer.visible ? pickupRing.count : 0,
       },

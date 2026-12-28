@@ -32,6 +32,20 @@ Buy a **three-night ward** in the Market during the day for **75 coins**. It shi
 
 Older layouts retain their original five-night campaign. Start a new orchard to use the mountain trails on those plots. Practice runs do not offer the endless watch.
 
+## Wind the Mountain Clock
+
+Choose **Stay** after Night 5. Buy the **Mountain Clock** once for **250 coins** in the daytime Market. It stays on this plot for the rest of the watch. Walk up the north road to the clock over the farmhouse door and press **F** or tap **Enter mountain**. You get one trip per day. The watch resumes with exactly the daylight and ward coverage you left. A ward cannot protect you below ground.
+
+Walk through an open doorway to choose your route. Press **L** to read the map. Avoid glowing traps and step out of the king’s marked strike. Take a detour for ore or a healing spring. Clear the room to unlock its exits, then **X** or **Extract** banks your haul. Defeat the king to claim a relic and unlock **F** or **Deeper**. Taking the stairs risks everything carried from earlier floors. Falling returns you to the porch with at most 25 health and costs the whole trip’s unbanked loot.
+
+Spend your finds in the Market before dusk. Each upgrade has three ranks.
+
+| Upgrade | Per rank | Effect |
+|---|---|---|
+| Hone the blade | 5 ore | +1 weapon damage on the farm and underground |
+| Brace the porch | 5 ore | 10% less damage to the farmhouse |
+| Etch tower bolts | 1 relic | +1 bolt tower damage |
+
 ## Rebuild the valley
 
 From day two onward, follow the gold marker for a rescue, flooded ford, diseased tree, cider press, frost or ruined mill. Tasks cost supplies. The press gives free heals but draws runners. Cutting a diseased tree takes fewer resources than treating it and changes that night’s wave.
@@ -84,6 +98,24 @@ node tests/gates.mjs 50000 --all-sites
 node tests/watch-stress.mjs
 EVIDENCE="$ORCHARD_FIXTURES/house" python tests/homestead-browser.py
 EVIDENCE="$ORCHARD_FIXTURES/ward" python tests/ward-browser.py
+```
+
+## Mountain Clock checks
+
+[Five reviews, detailed test results and gameplay captures](.agent/production/mountain-clock/)
+
+The six new Nexus 0.0.7 Sequences share the existing watch. [Farmhouse](src/orchard/farmhouse.nexus) supplies the entrance for [Clock](src/orchard/clock.nexus). [Dungeon](src/orchard/dungeon.nexus), [Chambers](src/orchard/chambers.nexus) and [Encounters](src/orchard/encounters.nexus) build connected floors from farm, seed, day and depth. [Rewards](src/orchard/rewards.nexus) prices the forge. Change terms in the [brief](src/orchard/brief.json). The simulation, map and renderer share one generated floor. Loading a save regenerates and checks its geometry.
+
+Run from the repository root. The first two tests write earned saves to an isolated folder. The valley check forks each victory, earns the clock, descends, reloads, banks loot and defends the next night. The larger sweep uses controlled starts and includes intentional defeats.
+
+```sh
+npm run build
+export ORCHARD_FIXTURES="$(mktemp -d)"
+node tests/watch-release.mjs
+node tests/journey.mjs
+node tests/clock-valley.mjs
+npm run check:depths
+EVIDENCE="$ORCHARD_FIXTURES/mountain" QUALITY=high python tests/mountain-browser.py
 ```
 
 The late-wave stress check uses controlled states on all 18 farms. The campaign and watch tests play through the victory handoff, the renewal gap and defeat. Pressure checks through Night 10,000 evaluate the wave formula only.

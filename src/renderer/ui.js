@@ -1,7 +1,10 @@
 import { paper, seedPacket } from "./print.js";
 import { margin, pursuer } from "./margins.js";
 import { basketLabel, localMap, miniMap } from "./cartography.js";
+import { depthMap, pocketDepth } from "./dive-map.js";
 import { canBuyWard } from "../orchard/watch.js";
+import { improvements } from "../orchard/clock.js";
+import { canUseClock } from "../orchard/descent.js";
 import { isOutside } from "../orchard/gates.js";
 import { departureNotes, journal } from "./journal.js";
 import {
@@ -21,6 +24,10 @@ import {
   clamp,
 } from "../orchard/rules.js";
 const paths = {
+  clock: "M9 2H15M12 2V5M20 13.5A8 8 0 1 1 4 13.5A8 8 0 1 1 20 13.5M12 9V14L15 16M18 7L20 5",
+  stairs: "M2 5H7V10H12V15H17V20H22M15 4L21 10M21 4V10H15",
+  ore: "M3 10L9 3L18 6L21 16L13 21L5 18ZM9 3L13 11L5 18M13 11L18 6M13 11L13 21",
+  relic: "M12 2L21 10L12 22L3 10ZM12 7L16 11L12 16L8 11Z",
   map: "M2 5L9 3L15 5L22 3V19L15 21L9 19L2 21ZM9 3V19M15 5V21",
   house: "M2 12L12 3L22 12M5 10V21H19V10M10 21V14H14V21",
   ward: "M12 2Q16 5 21 5V11Q20 18 12 22Q4 18 3 11V5Q8 5 12 2Z",
@@ -77,14 +84,32 @@ const resources = (s) =>
     .join("");
 const slots = [1, 2, 3];
 const season = (s) =>
+  s.dive ? "Day " + s.day + " · Depth " + s.dive.floor.depth :
   s.ended === "won" ? "Victory · Stay or return" : s.phase + " " + s.day + (s.endless ? " · Endless" : " / 5");
 const wardText = (s) =>
   "Ward · " + s.ward + (s.ward === 1 ? " night left" : " nights left");
-function fieldCue(s, estate, secs, king, watch) {
+function mountainAction(s, watch) {
+  if (!s.clock) return "";
+  if (!s.dive) return canUseClock(s, "descend", watch) ? "descend" : "";
+  if (canUseClock(s, "deeper", watch)) return "deeper";
+  return canUseClock(s, "extract", watch) ? "extract" : "";
+}
+function findRow(ore, relics) {
+  return '<span class="finds">' + icon("ore") + ore + " ore " +
+    icon("relic") + relics + (relics === 1 ? " relic" : " relics") + "</span>";
+}
+function caveCue(s, king, action) {
+  const d = s.dive, room = d.floor.rooms[d.room];
+  if (king) return "King · " + Math.ceil(king.hp) + " HP · Dodge the slam";
+  if (s.pests.length) return s.pests.length + " left · Clear the room";
+  if (action === "deeper") return "Bank your finds or risk another floor";
+  return room.name + " · Walk through a door";
+}
+function fieldCue(s, estate, secs, king, watch, action) {
   const house = estate.homestead;
   if (!house) return "";
   const p = s.player,
-    porch = Math.hypot(p.x - house.porch.x, p.z - house.porch.z) < 3,
+    porch = Math.hypot(p.x - house.porch.x, p.z - house.porch.z) <= 3,
     outside = isOutside(p, estate);
   if (s.phase === "night") {
     if (outside && !s.ward) return "Frenzy outside · Run back through the gate";
@@ -94,12 +119,17 @@ function fieldCue(s, estate, secs, king, watch) {
     if (s.endless) return "Defend the farmhouse · North";
     return "";
   }
+  if (action === "descend") return "Mountain Clock · One trip today";
   if (secs < 10) {
     if (outside) return "Get inside before dusk";
     if (s.endless) return porch ? "Hold the porch" : "Guard the farmhouse · North";
     return "";
   }
   if (s.wardRest && secs > 25) return "Ward faded · Guard the farmhouse tonight";
+  if (s.endless && secs > 15) {
+    if (s.clock && s.clockDay !== s.day) return "Clock ready · North porch";
+    if (!s.clock && s.money >= watch.clock.price) return "Market · Mountain Clock available";
+  }
   if (porch) {
     if (!s.endless) return s.practice ? "" : "Farmhouse · Stay after night five";
     return s.heart.hp < 100
@@ -146,6 +176,7 @@ export function createUI(game, world, mix) {
     lastWarning = "",
     lastContext = "";
   let prev = "",
+    underground = false,
     mode = "standard",
     plot = 1,
     tab = 0,
@@ -178,6 +209,11 @@ export function createUI(game, world, mix) {
   const back = () => btn("back", "Back", "back", "plain");
   function menu(s, r) {
     if (r === "journal") return journal(game, tab, btn, back);
+    if (s.dive && r === "ledger")
+      return '<section class="panel book"><header><h2>Mountain ledger</h2>' +
+        btn("back", "Close", "close", "plain") +
+        '</header><article class="page" tabindex="0" aria-label="Underground map">' +
+        depthMap(s) + "</article>" + margin + "</section>";
     const leaf = (body) => {
       const menu = pages
         .map(({ route, title, icon, key }) =>
@@ -349,7 +385,7 @@ export function createUI(game, world, mix) {
           "</p>" +
           btn("back", "Resume", "play", "primary") +
           btn("save", "Save game", "saves") +
-          btn("journal", "The valley", "book") +
+          (s.dive ? "" : btn("journal", "The valley", "book")) +
           btn("settings", "Settings", "settings") +
           btn("title", "Return to title", "back"),
         (s.voyage ? town(s.voyage.site) + " · " : "") +
@@ -403,6 +439,13 @@ export function createUI(game, world, mix) {
     if (r === "knowledge")
       return leaf(
         '<h3 class="section-title">Field guide</h3>' +
+          (s.endless ? '<p>' + icon("clock") +
+            " <b>Mountain Clock</b> Buy it once for " + game.product.watch.clock.price +
+            " coins in the Market. Stand by the north door by day and press F to enter. Time above stops. Your ward stays on the farm.</p><p>" +
+            icon("stairs") +
+            " <b>Below the orchard</b> Fight to open doors. L shows the paths. Clear a room and extract with X to bank your finds, or defeat the king and take the stairs down with F. If you fall, you lose everything from this trip.</p><p>" +
+            icon("ore") +
+            " <b>At the forge</b> Spend ore on your blade or the porch and relics on your towers in the Market. Each has three levels. Survive the night to wind the clock again.</p>" : "") +
           "<p>" +
           icon("map") +
           " <b>Find your way</b> Press L for the map. Open a tab to pause. Escape closes the ledger.</p>" +
@@ -452,11 +495,13 @@ export function createUI(game, world, mix) {
           const [label, desc, cost] = offer(id, game.product.watch),
             repair = s.endless && id === "repair",
             owned = s.owned.includes(id),
+            upgrade = improvements[id],
             can = Object.entries(cost).every(([k, v]) => s[k] >= v);
           return btn(
             "trade-" + id,
             "<span>" +
               (repair ? "Repair the farmhouse" : label) +
+              (upgrade ? " · " + s[upgrade] + "/3" : "") +
               "<em>" +
               (repair ? "Recover 30 farmhouse health." : desc) +
               "</em></span><b>" +
@@ -465,10 +510,10 @@ export function createUI(game, world, mix) {
                 : id === "heal" && s.cider
                   ? "Free cider"
                   : Object.entries(cost)
-                      .map(([k, v]) => v + " " + (k === "money" ? "coins" : k))
+                      .map(([k, v]) => v + " " + (k === "money" ? "coins" : k === "relics" && v === 1 ? "relic" : k))
                       .join(" · ")) +
               "</b>",
-            "",
+            id === "clock" ? "clock" : "",
             "item",
             owned || (!can && !(id === "heal" && s.cider)) ? "disabled" : "",
           );
@@ -490,9 +535,19 @@ export function createUI(game, world, mix) {
       return leaf(
         '<div class="resources">' +
           resources(s) +
-          "</div><p>" +
+          "</div>" +
+          (s.clock && (r === "exchange" || r === "inventory")
+            ? '<div class="mine-stock">' + findRow(s.ore, s.relics) +
+              '<span>' + (s.clockDay === s.day || s.phase === "night" ? "Winds at dawn" : "Clock ready · North porch") +
+              "</span></div>"
+            : "") +
+          "<p>" +
           intro +
           "</p>" +
+          (s.clock && r === "inventory"
+            ? "<p><b>Mountain Clock</b> · Best depth " + s.bestDepth +
+              "<br>Blade +" + s.blade + " · Porch +" + s.brace + " · Towers +" + s.rune + "</p>"
+            : "") +
           gear +
           shop +
           '<div class="feedback" role="status">' +
@@ -515,12 +570,13 @@ export function createUI(game, world, mix) {
         "<span>Ledger</span><kbd>L</kbd>",
         "book",
         "",
-        'aria-label="Orchard ledger" aria-keyshortcuts="L"',
+        'aria-label="' + (underground ? "Mountain" : "Orchard") + ' ledger" aria-keyshortcuts="L"',
       ) +
       btn("interrupt", "", "pause", "square", 'aria-label="Pause"') +
       '</div></div><div id="prompt"></div><div id="context"></div><div id="stock" class="resources" hidden></div>' +
       (opts.miniMap
-        ? '<canvas id="map" width="260" height="202" aria-label="Orchard map"></canvas>'
+        ? '<canvas id="map" width="260" height="202" aria-label="' +
+          (underground ? "Chamber map" : "Orchard map") + '"></canvas>'
         : "") +
       '<div id="flags"></div><div id="warning" aria-hidden="true"></div><div id="rush">' +
       btn(
@@ -531,11 +587,14 @@ export function createUI(game, world, mix) {
         'aria-label="Call dusk" title="Call dusk (N)"',
       ) +
       '</div><div id="stick"><i></i></div><div id="touch">' +
-      [
+      (underground ? [
+        ["run", "play"],
+        ["attack", "sword"],
+      ] : [
         ["collect", "apple"],
         ["run", "play"],
         ["attack", "sword"],
-      ]
+      ])
         .map(([a, i]) => btn("hold-" + a, "", i, "", 'aria-label="' + a + '"'))
         .join("") +
       btn("heal", "", "heart", "", 'aria-label="Drink cider"') +
@@ -548,19 +607,22 @@ export function createUI(game, world, mix) {
     const r = game.route,
       s = game.view(),
       active = r === "active-session";
-    if (r !== prev || dirty) {
+    const transition = underground !== !!s.dive;
+    if (r !== prev || dirty || transition) {
+      underground = !!s.dive;
       const focus = document.activeElement?.dataset?.act,
         scroll =
           (root.querySelector(".page") || root.querySelector(".panel"))
             ?.scrollTop || 0;
       document.body.className =
         r +
+        (underground ? " underground" : "") +
         (opts.reduced ? " reduced" : "") +
         (opts.contrast ? " contrast" : "");
       root.innerHTML = active ? hud() : menu(s, r);
       notice.textContent = "";
       live = "";
-      if (prev !== r) clear();
+      if (prev !== r || transition) clear();
       maps.open();
       if (active) {
         mapFrame = -1;
@@ -607,11 +669,22 @@ export function createUI(game, world, mix) {
       secs = Math.ceil(s.left),
       count = s.remaining + s.pests.length,
       king = s.pests.find((a) => a.kind === "king");
-    const cue = fieldCue(s, game.product.estate, secs, king, game.product.watch),
-      o = opportunity(s),
+    const dive = s.dive,
+      action = mountainAction(s, game.product.watch),
+      deeper = action === "deeper",
+      hazard = dive && (king?.mark ? "Slam · Dodge the circle" :
+        dive.floor.rooms[dive.room].traps.length && dive.ticks % 90 >= 36 ? "Traps · Step clear" : ""),
+      cue = dive ? caveCue(s, king, action) : fieldCue(s, game.product.estate, secs, king, game.product.watch, action),
+      o = !dive && opportunity(s),
       open = o && !o.done,
       near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
     const key = [
+      dive?.room,
+      dive?.floor.depth,
+      dive?.ore,
+      dive?.relics,
+      action,
+      hazard,
       near,
       open,
       s.cider,
@@ -642,7 +715,7 @@ export function createUI(game, world, mix) {
       el("health").innerHTML =
         [
           ["Keeper", p.hp],
-          [s.endless ? "Home" : "Heart", s.heart.hp],
+          ...(dive ? [] : [[s.endless ? "Home" : "Heart", s.heart.hp]]),
         ]
           .map(
             ([label, val]) =>
@@ -660,8 +733,10 @@ export function createUI(game, world, mix) {
         '<meter aria-label="Stamina" min="0" max="100" value="' +
         p.stamina +
         '"></meter>';
-      el("phase").innerHTML =
-        icon(day ? "sun" : "moon") +
+      el("phase").innerHTML = dive
+        ? icon("clock") + "<div>Depth " + dive.floor.depth +
+          "<small>" + secs + "s frozen</small></div>"
+        : icon(day ? "sun" : "moon") +
         "<div>" +
         (day ? "Day " : "Night ") +
         s.day +
@@ -673,13 +748,16 @@ export function createUI(game, world, mix) {
         "<small>" +
         (day ? secs + "s to dusk" : count + " remaining") +
         "</small></div>";
-      if (priorStock !== stock(s)) {
+      if (dive) {
+        el("stock").hidden = false;
+        el("stock").innerHTML = findRow(dive.ore, dive.relics);
+      } else if (priorStock !== stock(s)) {
         priorStock = stock(s);
         stockUntil = s.frame + 45;
         el("stock").hidden = false;
         el("stock").innerHTML = resources(s);
       }
-      el("rush").hidden = !day;
+      el("rush").hidden = !day || !!dive;
       const eventBtn = (k) => {
         const [cost, name] = choices[k];
         const req = Object.entries(cost)
@@ -693,16 +771,24 @@ export function createUI(game, world, mix) {
           Object.entries(cost).some(([a, n]) => s[a] < n) ? "disabled" : "",
         );
       };
-      const context = near
-        ? eventBtn(o.kind) + (o.kind === "rot" ? eventBtn("cut") : "")
-        : "";
+      const task = (action, label, glyph, shortcut, extra = "") =>
+        btn(action, label + "<kbd>" + shortcut + "</kbd>", glyph, "task",
+          'aria-keyshortcuts="' + shortcut + extra + '"');
+      const context = action === "descend"
+        ? task("descend", "Enter mountain", "clock", "F")
+        : action
+          ? (deeper ? task("deeper", "Deeper", "stairs", "F") : "") +
+            task("extract", "Extract", "house", deeper ? "X" : "F", deeper ? "" : " X")
+          : near
+            ? eventBtn(o.kind) + (o.kind === "rot" ? eventBtn("cut") : "")
+            : "";
       if (context !== lastContext) {
         el("context").innerHTML = context;
         lastContext = context;
       }
-      el("context").hidden = !near;
-      el("prompt").textContent = s.note
-        ? s.message
+      el("context").hidden = !context;
+      el("prompt").textContent = hazard || s.note
+        ? hazard || s.message
         : cue || (day
           ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
             ? town(s.voyage.site) + " · Daybreak"
@@ -744,11 +830,13 @@ export function createUI(game, world, mix) {
               (s.day === 1 && s.voyage
                 ? " · " + ["East", "South", "West", "North"][s.gate] + " gate"
                 : ""));
-      notice.textContent = s.note ? s.message : "";
+      notice.textContent = hazard || (s.note ? s.message : "");
     }
-    if (opts.miniMap && mapFrame !== s.frame) {
-      miniMap(el("map"), game.product.estate, s, roster.atlas);
-      mapFrame = s.frame;
+    const mapKey = dive ? dive.floor.depth + "/" + dive.room : s.frame;
+    if (opts.miniMap && mapFrame !== mapKey) {
+      if (dive) pocketDepth(el("map"), dive);
+      else miniMap(el("map"), game.product.estate, s, roster.atlas);
+      mapFrame = mapKey;
     }
     // Project danger through the same camera as the scene. Keep a single bearing
     // outside the center so a swarm never fills the screen with indicators.
@@ -775,7 +863,7 @@ export function createUI(game, world, mix) {
       el("warning").textContent = signal ? "▸" : "";
     }
     let flags = "";
-    for (const v of [...s.built, ...s.pests]) {
+    for (const v of dive ? s.pests : [...s.built, ...s.pests]) {
       if (v.hp >= v.max && v.kind !== "king") continue;
       const [x, y] = world.project(v.x, v.kind === "king" ? 3.2 : 2.35, v.z);
       flags +=
@@ -959,6 +1047,8 @@ export function createUI(game, world, mix) {
       }
       return;
     }
+    if (game.view().dive && (e.code === "KeyE" || (binds[e.code] &&
+        !["ledger", "interrupt", "heal"].includes(binds[e.code])))) return;
     if (
       pages.some((p) => p.route === game.route) &&
       pages.some((p) => p.route === binds[e.code])
@@ -969,8 +1059,15 @@ export function createUI(game, world, mix) {
       return;
     }
     if (game.route !== "active-session") return;
+    if (e.code === "KeyX" && !e.repeat && game.view().dive &&
+        canUseClock(game.view(), "extract", game.product.watch)) {
+      dispatch("extract");
+      return;
+    }
     if (e.code === "KeyF" && !e.repeat) {
-      dispatch("event-use");
+      const s = game.view(), action = mountainAction(s, game.product.watch);
+      if (action) dispatch(action);
+      else if (!s.dive) dispatch("event-use");
       return;
     }
     if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
