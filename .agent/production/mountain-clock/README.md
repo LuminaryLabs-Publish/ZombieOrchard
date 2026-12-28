@@ -48,3 +48,29 @@ Each review replays the original campaign and watch, the paid valley journey thr
 The [generator sweep](../../../tests/depths.mjs) checked 50,000 floors with 575,882 rooms and 50,000 reachable bosses. It recorded 274,964 local fixture relocations and 54 receipt replays. The 6,000 controlled simulations used post-victory starts across three difficulties and six strategies. There were 4,737 extractions, 1,263 defeats including 990 deliberate losses, and zero stalls. Players defended 4,908 following nights and lost 1,092. Repeating the sweep after the recovery change produced the same results.
 
 The browser used Chromium 158 with software WebGL and music disabled. Earned saves place it at selected milestones. It performs real keyboard, pointer and touch actions and verifies reload, scene changes and return to combat. The separate fixed-step runs play full campaigns. Local validation excluded audio binaries. The remote tree comparison preserves them. No physical GPU frame rate, device battery test or human balance study is claimed.
+
+## Release audits
+
+The three audits cover the [gameplay commit](https://github.com/LuminaryLabs-Publish/ZombieOrchard/commit/ec0be09ff4d4ad6abeaaa072070100f0dbbb728a). The [deployment](https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52365228268) ran the existing Node 22 tests and Pages jobs. A public browser opened the title with Play, Saves and Settings and read the [served rules](https://luminarylabs-publish.github.io/ZombieOrchard/src/orchard/brief.json). Fresh and returning gameplay used disposable sandbox profiles. No player's save was touched.
+
+Each column is a separate review of the same runtime. The [audit evidence](audits.json) contains retrieval records, suite logs, deterministic hashes and targeted controls. Each clean build used the 26 changed code, manifest and test files fetched again at the release commit, plus the unchanged inputs pinned at cef1a97. All 108 included files matched their Git blobs. The two unchanged music files were excluded from sandbox playback. No new gameplay repair was needed after P5. The extra [last tick check](timing.mjs) addresses a gap in the initial timing evidence.
+
+| Check | A1 from the player goal | A2 from a clean rebuild | A3 from the public release |
+|---|---|---|---|
+| 01 Framework | Confirmed the shared framework, strategy and tracker scope | Preserved the seven-guide route in the spine | Checked release authority and the workflow exclusion |
+| 02 Kit retrieval | Traced production and season kits to the pinned game | Verified both vendor digests and all included files | Compared the delivered tree with the protected parent |
+| 03 Engine | Verified the 0.0.7 branch pin and the porch terms | Recreated 12 Sequence documents and compared boss floor receipts | Matched the live brief with the tested watch configuration |
+| 04 Spine | Recovered the goal, first acceptance and scope | Matched the same source digest used by P5 | Inspected pass plans, corrections and subsequent retests |
+| 05 Game | Picked fruit on fresh desktop and phone profiles | Restored a paid watch and bought the clock | Preserved the original win, optional Stay and porch defense |
+| 06 Repository | Inspected the change set against cef1a97 | Rebuilt without cached generated floors | Reconfirmed single unchanged workflow and media blobs |
+| 07 Campaign | Completed 19 wins, 95 nights and year three | Repeated every paid fork including 18 boss loads | Compared all forks and exposed-night outcomes again |
+| 08 Domains | Reproduced 1,510 model variants | Checked camera sampling, terrain joins, map and touch | Rechecked clocks, rewards, damage and grouped attackers |
+| 09 Plan | Confirmed Old Orchard preceded expansion | Matched the earned route and independent site coverage | Checked risks, daily limit, legacy saves and recovery |
+| 10 Execution | Confirmed six new documents in the shipped game | Compared packaged files with sources | Verified main and its Pages job, no workflow edit |
+| 11 Integration | Tested first pickup, win, purchase and return | Replayed the low graphics browser trip and combat reload | Compared last-tick dusk against a trip-free control |
+| 12 Quality | Inspected the six themes and both graphics tiers | Rechecked phone controls, short landscape view and lifecycle | Reopened the crowd and gate evidence. Physical performance remains unmeasured |
+| 13 Five reviews | Read the P1–P5 records | Compared matching output hashes with P5 | Verified P4's corrected save path and retained P5 results |
+| 14 Deployment | Opened the published title and clock terms | Matched build inputs, entry point and runtime assets | Reconciled public terms with the release SHA and job results |
+| 15 Three audits | Logged first acceptance and remaining recovery checks | Checked A1 evidence and isolated the final daylight boundary | Reconciled all 45 decisions, including limits on audio and hardware claims |
+
+The clock does not grant extra time. In the [paired check](timing.mjs), both keepers had one tick of daylight left. One entered, waited 600 dungeon ticks, saved, reloaded and extracted. Both faced 41 attackers on the next tick, with identical scores, money, curse level, random state and the same required exposure. This longer harvest differs from the immediate 38-attacker dusk in the first route. To repeat it, set ORCHARD_FIXTURES as in the main README, run the watch release test and run `node .agent/production/mountain-clock/timing.mjs` from the project root.
