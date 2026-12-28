@@ -43,3 +43,17 @@ Use the normal pause and save controls to retry after storage pressure. Keep the
 
 Browser checks used software rendering, earned save fixtures, controlled frame time, muted music and mouse, keyboard and touch input. The portrait viewport emulates a phone. No physical device frame-rate certification, audio listening review or independent human art approval is claimed. Runtime packaging in the sandbox omitted the two unchanged music recordings. The repository tree comparison protects them.
 
+
+## Release audits
+
+[Deployed code](https://github.com/LuminaryLabs-Publish/ZombieOrchard/commit/83ad6a00db7194bc8db93243c9a00145f1f196f4) · [Pages run](https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52393483625) · [Three audit records](audits.json)
+
+Each reconstruction used an independently read Git tree and locally cached blobs matched by Git object ID. The two music files stayed on GitHub. The public site opened Play, Saves and Settings, including the new tap option. Gameplay evidence below comes from sandbox builds.
+
+| Audit | Additional evidence |
+|---|---|
+| First use | A fresh 960-pixel desktop profile picked an apple automatically. A 390-pixel touch profile picked one manually. The foothill comparison matched pass one. |
+| Compatibility | Repeated the camera suite and portrait construction and dungeon route. Restored older saves and rejected stale writes. |
+| Return and failure | Reopened 162 encounters. Compared the release input digest, repeated the 95-night campaign and tested recovery from storage failure. |
+
+The follow-up commit carries evidence only. The gameplay release remains the revision linked above.

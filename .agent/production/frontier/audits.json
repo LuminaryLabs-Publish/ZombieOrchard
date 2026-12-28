@@ -1,0 +1,227 @@
+{
+  "release": "83ad6a00db7194bc8db93243c9a00145f1f196f4",
+  "deployment": {
+    "id": 52393483625,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52393483625"
+  },
+  "audits": [
+    {
+      "audit": 1,
+      "focus": "Intent to first claim",
+      "source": {
+        "parent": "b0c90f5",
+        "candidate": "83ad6a0",
+        "verifiedFiles": 137,
+        "excluded": [
+          "src/audio/day.mp3",
+          "src/audio/night.mp3"
+        ],
+        "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+        "authored": 30
+      },
+      "digest": "c533d49da9e047d160775a2a860f2ac63a6b7f2c6c4fd1a02b5fab473cee2978",
+      "checks": {
+        "01  Framework": "Seven shared-drive guides applied to the existing campaign and its release constraints.",
+        "02  Kit retrieval": "Pinned vendor hashes checked. No engine replacement.",
+        "03  Engine knowledge": "Nexus branch 0.0.7, 30 scene documents, recorded and synchronous survey comparison.",
+        "04  Production spine": "Intent, east plot gate, five pass outcomes and release decision recorded.",
+        "05  Game definition": "East access, clear, close boundary, plant, hold to build, descend and return.",
+        "06  Repository review": "Matched all 137 local package inputs against main. Audio excluded. Workflow blob unchanged.",
+        "07  Campaign": "19 victories, 95 nights, 18 sites, all three slots matched the comparison run.",
+        "08  All domains": "Terrain, animation, physical claims, enemies, rendering, UI, saves and clock exercised. Audio listening and physical device performance remain unverified.",
+        "09  Master plan": "18 named scene goals reconciled against the original proposal. Remaining limits recorded in README.",
+        "10  Execution": "Build copied runtime exactly. Full host test suite and two campaign fixtures completed.",
+        "11  Integration": "One debit for shared boundary, hunter breach, 1000 crossings, clock return and historic slot recovery.",
+        "12  Quality": "Fresh keyboard and touch starts, 720 foothill projections, direct return to farm",
+        "13  Five reviews": "Five isolated passes present. Final package digest repeated.",
+        "14  Deployment": "GitHub Pages build and deploy succeeded for 83ad6a0. Live settings expose the new option.",
+        "15  Three audits": "Reopened all 15 steps for Intent to first claim. See review limits."
+      }
+    },
+    {
+      "audit": 2,
+      "focus": "Rebuild and resume",
+      "source": {
+        "parent": "b0c90f5",
+        "candidate": "83ad6a0",
+        "verifiedFiles": 137,
+        "excluded": [
+          "src/audio/day.mp3",
+          "src/audio/night.mp3"
+        ],
+        "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+        "authored": 30
+      },
+      "digest": "c533d49da9e047d160775a2a860f2ac63a6b7f2c6c4fd1a02b5fab473cee2978",
+      "checks": {
+        "01  Framework": "Seven shared-drive guides applied to the existing campaign and its release constraints.",
+        "02  Kit retrieval": "Pinned vendor hashes checked. No engine replacement.",
+        "03  Engine knowledge": "Nexus branch 0.0.7, 30 scene documents, recorded and synchronous survey comparison.",
+        "04  Production spine": "Intent, east plot gate, five pass outcomes and release decision recorded.",
+        "05  Game definition": "East access, clear, close boundary, plant, hold to build, descend and return.",
+        "06  Repository review": "Matched all 137 local package inputs against main. Audio excluded. Workflow blob unchanged.",
+        "07  Campaign": "19 victories, 95 nights, 18 sites, all three slots matched the comparison run.",
+        "08  All domains": "Terrain, animation, physical claims, enemies, rendering, UI, saves and clock exercised. Audio listening and physical device performance remain unverified.",
+        "09  Master plan": "18 named scene goals reconciled against the original proposal. Remaining limits recorded in README.",
+        "10  Execution": "Build copied runtime exactly. Full host test suite and two campaign fixtures completed.",
+        "11  Integration": "One debit for shared boundary, hunter breach, 1000 crossings, clock return and historic slot recovery.",
+        "12  Quality": "137 matched blobs, older save recovery, narrow viewport and 126 camera bounds",
+        "13  Five reviews": "Five isolated passes present. Final package digest repeated.",
+        "14  Deployment": "GitHub Pages build and deploy succeeded for 83ad6a0. Live settings expose the new option.",
+        "15  Three audits": "Reopened all 15 steps for Rebuild and resume. See review limits."
+      }
+    },
+    {
+      "audit": 3,
+      "focus": "Deployment and recovery",
+      "source": {
+        "parent": "b0c90f5",
+        "candidate": "83ad6a0",
+        "verifiedFiles": 137,
+        "excluded": [
+          "src/audio/day.mp3",
+          "src/audio/night.mp3"
+        ],
+        "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+        "authored": 30
+      },
+      "digest": "c533d49da9e047d160775a2a860f2ac63a6b7f2c6c4fd1a02b5fab473cee2978",
+      "checks": {
+        "01  Framework": "Seven shared-drive guides applied to the existing campaign and its release constraints.",
+        "02  Kit retrieval": "Pinned vendor hashes checked. No engine replacement.",
+        "03  Engine knowledge": "Nexus branch 0.0.7, 30 scene documents, recorded and synchronous survey comparison.",
+        "04  Production spine": "Intent, east plot gate, five pass outcomes and release decision recorded.",
+        "05  Game definition": "East access, clear, close boundary, plant, hold to build, descend and return.",
+        "06  Repository review": "Matched all 137 local package inputs against main. Audio excluded. Workflow blob unchanged.",
+        "07  Campaign": "19 victories, 95 nights, 18 sites, all three slots matched the comparison run.",
+        "08  All domains": "Terrain, animation, physical claims, enemies, rendering, UI, saves and clock exercised. Audio listening and physical device performance remain unverified.",
+        "09  Master plan": "18 named scene goals reconciled against the original proposal. Remaining limits recorded in README.",
+        "10  Execution": "Build copied runtime exactly. Full host test suite and two campaign fixtures completed.",
+        "11  Integration": "One debit for shared boundary, hunter breach, 1000 crossings, clock return and historic slot recovery.",
+        "12  Quality": "Live Play, Saves, Settings and Tap to finish building. Local 162 night reloads plus quota rollback",
+        "13  Five reviews": "Five isolated passes present. Final package digest repeated.",
+        "14  Deployment": "GitHub Pages build and deploy succeeded for 83ad6a0. Live settings expose the new option.",
+        "15  Three audits": "Reopened all 15 steps for Deployment and recovery. See review limits."
+      }
+    }
+  ],
+  "opening": [
+    {
+      "auto": true,
+      "seed": 1872481659,
+      "width": 960,
+      "picked": 1,
+      "errors": []
+    },
+    {
+      "auto": false,
+      "seed": 441760656,
+      "width": 390,
+      "picked": 1,
+      "errors": []
+    }
+  ],
+  "portrait": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "gate": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 227618,
+        "calls": 33
+      },
+      "claim": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 130234,
+        "calls": 28
+      },
+      "build": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 130234,
+        "calls": 28
+      },
+      "preview": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 131010,
+        "calls": 29
+      },
+      "map": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 131220,
+        "calls": 30
+      },
+      "cave": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 103172,
+        "calls": 23
+      },
+      "inside": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 84492,
+        "calls": 35
+      }
+    },
+    "errors": []
+  },
+  "foothill": {
+    "sites": 18,
+    "projections": 720,
+    "maxTriangles": 83099
+  },
+  "crowds": {
+    "sites": 18,
+    "tests": 162,
+    "reopened": 162,
+    "peak": 32,
+    "timeouts": 0,
+    "waves": {
+      "gentle6": 23,
+      "gentle10": 39,
+      "gentle21": 83,
+      "standard6": 26,
+      "standard10": 42,
+      "standard21": 86,
+      "blight6": 31,
+      "blight10": 47,
+      "blight21": 91
+    },
+    "won": 117,
+    "lost": 45
+  }
+}
