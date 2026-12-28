@@ -204,5 +204,16 @@
         50
       ]
     }
+  },
+  "ward": { "price": 75, "nights": 3, "unprotectedNights": 1 },
+  "watch": {
+    "revision": "mountain-1",
+    "firstWave": 26,
+    "growth": 4,
+    "activeLimit": 32,
+    "attempts": 2,
+    "interval": 0.78,
+    "minimumInterval": 0.19,
+    "surgeEvery": 5
   }
 }

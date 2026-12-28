@@ -194,7 +194,7 @@ export function develop(v, k, i) {
 }
 export function settle(v, s, slot) {
   const w = s.voyage;
-  if (!w || !s.ended || s.practice || !s.ticket || v.paid[slot - 1] >= s.ticket)
+  if (!w || !s.ended || s.endless || s.practice || !s.ticket || v.paid[slot - 1] >= s.ticket)
     return "";
   v.paid[slot - 1] = s.ticket;
   v.tried++;
@@ -239,7 +239,7 @@ export function settle(v, s, slot) {
   return msg;
 }
 export function opportunity(s) {
-  if (!s.voyage || s.day === 1 || s.phase !== "day") return null;
+  if (!s.voyage || s.endless || s.day === 1 || s.phase !== "day") return null;
   const i = s.day - 2;
   return { ...s.itinerary[i], done: s.solved[i] || "" };
 }

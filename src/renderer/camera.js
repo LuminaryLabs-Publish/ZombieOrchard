@@ -7,7 +7,18 @@ export function framePlay(width, height, camera, compact) {
   const right = (span * aspect) / 2;
   return { left: -right, right, top: span / 2, bottom: -span / 2 };
 }
-export function focusOn(p, cam) {
+export function focusOn(p, cam, home) {
+  if (home) {
+    // Lead the eye up the last run of the road, so the door and rock
+    // shoulders clear the clock. Leave space to see pursuit on the return.
+    const lead = clamp((p.z + 9) / (home.porch.z + 9), 0, 1);
+    const edge = Math.max(0, home.ends.east[0] - cam.right * 0.38);
+    return [
+      clamp(p.x, -edge, edge),
+      0,
+      Math.min(p.z - 2.45 * lead * lead * (3 - 2 * lead), home.ends.south[1] - 2.5),
+    ];
+  }
   const edge = Math.max(0, 20 - cam.right * 0.48);
   return [clamp(p.x, -edge, edge), 0, clamp(p.z, -12, 12)];
 }

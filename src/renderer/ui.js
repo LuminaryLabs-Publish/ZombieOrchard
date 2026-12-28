@@ -1,6 +1,8 @@
 import { paper, seedPacket } from "./print.js";
 import { margin, pursuer } from "./margins.js";
-import { localMap, miniMap } from "./cartography.js";
+import { basketLabel, localMap, miniMap } from "./cartography.js";
+import { canBuyWard } from "../orchard/watch.js";
+import { isOutside } from "../orchard/gates.js";
 import { departureNotes, journal } from "./journal.js";
 import {
   opportunity,
@@ -12,7 +14,7 @@ import {
 } from "../orchard/valley.js";
 import {
   tools,
-  catalog,
+  offer,
   groups,
   available,
   nights,
@@ -20,6 +22,8 @@ import {
 } from "../orchard/rules.js";
 const paths = {
   map: "M2 5L9 3L15 5L22 3V19L15 21L9 19L2 21ZM9 3V19M15 5V21",
+  house: "M2 12L12 3L22 12M5 10V21H19V10M10 21V14H14V21",
+  ward: "M12 2Q16 5 21 5V11Q20 18 12 22Q4 18 3 11V5Q8 5 12 2Z",
 
   play: "M6 3L21 12L6 21Z",
   pause: "M7 4V20M17 4V20",
@@ -72,6 +76,50 @@ const resources = (s) =>
     )
     .join("");
 const slots = [1, 2, 3];
+const season = (s) =>
+  s.ended === "won" ? "Victory · Stay or return" : s.phase + " " + s.day + (s.endless ? " · Endless" : " / 5");
+const wardText = (s) =>
+  "Ward · " + s.ward + (s.ward === 1 ? " night left" : " nights left");
+function fieldCue(s, estate, secs, king, watch) {
+  const house = estate.homestead;
+  if (!house) return "";
+  const p = s.player,
+    porch = Math.hypot(p.x - house.porch.x, p.z - house.porch.z) < 3,
+    outside = isOutside(p, estate);
+  if (s.phase === "night") {
+    if (outside && !s.ward) return "Frenzy outside · Run back through the gate";
+    if (king) return "";
+    if (s.endless && s.heart.hurt > 0) return "The farmhouse is under attack";
+    if (s.endless && porch) return "Hold the porch";
+    if (s.endless) return "Defend the farmhouse · North";
+    return "";
+  }
+  if (secs < 10) {
+    if (outside) return "Get inside before dusk";
+    if (s.endless) return porch ? "Hold the porch" : "Guard the farmhouse · North";
+    return "";
+  }
+  if (s.wardRest && secs > 25) return "Ward faded · Guard the farmhouse tonight";
+  if (porch) {
+    if (!s.endless) return s.practice ? "" : "Farmhouse · Stay after night five";
+    return s.heart.hp < 100
+      ? "Ledger → Farm · Repair the house"
+      : "Hold this porch at dusk";
+  }
+  const near = house.forage.findIndex((b) => Math.hypot(b.x - p.x, b.z - p.z) < 8);
+  if (near >= 0)
+    return (s.gathered ?? 0) & (1 << near)
+      ? "Gathered · Back at dawn"
+      : "Basket ahead · " + basketLabel(near);
+  if (s.endless && secs > 20 && canBuyWard(s) && s.money >= watch.ward.price)
+    return "Ledger → Market · Buy a ward";
+  if (
+    (s.endless || (s.day === 1 && s.picked && s.tool !== "branch")) &&
+    secs > 18 && (s.gathered ?? 0) !== (1 << house.forage.length) - 1
+  )
+    return "Forage beyond the gates · See map";
+  return "";
+}
 const toggleNames = {
   auto: "Pick up nearby fruit",
   assist: "Auto-swing in reach",
@@ -191,7 +239,7 @@ export function createUI(game, world, mix) {
       );
     }
     if (r === "run-setup") {
-      const saved = game.read(plot);
+      const saved = game.resumable(plot);
       return panel(
         "New orchard",
         '<p>Harvest by day. Guard the golden heart for five nights. Move with WASD, arrows or the touch stick. Swing with Space or let the keeper attack nearby foes.</p><h3>Difficulty</h3><div class="row">' +
@@ -213,9 +261,7 @@ export function createUI(game, world, mix) {
           '</div><p class="dim">' +
           (saved
             ? "Replaces " +
-              saved.phase +
-              " " +
-              saved.day +
+              season(saved) +
               " on plot " +
               plot +
               "."
@@ -235,14 +281,14 @@ export function createUI(game, world, mix) {
         "Saved orchards",
         slots
           .map((i) => {
-            const a = game.read(i);
+            const a = game.resumable(i);
             return btn(
               a ? "load-" + i : "empty-" + i,
               "Plot " +
                 i +
                 " · " +
                 (a
-                  ? a.phase + " " + a.day + " / 5 · " + a.mode
+                  ? season(a) + " · " + a.mode
                   : "New orchard"),
               a ? "play" : "plus",
             );
@@ -310,22 +356,28 @@ export function createUI(game, world, mix) {
           "Plot " +
           game.slot +
           " · " +
-          s.phase +
-          " " +
-          s.day,
+          season(s) +
+          (s.ward ? " · " + wardText(s) : ""),
       );
-    if (r === "outcome")
+    if (r === "outcome") {
+      const stay = s.ended === "won" && s.generator === 4 && !s.practice;
       return panel(
-        s.ended === "won" ? "Curse broken" : "Orchard lost",
+        s.endless
+          ? "The long watch ends"
+          : s.ended === "won" ? "Curse broken" : "Orchard lost",
         "<p>" +
-          (s.ended === "won"
-            ? "The king has fallen. The orchard will bloom again."
-            : s.ended === "heart"
-              ? "The heart fell. Try placing a bolt tower near the well."
-              : "The keeper fell. Drink cider before the next strike.") +
+          (s.endless
+            ? s.ended === "heart"
+              ? "The farmhouse fell. Next time, place a bolt tower beside the north path."
+              : "The keeper fell. Carry cider for a hasty retreat through the gate."
+            : s.ended === "won"
+              ? "The king has fallen. The orchard will bloom again."
+              : s.ended === "heart"
+                ? "The heart fell. Try placing a bolt tower near the well."
+                : "The keeper fell. Drink cider before the next strike.") +
           '</p><div class="summary"><b>' +
           s.picked +
-          " apples</b><b>" +
+          (s.picked === 1 ? " apple" : " apples") + "</b><b>" +
           s.kills +
           " slain</b><b>" +
           s.score +
@@ -334,17 +386,20 @@ export function createUI(game, world, mix) {
             ? "<small>Personal best · " + game.best + "</small>"
             : "") +
           (game.report ? "<p>" + game.report + "</p>" : "") +
-          btn("instant", "New orchard", "play", "primary") +
+          (stay
+            ? "<p>Stay to defend the farmhouse against bigger waves each night. Your valley reward is safe.</p>" +
+              btn("stay", "Stay · Endless nights", "house", "primary")
+            : "") +
+          btn("instant", "New orchard", "play", stay ? "" : "primary") +
           btn("journal", "The valley", "book") +
-          btn("retry", "Retry seed · practice", "back") +
+          btn("retry", s.endless ? "Practice from day one" : "Retry seed · practice", "back") +
           btn("title", "Title", "back"),
         (s.voyage ? town(s.voyage.site) + " · " : "") +
           s.mode +
           " · " +
-          s.phase +
-          " " +
-          s.day,
+          season(s),
       );
+    }
     if (r === "knowledge")
       return leaf(
         '<h3 class="section-title">Field guide</h3>' +
@@ -357,19 +412,35 @@ export function createUI(game, world, mix) {
           icon("build") +
           " <b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
           icon("heart") +
-          " <b>Survive</b> Return to the glowing heart by dusk. The red gate on the map marks the first attack. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair the shrine in Farm. Call dusk with N when ready.</p><p>" +
+          " <b>Survive</b> Defend the " +
+          (s.endless ? "north farmhouse" : "glowing heart for five nights") +
+          ". Red gates mark attack routes. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair in Farm. Call dusk with N when ready.</p><p>" +
+          (s.generator === 4 ? icon("bag") +
+            " <b>Forage</b> Follow the east, west and south trails to gather baskets by day. Supplies return at dawn. Zombies are fiercer outside at night.</p><p>" +
+            icon("ward") +
+            " <b>Ward</b> Buy three nights of protection in Market by day. It shields you and the " +
+            (s.endless ? "farmhouse" : "heart") +
+            ". Clear each wave. In endless play, survive one night without protection before buying another ward.</p><p>" +
+            (s.practice ? "" : icon("house") +
+            " <b>Endless nights</b> After winning the fifth night, stay to guard the farmhouse through growing waves. Your valley reward is safe.</p><p>") : "") +
           icon("sword") +
-          " <b>Win</b> Defend both health bars through five nights. Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p>" +
+          " <b>Fight</b> Runners chase you, brutes hit hard, and the king resists bolts. Dodge his ground strikes and use your blade.</p><p>" +
           icon("sun") +
-          " <b>Explore</b> After the first night, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>",
+          " <b>Explore</b> Between nights one and five, seek the golden marker. Tap the action or press F. Every detour is optional. Rescue six specialists and rebuild the valley with timber earned at the end of each expedition.</p>",
       );
     if (groups[r]) {
       const intro = {
         construction:
-          "Place at your feet on clear ground. " +
+          "Place at your feet on clear ground inside the fence. " +
           s.built.length +
           " / 10 built.",
-        exchange: "Sell fruit, buy supplies and upgrade your weapon.",
+        exchange: s.wardRest
+          ? "Survive one unprotected night to renew your ward."
+          : s.ward
+          ? wardText(s) + ". Clear the waves to reach dawn."
+          : s.generator === 4 && s.phase === "night"
+            ? "Wards are sold by daylight. Come back at dawn."
+            : "Sell fruit, buy supplies and upgrade your weapon.",
         roster:
           s.hands.length +
           " / 3 pickers hired. " +
@@ -378,15 +449,16 @@ export function createUI(game, world, mix) {
       }[r];
       const shop = available(s, r)
         .map((id) => {
-          const [label, desc, cost] = catalog[id],
+          const [label, desc, cost] = offer(id, game.product.watch),
+            repair = s.endless && id === "repair",
             owned = s.owned.includes(id),
             can = Object.entries(cost).every(([k, v]) => s[k] >= v);
           return btn(
             "trade-" + id,
             "<span>" +
-              label +
+              (repair ? "Repair the farmhouse" : label) +
               "<em>" +
-              desc +
+              (repair ? "Recover 30 farmhouse health." : desc) +
               "</em></span><b>" +
               (owned
                 ? "Owned"
@@ -535,7 +607,8 @@ export function createUI(game, world, mix) {
       secs = Math.ceil(s.left),
       count = s.remaining + s.pests.length,
       king = s.pests.find((a) => a.kind === "king");
-    const o = opportunity(s),
+    const cue = fieldCue(s, game.product.estate, secs, king, game.product.watch),
+      o = opportunity(s),
       open = o && !o.done,
       near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
     const key = [
@@ -554,6 +627,9 @@ export function createUI(game, world, mix) {
       Math.round(p.stamina / 4),
       s.phase,
       s.day,
+      s.endless,
+      s.ward,
+      cue,
       secs,
       count,
       s.note > 0 ? s.message : "",
@@ -566,7 +642,7 @@ export function createUI(game, world, mix) {
       el("health").innerHTML =
         [
           ["Keeper", p.hp],
-          ["Heart", s.heart.hp],
+          [s.endless ? "Home" : "Heart", s.heart.hp],
         ]
           .map(
             ([label, val]) =>
@@ -589,7 +665,12 @@ export function createUI(game, world, mix) {
         "<div>" +
         (day ? "Day " : "Night ") +
         s.day +
-        " / 5<small>" +
+        (s.endless ? "" : " / 5") +
+        (s.ward
+          ? '<span class="ward" role="img" aria-label="' + wardText(s) +
+            '" title="' + wardText(s) + '">' + icon("ward") + "<b>" + s.ward + "</b></span>"
+          : "") +
+        "<small>" +
         (day ? secs + "s to dusk" : count + " remaining") +
         "</small></div>";
       if (priorStock !== stock(s)) {
@@ -622,7 +703,7 @@ export function createUI(game, world, mix) {
       el("context").hidden = !near;
       el("prompt").textContent = s.note
         ? s.message
-        : day
+        : cue || (day
           ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
             ? town(s.voyage.site) + " · Daybreak"
             : s.day === 1 && s.picked < 1 && secs >= 10
@@ -662,7 +743,7 @@ export function createUI(game, world, mix) {
               nights[s.day - 1] +
               (s.day === 1 && s.voyage
                 ? " · " + ["East", "South", "West", "North"][s.gate] + " gate"
-                : "");
+                : ""));
       notice.textContent = s.note ? s.message : "";
     }
     if (opts.miniMap && mapFrame !== s.frame) {
@@ -728,7 +809,9 @@ export function createUI(game, world, mix) {
       folded = false;
       game.act("ledger");
     } else if (k === "instant") {
-      plot = slots.find((i) => !game.read(i)) || 0;
+      plot = game.route === "outcome" && game.view().ended === "won"
+        ? game.slot
+        : slots.find((i) => !game.resumable(i)) || 0;
       if (plot)
         game.act("start", {
           plot,
@@ -761,7 +844,7 @@ export function createUI(game, world, mix) {
       game.act(k, +arg);
     else if (k === "new") {
       mode = opts.difficulty;
-      plot = slots.find((i) => !game.read(i)) || 1;
+      plot = slots.find((i) => !game.resumable(i)) || 1;
       confirm = false;
       game.act("new");
     } else if (k === "empty") {
@@ -775,7 +858,7 @@ export function createUI(game, world, mix) {
       plot = +arg;
       confirm = false;
     } else if (k === "start") {
-      if (game.read(plot) && !confirm) confirm = true;
+      if (game.resumable(plot) && !confirm) confirm = true;
       else
         game.act("start", {
           plot,

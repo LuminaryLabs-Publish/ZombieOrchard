@@ -49,12 +49,20 @@
         "brief": "input.brief",
         "models": "input.models"
       }
+    },
+    {
+      "id": "gates",
+      "use": "orchard.gates",
+      "version": "1",
+      "bind": {
+        "estate": "habitat.estate"
+      }
     }
   ],
   "outputs": {
     "estate": "object"
   },
   "publish": {
-    "estate": "habitat.estate"
+    "estate": "gates.estate"
   }
 }

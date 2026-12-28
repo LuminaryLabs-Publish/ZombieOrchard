@@ -1,0 +1,12 @@
+{
+  "id": "orchard-watch",
+  "version": "2",
+  "inputs": {"brief": "object"},
+  "steps": [
+    {"id": "survey", "use": "orchard.inspect-watch", "version": "1", "bind": {"brief":"input.brief"}},
+    {"id": "defend", "use": "orchard.resolve-watch", "version": "1", "bind": {"inspection":"survey.inspection"}},
+    {"id": "terms", "use": "orchard.ward", "version": "1", "bind": {"brief":"input.brief","watch":"defend.watch"}}
+  ],
+  "outputs": {"watch":"object"},
+  "publish": {"watch":"terms.watch"}
+}

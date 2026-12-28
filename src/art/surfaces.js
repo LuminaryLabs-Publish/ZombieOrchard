@@ -23,6 +23,7 @@ export function parameters(id, values = {}) {
 }
 
 const profiles = {
+  barn: "gambrel slate / weathered siding / house lanterns / brass apple",
   tree: "bark / spur wood / peel / broadleaf",
   pine: "bark / fir sprays",
   stone: "weathered slate / moss",
@@ -32,7 +33,7 @@ const profiles = {
   heart: "fieldstone / brass / lit fruit",
   apple: "waxy peel / leaf / stem",
   bolt: "oak / steel / fletching",
-  ground: "soil / gravel / compressed lanes",
+  ground: "soil / gravel / compressed lanes / foothill masonry",
   hill: "strata / mineral / moss",
   grass: "leaf litter / grass blades",
 };

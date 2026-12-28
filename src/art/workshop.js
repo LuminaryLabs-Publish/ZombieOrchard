@@ -88,7 +88,7 @@ export function workshop(clock, { audit = false } = {}) {
   const operation = {
     id: "orchard.sculpt",
     version: "1",
-    revision: "living-orchard-models-4",
+    revision: "living-orchard-models-5",
     pure: false,
     inputs: { collection: "object", finishes: "object" },
     outputs: { manifest: "object" },

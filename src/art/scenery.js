@@ -2283,6 +2283,29 @@ function barn(a, v) {
           7,
         );
     });
+  // The old brass apple is visible from the approach, above all four
+  // porch configurations. Seat its fittings in the actual timber gable.
+  box(timber, 0, 5.153, 2.816, 1.31, 0.46, 0.144);
+  for (const x of [-0.54, 0.54])
+    rod(brass, [x, 5.154, 2.87], [x, 5.154, 2.934], 0.042, 0.03, 6);
+  const badge = [
+    [0, -0.19], [0.13, -0.24], [0.23, -0.19], [0.31, 0.04],
+    [0.27, 0.17], [0.16, 0.23], [0, 0.17], [-0.16, 0.23],
+    [-0.27, 0.17], [-0.31, 0.04], [-0.23, -0.19], [-0.13, -0.24],
+  ].map(([x, y]) => [x, y + 5.125, 2.91]);
+  for (let i = 0; i < badge.length; i++) {
+    const p = badge[i], q = badge[(i + 1) % badge.length];
+    face(0xffb33e, [0, 5.156, 3.046], p, q, null, true);
+    face(brass, p, [p[0], p[1], 2.88], [q[0], q[1], 2.88], q);
+  }
+  beam(brass, [0, 5.274, 2.94], [-0.071, 5.49, 2.94], 0.046, 0.068);
+  face(0xa3b95e, [0, 5.34, 2.94], [0.19, 5.33, 2.94],
+       [0.32, 5.47, 2.94], [0.14, 5.477, 2.94]);
+  // Fieldstone blocks support the door jambs without raising the crossing.
+  for (const side of [-1, 1]) {
+    box(0x857869, side * 1.79, 0.152, 2.984, 0.41, 0.304, 0.469);
+    box(0xb1a68a, side * 1.79, 0.332, 2.984, 0.437, 0.062, 0.48);
+  }
 }
 
 const columns = {

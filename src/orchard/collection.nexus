@@ -58,6 +58,14 @@
       }
     },
     {
+      "id": "gates",
+      "use": "orchard.gates",
+      "version": "1",
+      "bind": {
+        "estate": "habitat.estate"
+      }
+    },
+    {
       "id": "sun",
       "use": "lighting.describe",
       "version": "1",
@@ -82,7 +90,7 @@
   },
   "publish": {
     "models": "forms.models",
-    "estate": "habitat.estate",
+    "estate": "gates.estate",
     "sun": "sun.light",
     "burst": "spark.definition"
   }

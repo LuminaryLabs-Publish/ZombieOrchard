@@ -1,6 +1,6 @@
 import * as T from "../vendor/three.js";
 import { random } from "../orchard/factory.js";
-import { terrain, meadow, hill } from "./landscape.js";
+import { terrain, meadow, hill, foothill } from "./landscape.js";
 
 const { PI, sin, cos, abs, max, min, pow, floor } = Math;
 const TAU = 2 * PI;
@@ -522,6 +522,7 @@ export function fieldModel(kind, variant, product, time) {
       break;
     case "ground":
       group.add(terrain(product.estate, variant, time));
+      if (product.estate.homestead) group.add(foothill(product.estate));
       break;
     case "hill":
       group.add(hill(product.estate, variant));

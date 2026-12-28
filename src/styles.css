@@ -868,6 +868,27 @@ meter:last-child::-webkit-meter-optimum-value {
   height: 24px;
   stroke-linecap: round;
 }
+#phase .ward {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-left: 0.32em;
+  color: #18342b;
+  font: 800 0.73em/1 Body, sans-serif;
+  place-items: center;
+}
+#phase .ward svg {
+  display: block;
+  width: 1.65em;
+  height: 1.65em;
+  grid-area: 1 / 1;
+  fill: var(--gold);
+  stroke: var(--gold);
+  align-self: center;
+}
+#phase .ward b {
+  grid-area: 1 / 1;
+  color: inherit;
+}
 #prompt {
   left: 50%;
   top: max(79px, calc(env(safe-area-inset-top) + 66px));
@@ -1233,6 +1254,34 @@ meter:last-child::-webkit-meter-optimum-value {
     font-size: 13px;
   }
 }
+/* Leave space for the current objective and gate warning on small sheets. */
+@media (orientation: portrait) and (max-height: 680px) {
+  .ledger .book .page:has(.survey-page) {
+    gap: 3px;
+  }
+  .ledger .book .survey-page {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(145px, 1fr) auto;
+    gap: 5px;
+  }
+  .ledger .survey-page .fold {
+    height: 100%;
+    min-height: 0;
+  }
+  .ledger .survey {
+    height: 100%;
+  }
+  .ledger .legend {
+    margin: 0;
+    line-height: 1.18;
+  }
+  .ledger .legend p {
+    line-height: inherit;
+  }
+}
 @media (max-width: 380px) {
   #ui-root {
     padding-inline: 5px;
@@ -1428,8 +1477,9 @@ meter:last-child::-webkit-meter-optimum-value {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 13px;
+    gap: 3px 9px;
     font-size: 13px;
+    line-height: 1.18;
   }
   .ledger .legend h3 {
     font-size: 18px;
@@ -1437,6 +1487,7 @@ meter:last-child::-webkit-meter-optimum-value {
   }
   .ledger .legend p {
     font-size: 13px;
+    line-height: inherit;
   }
   .ledger .map-tabs button {
     padding: 2px 0.7em;

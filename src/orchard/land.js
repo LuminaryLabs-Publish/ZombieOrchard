@@ -95,6 +95,16 @@ export function groundHeight(estate, x, z, s) {
 // allowed to divert traffic but cannot wall off all exits to the Heart.
 export function blocksRoute(field, player, built = [], kind = "barricade") {
   if (!field?.land) return false;
+  // Keep the last turn into each gate open even when a smaller obstacle
+  // could technically leave a single reachable lattice point at the fence.
+  if (field.homestead) {
+    const [X, Z] = field.extent;
+    if (
+      (abs(player.x) > X - 2 && abs(player.z) < 1.9) ||
+      (abs(player.z) > Z - 2 && abs(player.x) < 1.9)
+    )
+      return true;
+  }
   const f = field.itinerary?.find((o) => o.kind === "ford");
   if (
     f &&

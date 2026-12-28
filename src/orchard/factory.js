@@ -1,3 +1,4 @@
+import { standard, ACTIVE } from "./watch.js";
 import { farmStages, buildFarm } from "./assembly.js";
 import { decorate } from "./estate.js";
 import * as N from "../vendor/nexus.js";
@@ -221,7 +222,8 @@ export async function produce(engine, document, brief, verify = false) {
     structure: 1.04,
   });
   n.policy.setDescriptor("budget", "wave", {
-    live: 18,
+    live: standard.live,
+    watch: ACTIVE,
     structures: 10,
     hands: 3,
   });

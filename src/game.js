@@ -1,3 +1,4 @@
+import { watchOperations } from "./orchard/watch.js";
 import { ledgerOperations } from "./orchard/ledger.js";
 import { presentationOperations } from "./orchard/presentation.js";
 import { capturePoses, present } from "./renderer/motion.js";
@@ -6,6 +7,7 @@ import { defineRuntimeKit, defineResource } from "./vendor/nexus.js";
 import { createCore, produce, plant } from "./orchard/factory.js";
 import {
   fresh,
+  stay,
   validateSave,
   advance,
   dusk,
@@ -85,21 +87,23 @@ export async function createOrchardGame({
   const e = createCore(
       [sim],
       [
+        ...watchOperations,
         ...ledgerOperations,
         ...presentationOperations,
         ...(studio ? (studio.operations ?? [studio.operation]) : []),
       ],
     ),
     n = e.n;
-  const [doc, brief, ledgerDoc, presentationDoc] = await Promise.all([
+  const [doc, brief, ledgerDoc, watchDoc, presentationDoc] = await Promise.all([
     source("collection.nexus"),
     source("brief.json"),
     source("ledger.nexus"),
+    source("watch.nexus"),
     source("presentation.nexus"),
   ]);
   const product = await produce(e, doc, brief, verify),
     legacy = product.estate;
-  for (const definition of [ledgerDoc, presentationDoc]) {
+  for (const definition of [ledgerDoc, presentationDoc, watchDoc]) {
     const inputs = { brief };
     const check = n.sequence.lint(definition, { inputs });
     if (!check.ok) throw Error(JSON.stringify(check.diagnostics));
@@ -119,22 +123,47 @@ export async function createOrchardGame({
     journalBack = "entry";
   const logKey = "orchard.valley.1";
   let valley = newValley(),
+    valleyRaw = null,
     blocked = false;
   try {
     const raw = storage?.getItem(logKey);
     if (raw) {
       const value = JSON.parse(raw);
-      if (validValley(value)) valley = value;
+      if (validValley(value)) {
+        valley = value;
+        valleyRaw = raw;
+      }
       else blocked = true;
     }
   } catch {
     blocked = true;
   }
   e.world.setResource(Valley, valley);
+  // Other plots share this ledger. Read their committed rewards before
+  // changing it. Never write an old snapshot on practice or watch defeat.
+  function refreshValley() {
+    if (!storage || blocked) return;
+    try {
+      const raw = storage.getItem(logKey);
+      if (raw === valleyRaw) return;
+      const newer = JSON.parse(raw);
+      if (!validValley(newer)) {
+        blocked = true;
+        return;
+      }
+      Object.assign(valley, newer);
+      valleyRaw = raw;
+    } catch {
+      blocked = true;
+    }
+  }
   function commit() {
     if (!storage || blocked) return false;
     try {
-      storage.setItem(logKey, JSON.stringify(valley));
+      if (storage.getItem(logKey) !== valleyRaw) return false;
+      const next = JSON.stringify(valley);
+      storage.setItem(logKey, next);
+      valleyRaw = next;
       return true;
     } catch {
       status = "Valley progress is local to this tab";
@@ -194,21 +223,36 @@ export async function createOrchardGame({
   const state = () => e.world.getResource(Run);
   const key = (i) => "zombieOrchard.2." + i;
   const cache = new Map();
-  const read = (i) => {
+  // The paid victory decision is resumable but is never a running game.
+  // Bind it to its original plot and ticket to prevent a second settlement.
+  const read = (i, includeDecision = false) => {
     try {
       const raw = storage?.getItem(key(i));
       if (!raw) return null;
-      if (cache.get(i)?.raw === raw) return structuredClone(cache.get(i).data);
+      if (cache.get(i)?.raw === raw) {
+        const cached = cache.get(i).data;
+        if (cached.ended && (!includeDecision || valley.paid[i-1] !== cached.ticket))
+          return null;
+        return structuredClone(cached);
+      }
       const parsed = JSON.parse(raw);
       if (parsed.version === 3 && !validExpedition(parsed)) return null;
+      const decision = parsed.ended === "won";
+      if (decision && (!includeDecision || parsed.version !== 3 ||
+          parsed.generator !== 4 || parsed.practice || parsed.endless ||
+          parsed.phase !== "night" || parsed.day !== product.watch.rewardThrough ||
+          parsed.remaining !== 0 || parsed.pests.length ||
+          valley.paid[i - 1] !== parsed.ticket)) return null;
       const data = validateSave(
-        parsed,
+        decision ? { ...parsed, ended: "" } : parsed,
         estate(
           parsed.seed,
           parsed.version === 3 ? parsed.voyage : null,
           parsed.generator ?? 3,
         ),
+        product.watch,
       );
+      if (decision) data.ended = "won";
       cache.set(i, { raw, data });
       return structuredClone(data);
     } catch {
@@ -262,6 +306,7 @@ export async function createOrchardGame({
   ctx = {
     emit,
     field,
+    watch: product.watch,
     limits: n.policy.getDescriptors("budget").wave,
     radii: n.physics.getDescriptors("collision").radii,
   };
@@ -298,14 +343,34 @@ export async function createOrchardGame({
       JSON.stringify(current ? [slot, ...others] : others),
     );
   }
+  const resumable = (i) => {
+    // Another tab can reclaim a farm while this one is still on the title.
+    // Check its ticket before considering this plot free for a new game.
+    refreshValley();
+    return read(i, true);
+  };
+  let loadedRaw = null;
+  function currentPlot() {
+    if (!storage) return true;
+    try {
+      if ((storage.getItem(key(slot)) ?? null) === loadedRaw) return true;
+      status = "Plot changed in another tab · reopen from Saves";
+      return false;
+    } catch {
+      // A browser may disable storage while a run is in progress.
+      return true;
+    }
+  }
   function save() {
     if (!storage) {
       status = "Storage unavailable · keep this tab open";
       return false;
     }
-    if (state().ended) return false;
+    if (state().ended || !currentPlot()) return false;
     try {
-      storage.setItem(key(slot), JSON.stringify(state()));
+      const next = JSON.stringify(state());
+      storage.setItem(key(slot), next);
+      loadedRaw = next;
       remember(true);
       status = "Saved to plot " + slot;
       return true;
@@ -334,6 +399,7 @@ export async function createOrchardGame({
       action === "journal" &&
       ["entry", "interrupt", "outcome"].includes(route)
     ) {
+      refreshValley();
       journalBack = route;
       route = "journal";
       status = "";
@@ -344,6 +410,7 @@ export async function createOrchardGame({
         route = journalBack;
         return true;
       }
+      refreshValley();
       if (action === "look" && Number.isInteger(arg) && arg >= -1 && arg < 60)
         valley.hero = arg;
       else if (!develop(valley, action, arg)) return false;
@@ -410,12 +477,14 @@ export async function createOrchardGame({
     }
     if (action === "load" && ["entry", "session-select"].includes(route)) {
       if (![1, 2, 3].includes(arg)) return false;
-      const saved = read(arg);
+      const saved = resumable(arg);
       if (!saved) return false;
       slot = arg;
+      loadedRaw = cache.get(slot).raw;
       mount(estate(saved.seed, saved.voyage, saved.generator ?? 3));
       if (saved.ticket) valley.serial = Math.max(valley.serial, saved.ticket);
-      replace(saved, "active-session");
+      report = saved.ended ? "Valley reward already collected" : "";
+      replace(saved, saved.ended ? "outcome" : "active-session");
       return true;
     }
     if (
@@ -429,7 +498,14 @@ export async function createOrchardGame({
         !Number.isInteger(seed)
       )
         return false;
+      if (route === "outcome" && plot === slot && !currentPlot()) {
+        report = status;
+        return false;
+      }
+      refreshValley();
       slot = plot;
+      try { loadedRaw = storage?.getItem(key(slot)) ?? null; }
+      catch { loadedRaw = null; }
       const retry = route === "outcome" && arg?.retry;
       const voyage = retry ? s.voyage : depart(valley);
       const k = retry
@@ -461,13 +537,24 @@ export async function createOrchardGame({
       save();
       return true;
     }
+    if (action === "stay" && route === "outcome") {
+      if (!currentPlot()) {
+        report = status;
+        return false;
+      }
+      if (!stay(s, field, product.watch, emit)) return false;
+      replace(s, "active-session");
+      report = "";
+      save();
+      return true;
+    }
     if (action === "save" && route === "interrupt") return save();
     if (
       action === "trade" &&
       groups[route] &&
       available(s, route).includes(arg)
     ) {
-      const ok = trade(s, arg, ctx.limits, field, emit);
+      const ok = trade(s, arg, ctx.limits, field, emit, product.watch);
       if (ok) {
         if (
           route === "construction" &&
@@ -499,7 +586,7 @@ export async function createOrchardGame({
       }
       return ok;
     }
-    if (action === "dusk" && dusk(s, emit)) {
+    if (action === "dusk" && dusk(s, emit, product.watch)) {
       save();
       return true;
     }
@@ -542,13 +629,29 @@ export async function createOrchardGame({
       acc -= STEP;
       bufferedAttack = bufferedPick = false;
       if (s.ended) {
-        report = settle(valley, s, slot);
-        if (s.practice) report = "Practice complete · valley unchanged";
-        const persisted = commit();
-        if (!persisted && s.voyage) report += " · in this tab only";
+        refreshValley();
+        if (!currentPlot()) {
+          report = status;
+          continue;
+        }
+        const paidRun = s.voyage && !s.practice && !s.endless;
+        report = s.endless
+          ? "Held through night " + (s.day - 1) + " · Valley reward kept"
+          : s.practice ? "Practice complete · valley unchanged"
+          : settle(valley, s, slot);
+        const persisted = !paidRun || commit();
+        if (!persisted) report += " · in this tab only";
+        const decision = paidRun && s.ended === "won" && s.generator === 4;
         try {
-          storage?.removeItem(key(slot));
-          remember(false);
+          if (decision && persisted) {
+            const next = JSON.stringify(s);
+            storage.setItem(key(slot), next);
+            loadedRaw = next;
+          } else {
+            storage?.removeItem(key(slot));
+            loadedRaw = null;
+          }
+          remember(!!decision && persisted);
           storage?.setItem(
             "orchard.record",
             String(
@@ -609,6 +712,7 @@ export async function createOrchardGame({
     product,
     settings,
     read,
+    resumable,
     get valley() {
       return structuredClone(valley);
     },
@@ -623,7 +727,7 @@ export async function createOrchardGame({
       return 0;
     },
     get latest() {
-      return recent().find((i) => read(i));
+      return recent().find((i) => resumable(i));
     },
     get route() {
       return route;

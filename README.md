@@ -1,6 +1,6 @@
 # Zombie Orchard
 
-Keep the golden heart alive for five nights. Gather apples, sell baskets, hire pickers and fortify the farm before the fallen king finds the orchard.
+Keep the golden heart alive for five nights, then choose whether to stay and defend the mountain farmhouse. Gather apples, sell baskets, hire pickers and fortify the farm before the fallen king finds the orchard.
 
 [Play on GitHub Pages](https://luminarylabs-publish.github.io/ZombieOrchard/)
 
@@ -20,7 +20,17 @@ Press Play. Continue resumes the latest save. Use Settings for difficulty and ap
 | Start night | N | Call dusk |
 | Pause or return | Escape | Pause or Back |
 
-Automatic picking and swinging start enabled. Settings include separate toggles for grain while moving, zoom at rest, the minimap, reduced motion and contrast, plus sound and lighter graphics. Opening the ledger pauses the expedition. Three local plots save independently in this browser. Starting over on an occupied plot asks for confirmation. A completed run clears that plot.
+Automatic picking and swinging start enabled. Settings include separate toggles for grain while moving, zoom at rest, the minimap, reduced motion and contrast, plus sound and lighter graphics. Opening the ledger pauses the expedition. Three local plots save independently in this browser. Starting over on an occupied plot asks for confirmation. If you close the game after reclaiming a farm, Continue brings you back to the victory choice. Starting a new orchard there or retrying the seed replaces that choice. A defeat frees the plot.
+
+## Defend the farmhouse
+
+Follow the north road through the lanterns to the farmhouse at the foot of the cliffs. During daylight, walk to the baskets beyond the east, south and west gates for wood, apples and scrap respectively. Each basket refills at dawn. The ledger map shows what is left. Beyond the fence at night, nearby attackers sprint after you and their melee hits deal double damage.
+
+Select **Stay · Endless nights** after winning Night 5. The same farm, supplies, crew, tools and buildings carry into Day 6. The farmhouse door replaces the heart as your defense point. Enemies approach from three gates. On Standard, the first wave starts at 26 attackers before harvest pressure. The base count grows by four per night. The king returns on Night 10 and every fifth night thereafter. A maximum of 32 attackers fight at once, with reinforcements queued until the whole wave is spent. Losing the watch keeps the original valley payout.
+
+Buy a **three-night ward** in the Market during the day for **75 coins**. It shields the keeper and the heart or farmhouse. Towers and other structures can still take damage. You must clear each wave. In endless play, survive one unprotected night after the ward expires before buying another. Coverage carries across victory and reloads, as does the wait to renew.
+
+Older layouts retain their original five-night campaign. Start a new orchard to use the mountain trails on those plots. Practice runs do not offer the endless watch.
 
 ## Rebuild the valley
 
@@ -59,6 +69,24 @@ To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and t
 ## Credits
 
 Original character, scenery and field producers live in src/art. Day and night are two original 32-second instrumental loops generated for this game. Game events drive the effects mix. NexusEngine and Three.js retain their MIT notices in src/vendor. Bungee, Lilita One and Nunito Sans retain their font licenses in src/fonts.
+
+## Mountain Watch checks
+
+The [estate](src/orchard/estate.nexus) fits gates to the surveyed roads. The [watch](src/orchard/watch.nexus) compiles crowd limits, attack cadence and ward terms from the [brief](src/orchard/brief.json). The map, simulation and renderer use the resulting estate. The browser checks below run on a local build with an isolated profile and earned saves.
+
+```sh
+npm run build
+export ORCHARD_FIXTURES="$(mktemp -d)"
+node tests/watch-release.mjs
+node tests/approaches.mjs
+node tests/foothill.mjs
+node tests/gates.mjs 50000 --all-sites
+node tests/watch-stress.mjs
+EVIDENCE="$ORCHARD_FIXTURES/house" python tests/homestead-browser.py
+EVIDENCE="$ORCHARD_FIXTURES/ward" python tests/ward-browser.py
+```
+
+The late-wave stress check uses controlled states on all 18 farms. The campaign and watch tests play through the victory handoff, the renewal gap and defeat. Pressure checks through Night 10,000 evaluate the wave formula only.
 
 ## Extended regression
 

@@ -409,6 +409,14 @@ export function surfaceAt(estate, index) {
       if (d < 2.6) bare = max(bare, yard);
       const wheel = 1 - ease(abs(pressure - 0.49 - 0.047 * cross) / 0.36);
       rut = wheel * (0.25 + 0.16 * cross + 0.055 * e) * ease((d - 2.63) / 2.34);
+      if (estate.homestead) {
+        // The yard is swept from the loading bays to the flagstone sill.
+        const door = estate.homestead.porch;
+        const sweep = abs(x - door.x) / 6 + 0.16 * e;
+        const dist = abs(z - door.z - 0.45) + sweep * sweep;
+        bare = max(bare, 1 - ease((dist - 0.51) / 1.42));
+        rut *= ease(dist / 1.65);
+      }
     } else {
       bare = max(
         1 - ease((lane - 0.39 + e * 0.22) / (width - 0.19)),
@@ -499,8 +507,9 @@ export function terrain(estate, index, clock) {
     }
     return out;
   };
-  const xs = axes(88, 22.5),
-    zs = axes(72, 19);
+  // Keep the survey pitch through the outer forage sites too.
+  const xs = estate.homestead ? axes(103, 26.5) : axes(88, 22.5),
+    zs = estate.homestead ? axes(86, 23) : axes(72, 19);
   const pos = [],
     colors = [],
     indices = [],
@@ -612,6 +621,151 @@ cliff.onBeforeCompile = (shader) => {
        normal=normalize(normal+mat3(viewMatrix)*chip*(.53+.26*crack));`,
       );
 };
+// Plant only in the setback between the masonry and the rock face. Borrow
+// the nearby forest's recipes so that these still batch with the same pines.
+export function flankingPines(estate) {
+  if (!estate.homestead) return [];
+  const { x, z } = estate.homestead.porch;
+  const bank = estate.props.filter(p => p.kind === "pine");
+  if (!bank.length) return [];
+  const rand = random(estate.seed ^ 0x115a233);
+  const trees = [];
+  for (const s of [-1, 1]) {
+    for (const [i, [dx, dz, scale]] of [
+      [8.21, 1.73, 0.41], [8.89, 4.05, 1.06], [10.58, 4.61, 0.68],
+      [12.03, 3.8, 0.53], [13.01, 5.36, 1.23], [14.69, 4.1, 0.79],
+      [17.53, 4.55, 0.61], [18.84, 5.41, 0.94],
+    ].entries()) {
+      const u = x + s * (dx + 0.23 * rand()), v = z - dz - 0.21 * rand();
+      trees.push({
+        id: "bank-" + s + "-" + i, kind: "pine",
+        variant: bank[floor(rand() * bank.length)].variant,
+        x: u, y: elevation(estate.land, u, v), z: v,
+        scale: scale * (0.84 + 0.28 * rand()), yaw: rand() * TAU,
+      });
+    }
+  }
+  return trees;
+}
+
+// One continuous retaining course and paired rock spurs. Reuse the mineral
+// shader on the flagstones, masonry and natural stone. All offsets originate
+// at the fitted threshold so the crossing keeps its width and elevation.
+export function foothill(estate) {
+  const { x: ox, z: oz } = estate.homestead.porch;
+  const { slate, straw, turf } = climate(estate);
+  const rand = random(estate.seed ^ 0x63616c65);
+  const pos = [], colors = [], indices = [];
+  const stone = new T.Color();
+  function quad(a, b, c, d, tint, light) {
+    const start = pos.length / 3;
+    for (const p of [a, b, c, d]) {
+      pos.push(p[0] + ox, p[1], p[2] + oz);
+      const value = light * mix(0.61, 1, ease(p[1] / 0.38));
+      colors.push(tint.r * value, tint.g * value, tint.b * value);
+    }
+    indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+  }
+  function rock(x, z, y, w, depth, h, bevel, shade) {
+    const shoulder = min(0.16 * h, bevel);
+    const cut = min(w, depth) * (0.06 + 0.12 * rand());
+    const shape = [
+      [-w / 2 + cut, depth / 2], [w / 2 - cut, depth / 2],
+      [w / 2, depth / 2 - cut], [w / 2, -depth / 2 + cut],
+      [w / 2 - cut, -depth / 2], [-w / 2 + cut, -depth / 2],
+      [-w / 2, -depth / 2 + cut], [-w / 2, depth / 2 - cut],
+    ];
+    const rim = shape.map(([u, v]) => [
+      x + u * (1 - bevel / w),
+      y + h,
+      z + v * (1 - bevel / depth),
+    ]);
+    const shoulders = rim.map(([u, v, t], i) =>
+      [x + shape[i][0], v - shoulder, z + shape[i][1]]);
+    const root = shape.map(([u, v]) => [x + u, y, z + v]);
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8;
+      quad(root[i], root[j], shoulders[j], shoulders[i], shade, 0.78 + 0.18 * rand());
+      quad(shoulders[i], shoulders[j], rim[j], rim[i], shade, 1.09);
+    }
+    for (let i = 1; i < 7; i += 2)
+      quad(rim[0], rim[i], rim[i + 1], rim[i + 2], shade, 1);
+  }
+  // A fractured face follows the same regional dip from its buried foot to
+  // its crown. Each subsequent seam breaks at a different height and angle.
+  function outcrop(x, z, w, depth, h) {
+    const n = 7 + floor(rand() * 4), angle = TAU * rand();
+    const tilt = (rand() - 0.5) * 0.35, drift = (rand() - 0.5) * w * 0.37;
+    const shape = Array.from({length: n}, (_, i) => {
+      const a = angle + (i + 0.43 * rand()) * TAU / n;
+      const r = 0.84 + 0.27 * rand();
+      return [w * sin(a) * r, depth * cos(a) * r];
+    });
+    const top = 0.36 + 0.38 * rand();
+    let lower;
+    for (const [level, size] of [[0, 1], [0.38, 0.94], [0.49, 0.83], [0.8, top + 0.15], [1, top]]) {
+      const ring = shape.map(([u, v]) => {
+        const swell = size * (0.94 + 0.12 * rand());
+        const lift = tilt * u - 0.13 * v + (rand() - 0.5) * 0.14 * h;
+        return [x + u * swell + drift * level,
+          level ? h * level + lift * level : -0.38,
+          z + v * swell - level * 0.33 * depth];
+      });
+      if (lower)
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          quad(lower[i], lower[j], ring[j], ring[i], stone, 0.64 + 0.36 * level + 0.24 * rand());
+        }
+      lower = ring;
+    }
+    // Triangle fan over the slanted crown, without duplicated vertices.
+    const start = pos.length / 3;
+    for (const pt of lower) {
+      pos.push(ox + pt[0], pt[1], oz + pt[2]);
+      colors.push(stone.r, stone.g, stone.b);
+    }
+    for (let i = 1; i < n - 1; i++) indices.push(start, start + i, start + i + 1);
+  }
+  for (let side of [-1, 1]) {
+    // Three courses of progressively lower and smaller talus. The first
+    // course closes the saddle and the last settles behind the coping.
+    for (const tier of [2, 1, 0]) {
+      const size = [0.69, 1.27, 2.35][tier];
+      for (let t = 0; t < 23;) {
+        const w = size * (0.7 + 0.73 * rand()), depth = size * (0.89 + rand());
+        const back = (t < 8.84 ? 8.7 : 3.54) + tier * 0.77 + rand() * 0.62;
+        const h = size * (2.5 + 1.55 * rand() + 0.77 * cos(t * 0.83));
+        stone.copy(slate).lerp(turf, rand() * 0.34).multiplyScalar(0.83 + rand() * 0.46);
+        outcrop(side * (t + w * 0.85), -back - depth, w, depth, h);
+        t += w * 1.29;
+      }
+    }
+    // Hand-set courses with a staggered joint and lighter coping.
+    for (let row = 0; row < 4; row++) {
+      for (let t = 8.39; t < 19;) {
+        const w = 0.73 + 0.63 * rand(), cap = row === 3;
+        stone.copy(slate).lerp(straw, 0.13 + rand() * 0.24).multiplyScalar(cap ? 1.56 : 1);
+        rock(side * (t + w / 2), -2.52 - row * 0.052 - 0.11 * rand(), row * 0.38 - 0.034,
+          w - 0.012, cap ? 1.18 : 0.99, cap ? 0.14 + 0.1 * rand() : 0.389, 0.058, stone);
+        t += w;
+      }
+    }
+  }
+  // Low worn flags sit below the player's ring and taper into the dirt.
+  for (let row = 0; row < 8; row++) {
+    const w = 0.48 - row * 0.013;
+    for (let j = -3; j <= 3; j++) {
+      if (row > 2 && abs(j) + row * 0.36 > 3.6 + rand()) continue;
+      stone.copy(slate).lerp(straw, 0.31 + 0.27 * rand()).multiplyScalar(1.8);
+      rock((j + (row % 2 ? -0.2 : 0.2)) * w, 0.25 + row * 0.35,
+        -0.028, w - 0.016, 0.33, 0.043 + rand() * 0.008, 0.026, stone);
+    }
+  }
+  const result = new T.Mesh(finish(pos, colors, indices), cliff);
+  result.name = "Orchard rock shelter and gate threshold";
+  result.castShadow = result.receiveShadow = true;
+  return result;
+}
 const RIDGES = [
   "rounded spur",
   "twin tor",

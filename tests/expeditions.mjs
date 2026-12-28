@@ -1,6 +1,9 @@
 // Long-run test uses the exact fixed-tick season system directly. Full Nexus host tests
 // cover the event bus, scheduling, saves and animation separately.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createOrchardGame } from "../src/game.js";
+import { plant } from "../src/orchard/factory.js";
 import {
   Worker,
   isMainThread,
@@ -29,13 +32,12 @@ const emit = () => {},
   radii = { trunk: 0.53, shrine: 1.25, structure: 1.04 };
 const modes = ["gentle", "standard", "blight"],
   tactics = ["harvest", "fortify", "crew", "combat"];
-function play(seed, mode, tactic) {
+function play(seed, mode, tactic, field, watch) {
   const v = newValley(),
-    w = depart(v, seed % 18),
-    field = { ...grow(seed, w.site), extent: [18, 14] };
+    w = depart(v, seed % 18);
   const s = fresh(field, seed, mode, w, 1),
-    ctx = { field, limits, radii, emit };
-  const buy = (id) => trade(s, id, limits, field, emit);
+    ctx = { field, watch, limits, radii, emit };
+  const buy = (id) => trade(s, id, limits, field, emit, watch);
   const step = (x = 0, z = 0) =>
     advance(
       s,
@@ -89,7 +91,7 @@ function play(seed, mode, tactic) {
     else if (!s.owned.includes("axe") && s.money >= 28) buy("axe");
     if (tactic === "fortify" && s.built.length < 3) buy("turret");
     if (tactic !== "combat" && s.money >= 25 && s.hands.length < 3) buy("hire");
-    dusk(s, emit);
+    dusk(s, emit, watch);
     for (let i = 0; i < 3000 && s.phase === "night" && !s.ended; i++) {
       let t = { x: 0, z: 1.4 },
         r = 6;
@@ -101,7 +103,7 @@ function play(seed, mode, tactic) {
         }
       }
       approach(t, 1.7);
-      if (i === 300 && d === 2 && !s.ended) validateSave(s, field);
+      if (i === 300 && d === 2 && !s.ended) validateSave(s, field, watch);
     }
     if (s.phase === "night" && !s.ended) break;
   }
@@ -185,9 +187,16 @@ if (isMainThread) {
 } else {
   const all = [];
   const { n, i, workers } = workerData;
-  for (let seed = i; seed < n; seed += workers)
+  // Use the production estate (including the walkable gate limits) for
+  // gameplay. The separate seed sweep above probes the crop generator.
+  const { models, watch } = (await createOrchardGame({ fx: false, verify: true })).product;
+  const brief = JSON.parse(readFileSync(new URL("../src/orchard/brief.json", import.meta.url)));
+  for (let seed = i; seed < n; seed += workers) {
+    const field = plant.execute({ brief: { ...brief, seed, site: seed % 18 }, models }).estate;
+    assert(field.homestead && field.homestead.forage.length === 3);
     for (const mode of modes)
       for (const tactic of tactics)
-        all.push({ seed, mode, tactic, ...play(seed, mode, tactic) });
+        all.push({ seed, mode, tactic, ...play(seed, mode, tactic, field, watch) });
+  }
   parentPort.postMessage(all);
 }

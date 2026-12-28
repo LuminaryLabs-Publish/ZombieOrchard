@@ -1,14 +1,41 @@
+import { isOutside, constrainPlayer, legalPlayer, pursuitAim } from "./gates.js";
+import {
+  ACTIVE,
+  CAMPAIGN,
+  MAX_WARD,
+  canBuyWard,
+  finishWardNight,
+  campaignCount,
+  campaignCadence,
+  invasion,
+  nextWaypoint,
+  waveFor,
+} from "./watch.js";
 import { blocksRoute } from "./land.js";
 import { validExpedition, caravan } from "./valley.js";
 import { mix } from "./estate.js";
 // Metres and seconds. All random choices advance the run's own saved stream.
 export const STEP = 1 / 30,
-  DAYS = 5;
+  DAYS = CAMPAIGN;
+export const supplies = [
+  ["wood", 5],
+  ["apples", 6],
+  ["scrap", 3],
+];
 export const tools = {
   branch: { name: "Old branch", damage: 2, reach: 2.6, delay: 0.57 },
   axe: { name: "Woodsman’s axe", damage: 5, reach: 3, delay: 0.56 },
   scythe: { name: "Moon scythe", damage: 4, reach: 4.1, delay: 0.38 },
 };
+export function offer(id, watch) {
+  return id === "ward"
+    ? [
+        "Three-night ward",
+        "Shield yourself and the objective. Endless nights require one unprotected night before renewal.",
+        { money: watch.ward.price },
+      ]
+    : catalog[id];
+}
 export const catalog = {
   temper: [
     "Temper axe",
@@ -174,6 +201,7 @@ export function fresh(
     Object.assign(s, {
       version: 3,
       ...(field.land ? { generator: 4 } : {}),
+      ...(field.homestead ? { ward: 0, wardRest: 0, gathered: 0 } : {}),
       voyage,
       ticket,
       practice,
@@ -196,16 +224,35 @@ export function fresh(
   replenish(s, field);
   return s;
 }
-export function validateSave(v, field) {
+export function validateSave(v, field, watch) {
+  const modern = v?.version === 3 && v.generator === 4 && !!field.homestead;
+  const extended = modern && v.endless === true && !v.practice;
+  if (
+    v &&
+    ((v.endless !== undefined && !extended) ||
+      (extended && (v.lure || v.fire || v.cleared)) ||
+      (v.wardRest !== undefined &&
+        (!modern || (v.wardRest !== 0 &&
+          (v.wardRest !== 1 || !extended || v.ward !== 0)))) ||
+      ["ward", "gathered"].some(
+        (k) =>
+          v[k] !== undefined &&
+          (!modern ||
+            !Number.isInteger(v[k]) ||
+            v[k] < 0 ||
+            v[k] > (k === "ward" ? MAX_WARD : 7)),
+      ))
+  )
+    throw Error("Invalid homestead state");
   if (
     !v ||
     (v.version !== 2 && (v.version !== 3 || !validExpedition(v))) ||
     !["gentle", "standard", "blight"].includes(v.mode) ||
     !["day", "night"].includes(v.phase) ||
     v.ended ||
-    !Number.isInteger(v.day) ||
+    !Number.isSafeInteger(v.day) ||
     v.day < 1 ||
-    v.day > DAYS
+    (extended ? v.day <= DAYS : v.day > DAYS)
   )
     throw Error("Invalid season");
   if (
@@ -237,6 +284,9 @@ export function validateSave(v, field) {
   )
     throw Error("Departure differs from generated farm");
   const template = fresh(field);
+  const wave = extended && watch && waveFor(watch, v.day);
+  if (extended && (!wave || !Number.isSafeInteger(wave.count)))
+    throw Error("Invalid watch");
   function check(o, shape) {
     for (const [k, val] of Object.entries(shape)) {
       if (
@@ -260,11 +310,11 @@ export function validateSave(v, field) {
     v.player.hp <= 0 ||
     v.heart.hp <= 0 ||
     v.remaining < 0 ||
-    v.remaining > 50 ||
+    v.remaining > (wave ? wave.count + 12 : 50) ||
     v.fruit.length > field.trees.length ||
     v.hands.length > 3 ||
     v.built.length > 10 ||
-    v.pests.length > 18 ||
+    v.pests.length > (wave ? wave.live : 18) ||
     v.bolts.length > 32
   )
     throw Error("Invalid inventory");
@@ -276,17 +326,26 @@ export function validateSave(v, field) {
     ...v.hands,
     ...v.bolts,
   ])
-    if (
-      !(
-        Number.isFinite(p.x) &&
-        Number.isFinite(p.z) &&
-        Math.abs(p.x) <= 24 &&
-        Math.abs(p.z) <= 21
-      )
-    )
+    if (!(
+      Number.isFinite(p.x) &&
+      Number.isFinite(p.z) &&
+      Math.abs(p.x) <= (modern ? 28 : 24) &&
+      Math.abs(p.z) <= (modern ? 24 : 21)
+    ))
       throw Error("Invalid coordinates");
   for (const p of v.pests)
-    if (!Object.hasOwn(enemies, p.kind) || !(p.hp > 0))
+    if (
+      !Object.hasOwn(enemies, p.kind) ||
+      !(p.hp > 0) ||
+      (extended
+        ? !Number.isInteger(p.lane) ||
+          p.lane < 0 ||
+          p.lane > 2 ||
+          !Number.isInteger(p.node) ||
+          p.node < 1 ||
+          p.node >= invasion(field, p.lane).length
+        : p.lane !== undefined || p.node !== undefined)
+    )
       throw Error("Invalid wave");
   for (const b of v.built)
     if (!["shed", "turret", "barricade"].includes(b.kind))
@@ -312,15 +371,14 @@ export function validateSave(v, field) {
   )
     throw Error("Invalid counter");
   if (
-    v.heart.x !== 0 ||
-    v.heart.z !== 0 ||
+    v.heart.x !== (extended ? field.homestead.porch.x : 0) ||
+    v.heart.z !== (extended ? field.homestead.porch.z : 0) ||
     v.heart.hp > 100 ||
     v.player.hp > 100 ||
     !v.owned.includes("branch") ||
     v.player.stamina < 0 ||
     v.player.stamina > 100 ||
-    Math.abs(v.player.x) > field.extent[0] ||
-    Math.abs(v.player.z) > field.extent[1]
+    !legalPlayer(v.player, field)
   )
     throw Error("Invalid keeper");
   const ids = new Set();
@@ -374,6 +432,10 @@ export function available(s, r) {
     w = s.voyage;
   if (!w) return a;
   if (r === "exchange") {
+    if (canBuyWard(s)) {
+      if (s.endless) a.unshift("ward");
+      else a.push("ward");
+    }
     if (
       w.works.includes(1) &&
       w.roles.includes(0) &&
@@ -392,13 +454,17 @@ export function available(s, r) {
     a.push("mill");
   return a;
 }
-export function trade(s, id, limits, field, emit) {
+export function trade(s, id, limits, field, emit, watch) {
   const fail = (msg) => {
     notice(s, msg);
     return false;
   };
-  if (!Object.hasOwn(catalog, id)) return false;
-  if (!Object.hasOwn(catalog, id)) return false;
+  if (id !== "ward" && !Object.hasOwn(catalog, id)) return false;
+  if (
+    id === "ward" &&
+    (!field.homestead || !watch?.ward || !available(s, "exchange").includes(id))
+  )
+    return fail(s.wardRest ? "Survive one unprotected night to renew your ward." : "Buy a ward by day once the old one expires.");
   if (id === "heal" && s.cider > 0 && s.player.hp < 100) {
     s.cider--;
     s.player.hp = Math.min(s.player.hp + 45, 100);
@@ -406,7 +472,7 @@ export function trade(s, id, limits, field, emit) {
     emit("heal", s.player);
     return true;
   }
-  const [name, , cost] = catalog[id];
+  const [name, , cost] = offer(id, watch);
   if (Object.entries(cost).some(([k, v]) => s[k] < v))
     return fail("Missing supplies");
   const build = ["turret", "barricade", "shed"].includes(id);
@@ -418,7 +484,7 @@ export function trade(s, id, limits, field, emit) {
     if (
       Math.abs(s.player.x) > field.extent[0] - 1 ||
       Math.abs(s.player.z) > field.extent[1] - 1 ||
-      dist(s.player, s.heart) < 2.35 ||
+      Math.hypot(s.player.x, s.player.z) < 2.35 ||
       nearest(field.trees, s.player, 1.6) ||
       nearest(s.built, s.player, 2) ||
       nearest(s.pests, s.player, 1.3) ||
@@ -459,6 +525,7 @@ export function trade(s, id, limits, field, emit) {
       yaw: 0,
       moving: false,
     });
+  else if (id === "ward") s.ward = watch.ward.nights;
   else if (id === "sell") s.money += s.voyage?.roles.includes(4) ? 24 : 18;
   else if (id === "temper") s.tempered = true;
   else if (id === "freight") {
@@ -475,7 +542,14 @@ export function trade(s, id, limits, field, emit) {
     s.owned.push(id);
     s.tool = id;
   }
-  notice(s, build ? name + " built" : name + " ✓");
+  notice(
+    s,
+    id === "repair" && s.endless
+      ? "Farmhouse repaired"
+      : build
+        ? name + " built"
+        : name + " ✓",
+  );
   emit(id === "heal" ? "heal" : "trade", s.player);
   return true;
 }
@@ -497,7 +571,7 @@ const enemies = {
   brute: [12, 1.07, 12],
   king: [68, 0.93, 17],
 };
-function spawn(s, emit) {
+function spawn(s, emit, field, wave) {
   const w = s.voyage;
   const u = w
     ? (s.enemyRng = (Math.imul(1664525, s.enemyRng) + 1013904223) >>> 0) /
@@ -511,10 +585,12 @@ function spawn(s, emit) {
         (s.pattern === 2 && s.day >= 2 && s.remaining % 2 ? Math.PI : 0)
       : u * 2 * Math.PI,
     i = s.remaining--;
+  const outside = isOutside(s.player, field);
+  const hunt = outside && (s.age < 0.15 || i % 3 === 0);
   const kind =
-    s.day === 5 && i === 6
+    (s.day === 5 || wave?.surge) && i === 6
       ? "king"
-      : w && s.lure && i % 4 === 1
+      : hunt || (w && s.lure && i % 4 === 1)
         ? "runner"
         : s.day >= 3 && (i + (s.pattern || 0)) % 5 === 0
           ? "brute"
@@ -569,6 +645,26 @@ function spawn(s, emit) {
       e.z = o.z * 3.1;
     }
   }
+  if (wave || hunt) {
+    const lane = hunt
+      ? s.player.x > 18
+        ? 0
+        : s.player.x < -18
+          ? 2
+          : 1
+      : (s.gate + s.day + i) % 3;
+    const start = invasion(field, lane)[0];
+    e.x = start.x;
+    e.z = start.z;
+    if (wave) {
+      e.lane = lane;
+      e.node = 1;
+      e.speed *= wave.speed;
+      e.damage *= wave.damage;
+      e.max += wave.health;
+      e.hp = e.max;
+    }
+  }
   s.pests.push(e);
   if (kind === "king") {
     e.slam = 1.8;
@@ -576,7 +672,57 @@ function spawn(s, emit) {
     emit("king", e);
   }
 }
-export function dusk(s, emit) {
+// Only a settled campaign may enter the long watch. Keep the same seed,
+// buildings, equipment and ticket, so ending a watch cannot pay twice.
+export function stay(s, field, watch, emit) {
+  if (
+    s.ended !== "won" ||
+    s.practice ||
+    s.day !== DAYS ||
+    !s.voyage ||
+    !field.homestead ||
+    watch.defend !== "porch" ||
+    !waveFor(watch, DAYS + 1)
+  )
+    return false;
+  s.endless = true;
+  s.ended = "";
+  Object.assign(s.heart, field.homestead.porch, { hp: 100, hurt: 0 });
+  dawn(s, field, emit, watch);
+  notice(s, "Defend the farmhouse · Follow the north road");
+  return true;
+}
+
+function dawn(s, field, emit, watch) {
+  const shed = s.built.some((b) => b.kind === "shed");
+  s.day++;
+  s.phase = "day";
+  s.left = 40;
+  s.age = 0;
+  if (field.homestead) {
+    s.gathered = 0;
+    finishWardNight(s, watch);
+  }
+  const woodGain = s.voyage?.works.includes(0) ? 7 : 4,
+    pay = 10 + (shed ? 16 : 0) + caravan(s.voyage);
+  s.wood += woodGain;
+  s.money += pay;
+  s.player.hp = Math.min(100, s.player.hp + 15 + (shed ? 15 : 0));
+  s.score += 100;
+  s.pressure = 0;
+  replenish(s, field);
+  if (s.voyage) {
+    s.lure = s.fire = s.cleared = false;
+    if (s.voyage.roles.includes(3))
+      s.player.hp = Math.min(100, s.player.hp + 12);
+  }
+  notice(s, s.wardRest
+    ? "Ward faded · Defend the farmhouse tonight"
+    : "Dawn · +" + woodGain + " wood · +" + pay + " coins");
+  emit("day", s.itinerary?.[s.day - 2] ?? s.heart);
+}
+
+export function dusk(s, emit, watch) {
   if (s.phase !== "day") return false;
   s.phase = "night";
   s.age = 0;
@@ -584,7 +730,9 @@ export function dusk(s, emit) {
   s.spawn = 0;
   s.curse = Math.min(100, 4 + 9 * (s.day - 1) + s.pressure * 0.45);
   s.remaining =
-    4 + 3 * s.day + Math.floor(s.pressure / 24) + (s.mode === "blight" ? 3 : 0);
+    campaignCount(s.day) +
+    Math.floor(s.pressure / 24) +
+    (s.mode === "blight" ? 3 : 0);
   if (s.voyage) {
     if (s.day === 1) s.remaining = s.mode === "blight" ? 8 : 5;
     if (s.day > 1 && s.mode === "gentle") s.remaining -= 2;
@@ -595,7 +743,19 @@ export function dusk(s, emit) {
         Math.floor(s.voyage.site / 6) + Math.floor((s.voyage.year - 1) / 2),
       ) + (s.voyage.infected ? 2 : 0);
   }
-  notice(s, "Night " + s.day + " · " + nights[s.day - 1]);
+  if (s.endless) {
+    const wave = waveFor(watch, s.day);
+    s.remaining =
+      wave.count +
+      Math.min(watch.growth - 1, Math.floor(s.pressure / 24)) +
+      (s.mode === "blight" ? 5 : s.mode === "gentle" ? -3 : 0);
+    notice(
+      s,
+      "Night " +
+        s.day +
+        (wave.surge ? " · King at the gates" : " · Guard the porch"),
+    );
+  } else notice(s, "Night " + s.day + " · " + nights[s.day - 1]);
   emit("night", s.heart);
   return true;
 }
@@ -617,11 +777,10 @@ function walk(v, t, step) {
   v.moving = true;
 }
 function resolve(s, p, field, radii) {
-  slide(p, s.heart, radii.shrine);
+  slide(p, s.endless ? { x: 0, z: 0 } : s.heart, radii.shrine);
   for (const t of field.trees) slide(p, t, radii.trunk);
   for (const b of s.built) slide(p, b, radii.structure);
-  p.x = clamp(p.x, -field.extent[0], field.extent[0]);
-  p.z = clamp(p.z, -field.extent[1], field.extent[1]);
+  constrainPlayer(p, field);
 }
 export function footing(s, p) {
   const f = s.itinerary?.find((o) => o.kind === "ford");
@@ -663,14 +822,30 @@ export function advance(s, input, ctx) {
   resolve(s, p, field, radii);
   if (input.collect || input.auto) pick(s, p, emit, input.collect ? 2.1 : 1.4);
   if (s.phase === "day") {
+    if (field.homestead) {
+      for (const [index, basket] of field.homestead.forage.entries()) {
+        if (s.gathered & (1 << index) || dist(p, basket) > 1.3) continue;
+        s.gathered |= 1 << index;
+        const [resource, amount] = supplies[index];
+        s[resource] += amount;
+        notice(s, "Trail basket · +" + amount + " " + resource);
+        emit("pick", basket);
+      }
+    }
     s.left = Math.max(0, s.left - dt);
     if (s.frame % 53 === 0 && s.fruit.length < 26) fruit(s, field);
-    if (!s.left) dusk(s, emit);
+    if (!s.left) dusk(s, emit, ctx.watch);
   } else {
     s.spawn -= dt;
-    if (s.spawn <= 0 && s.remaining > 0 && s.pests.length < limits.live) {
-      spawn(s, emit);
-      s.spawn = 1.78 - 0.17 * s.day;
+    const wave = s.endless && waveFor(ctx.watch, s.day);
+    if (
+      s.spawn <= 0 &&
+      s.remaining > 0 &&
+      s.pests.length <
+        (wave ? Math.min(limits.watch ?? ACTIVE, wave.live) : limits.live)
+    ) {
+      spawn(s, emit, field, wave);
+      s.spawn = wave ? wave.interval : campaignCadence(s.day);
     }
   }
   const weapon = tools[s.tool];
@@ -735,8 +910,14 @@ export function advance(s, input, ctx) {
     }
   for (const [i, v] of s.hands.entries()) {
     v.moving = false;
-    const a = s.phase === "day" ? nearest(s.fruit, v) : { x: i * 2 - 2, z: 2 };
-    if (a && dist(v, a) > 0.8) walk(v, a, dt * 2.85);
+    const a =
+      s.phase === "day"
+        ? nearest(s.fruit, v)
+        : { x: i * 2 - 2, z: s.endless ? -12 : 2 };
+    if (a && dist(v, a) > 0.8) {
+      walk(v, field.homestead ? pursuitAim(field, v, a) : a, dt * 2.85);
+      if (field.homestead) constrainPlayer(v, field);
+    }
     if (s.phase === "day" && !v.cool && pick(s, v, emit, 1.1)) v.cool = 3;
     else if (s.phase === "night") shoot(v, 8, 2, 1.6);
   }
@@ -751,14 +932,18 @@ export function advance(s, input, ctx) {
     return true;
   });
   for (const e of s.pests) {
-    if (e.hp <= 0 || e.stun) continue;
+    // Knockback and crowd separation must respect the same gates as pursuit.
+    if (e.hp <= 0 || e.stun) {
+      if (field.homestead) constrainPlayer(e, field);
+      continue;
+    }
     e.moving = false;
     if (e.kind === "king") {
       e.slam -= dt;
       if (!e.mark && e.slam <= 1.15)
         e.mark = s.pattern === 1 ? { x: e.x, z: e.z } : { x: p.x, z: p.z };
       if (e.slam <= 0) {
-        if (dist(p, e.mark) < 2.1) {
+        if (!s.ward && dist(p, e.mark) < 2.1) {
           p.hp = Math.max(
             0,
             p.hp - (s.mode === "gentle" ? 11 : s.mode === "blight" ? 29 : 22),
@@ -772,11 +957,13 @@ export function advance(s, input, ctx) {
       }
     }
     for (const other of s.pests) if (other !== e) slide(e, other, 0.73);
+    const hunting = isOutside(p, field) && dist(e, p) < 10;
     const b = nearest(s.built, e, 1.75),
       t =
         b ||
+        (hunting ||
         (dist(e, p) < (e.kind === "runner" ? 7 : 3.4) &&
-        dist(e, p) < dist(e, h) + 1
+          dist(e, p) < dist(e, h) + 1)
           ? p
           : h);
     const range = t === p ? 1.16 : 1.65;
@@ -791,15 +978,25 @@ export function advance(s, input, ctx) {
             : e.victim === "heart"
               ? h
               : s.built.find((b) => b.id === e.victim);
-        if (victim && dist(e, victim) < (victim === p ? 1.65 : 2.2)) {
-          victim.hp = Math.max(0, victim.hp - e.damage);
+        if (
+          victim &&
+          !(s.ward && (victim === h || victim === p)) &&
+          dist(e, victim) < (victim === p ? 1.65 : 2.2)
+        ) {
+          const bite =
+            victim === p && isOutside(p, field) ? e.damage * 2 : e.damage;
+          victim.hp = Math.max(0, victim.hp - bite);
           victim.hurt = 0.4;
           if (victim.kind === "barricade") hit(e, 4);
           emit("hurt", victim);
         }
       }
     } else if (dist(e, t) > range) {
-      walk(e, t, e.speed * dt);
+      let aim = s.endless && t === h ? nextWaypoint(field, e, h) : t;
+      // When someone crosses the rail, steer through the opening first.
+      // The porch and the three trails are the only navigable outer arms.
+      if (field.homestead && t === p) aim = pursuitAim(field, e, p);
+      walk(e, aim, e.speed * dt * (hunting ? 1.65 : 1));
       for (const tree of field.trees)
         if (
           Math.abs(e.x - tree.x) < 0.51 &&
@@ -815,33 +1012,14 @@ export function advance(s, input, ctx) {
       e.yaw = face(e, t);
       e.victim = t === p ? "player" : t === h ? "heart" : t.id;
     }
+    if (field.homestead) constrainPlayer(e, field);
   }
   s.pests = s.pests.filter((e) => e.hp > 0);
   s.built = s.built.filter((b) => b.hp > 0);
   if (!p.hp || !h.hp) s.ended = !p.hp ? "keeper" : "heart";
   else if (s.phase === "night" && !s.remaining && !s.pests.length) {
     if (s.day === DAYS) s.ended = "won";
-    else {
-      const shed = s.built.some((b) => b.kind === "shed");
-      s.day++;
-      s.phase = "day";
-      s.left = 40;
-      s.age = 0;
-      const woodGain = s.voyage?.works.includes(0) ? 7 : 4,
-        pay = 10 + (shed ? 16 : 0) + caravan(s.voyage);
-      s.wood += woodGain;
-      s.money += pay;
-      p.hp = Math.min(100, p.hp + 15 + (shed ? 15 : 0));
-      s.score += 100;
-      s.pressure = 0;
-      replenish(s, field);
-      if (s.voyage) {
-        s.lure = s.fire = s.cleared = false;
-        if (s.voyage.roles.includes(3)) p.hp = Math.min(100, p.hp + 12);
-      }
-      notice(s, "Dawn · +" + woodGain + " wood · +" + pay + " coins");
-      emit("day", s.itinerary?.[s.day - 2] ?? h);
-    }
+    else dawn(s, field, emit, ctx.watch);
   }
   if (s.ended) emit(s.ended === "won" ? "won" : "lost", p);
 }

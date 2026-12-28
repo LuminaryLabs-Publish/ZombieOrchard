@@ -3,6 +3,7 @@
 // stream, prop order and fruit indexing even as new land generation evolves.
 import { surveyFarm, routeFarm, plantRows, decorate, mix } from "./estate.js";
 import { groundHeight, lanes } from "./land.js";
+import { settleGates } from "./gates.js";
 function operation(name, inputs, key, fn) {
   return {
     id: "orchard." + name,
@@ -186,6 +187,9 @@ export function farmStages(legacy) {
           ? habitat(plot, brief, models)
           : legacy.execute({ brief, models, plot }).estate,
     ),
+    operation("gates", ["estate"], "estate", ({ estate }) =>
+      settleGates(estate, groundHeight),
+    ),
   ];
 }
 
@@ -198,12 +202,13 @@ export function buildFarm(stages) {
     ["brief", "models"],
     "estate",
     ({ brief, models }) => {
-      const [land, routes, fit, rows, habitat] = stages;
+      const [land, routes, fit, rows, habitat, gates] = stages;
       const { survey } = land.execute({ brief });
       const { routed } = routes.execute({ survey });
       const { lot } = fit.execute({ routed, models });
       const { plot } = rows.execute({ lot, models });
-      return habitat.execute({ plot, brief, models }).estate;
+      const { estate } = habitat.execute({ plot, brief, models });
+      return gates.execute({ estate }).estate;
     },
   );
 }

@@ -9,6 +9,7 @@ import * as T from "../vendor/three.js";
 import { pose } from "../art/figures.js";
 
 import { sky } from "../art/field.js";
+import { flankingPines } from "../art/landscape.js";
 import { random } from "../orchard/factory.js";
 import { clamp, dist, tools } from "../orchard/rules.js";
 const mix = (a, b, t) => a + (b - a) * t;
@@ -32,6 +33,9 @@ export function createWorld(canvas, game, studio, clock) {
     rand = random(289),
     night = { value: 0 };
   let estate = product.estate;
+  // Inspection can attach after a saved game has already been mounted.
+  // Match the initial workshop cache to the active estate in that case.
+  if (estate.homestead) studio.reset(estate);
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -62,15 +66,16 @@ export function createWorld(canvas, game, studio, clock) {
     sun = new T.DirectionalLight(product.sun.color, product.sun.intensity),
     rim = new T.DirectionalLight(0xffce77, 1.1);
   rim.position.set(8, 5, -10);
-  sun.position.fromArray(product.sun.position);
+  // Preserve the sun angle but lift the caster beyond the west approach.
+  sun.position.fromArray(product.sun.position).multiplyScalar(1.78);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
-    left: -29,
-    right: 29,
-    top: 26,
-    bottom: -26,
+    left: -34,
+    right: 34,
+    top: 33,
+    bottom: -33,
     near: 0.2,
-    far: 72,
+    far: 84,
   });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.mapSize.set(2048, 2048);
@@ -114,17 +119,24 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
+  const houseLamps = [];
   function dress() {
     const batches = new Map();
-    for (const p of estate.props) {
+    for (const p of [...estate.props, ...flankingPines(estate)]) {
       const obj = model(p.kind, p.variant);
       obj.position.set(p.x, p.y, p.z);
       obj.rotation.y = p.yaw;
       obj.scale.setScalar(p.scale);
       obj.updateMatrixWorld(true);
+      if (p.kind === "barn" && estate.homestead) {
+        for (const sign of [-1, 1]) {
+          const glow = makeGlow(0xffb037, 2.8);
+          glow.position.set(sign * 1.758, 2.27, 3.18).applyMatrix4(obj.matrixWorld);
+          houseLamps.push(glow);
+          props.add(glow);
+        }
+      }
       if (["ground", "grass", "heart", "barn"].includes(p.kind)) {
-        if (["grass", "ground"].includes(p.kind))
-          obj.userData.fieldLocal = true;
         props.add(obj);
         continue;
       }
@@ -325,10 +337,10 @@ export function createWorld(canvas, game, studio, clock) {
     props.traverse((o) => {
       if (o.userData.canopy) o.material.dispose();
       o.isInstancedMesh && o.dispose();
-      if (o.isSprite || o.parent?.userData?.fieldLocal) o.material?.dispose();
+      if (o.isSprite || o.material?.userData?.orchardLocal) o.material?.dispose();
     });
     props.clear();
-    chunks.length = trees.length = glows.length = 0;
+    chunks.length = trees.length = glows.length = houseLamps.length = 0;
     for (const b of baskets)
       for (const { mesh } of b.parts) {
         actorLayer.remove(mesh);
@@ -471,6 +483,28 @@ export function createWorld(canvas, game, studio, clock) {
     body("keeper", "keeper", p, s.hero ?? 0);
     const task = opportunity(s);
     eventLight.intensity = 0;
+    if (estate.homestead) {
+      // A basket changes from full to empty when the keeper takes the
+      // supplies. Keep the same position at dusk and after save recovery.
+      for (const [i, site] of estate.homestead.forage.entries()) {
+        const ready = !(s.gathered & (1 << i));
+        const stand = {
+          x: site.standX,
+          z: site.standZ,
+          yaw: i * 0.14 - 0.1,
+        };
+        const basket = get("cache" + i, "crate", stand, 5 * i + (ready ? 1 : 2));
+        basket.scale.setScalar(1.14);
+        if (ready && s.phase === "day")
+          mark(site.x, site.z, 0.82 + 0.045 * Math.sin(3 * clock.value), 0xffd07b, 0.053, 0.84);
+      }
+      const door = estate.homestead.porch;
+      if (s.endless) {
+        const light = s.ward > 0 ? 0x78f9de : s.heart.hp < 30 ? 0xff6935 : 0xffcc56;
+        // Keep the arc in front of the sill, away from the keeper's ring.
+        mark(door.x, door.z, 1.88, light, 0.073, 0.83, true).rotation.z = Math.PI;
+      }
+    }
 
     const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
     if (bridgeSite && (s.bridge || task?.kind === "ford")) {
@@ -825,6 +859,12 @@ export function createWorld(canvas, game, studio, clock) {
     setFarmAtmosphere(clock.value, clock.wet.value);
     atmosphere(estate, p, n, rain, snow, opts, signal.grain, isTitle);
     shower.visible = (rain || snow) && !opts.reduced;
+    // Preserve world-locked precipitation and windfall out to each trail.
+    const reach = estate.homestead?.ends;
+    const scaleX = reach ? (reach.east[0] + 6) / 21 : 1;
+    const scaleZ = reach ? (reach.south[1] + 6) / 18 : 1;
+    dust.scale.set(scaleX, 1, scaleZ);
+    shower.scale.set(scaleX, 1, scaleZ);
     if (shower.visible) {
       shower.material.size = snow ? 0.1 : 0.052;
       const a = shower.geometry.attributes.position;
@@ -844,8 +884,27 @@ export function createWorld(canvas, game, studio, clock) {
     sun.color.copy(color(product.sun.color, 0x6d95ff, n));
     sun.intensity = mix(product.sun.intensity * (rain ? 0.62 : 0.95), 1.55, n);
     beacon.intensity = 5 + 27 * n + Math.sin(5 * t) * 1.5;
-    torch.intensity = isTitle ? 6 : 11 * n;
-    torch.position.set(p.x, 2.35, p.z + 0.5);
+    // The home inherits the shrine's light when defense moves to the door.
+    // Avoid extra point lights for the threshold or paid watch.
+    const protect = !isTitle && estate.homestead && s.endless;
+    const home = protect ? estate.homestead.porch : null;
+    const lampColor = !home ? 0xffac38 : s.ward > 0 ? 0x78f9de :
+      s.heart.hurt > 0 || s.heart.hp < 30 ? 0xff5733 : 0xffac38;
+    for (const light of houseLamps) {
+      light.material.color.set(lampColor);
+      light.material.opacity = (protect ? 0.4 : 0.21) + 0.32 * n;
+    }
+    // Raise the watch light above a keeper at the sill. The carried torch
+    // and house light would otherwise overexpose the same face and boards.
+    const atDoor = home ? clamp((4 - dist(p, home)) / 3, 0, 1) : 0;
+    if (home) beacon.intensity *= 0.5;
+    beacon.position.set(home?.x ?? 0, home ? 3.65 : 2, home ? home.z + 1.55 : 0);
+    beacon.color.set(home ? lampColor : s.ward > 0 ? 0x78f9de : 0xff922e);
+    halo.position.set(home?.x ?? 0, home ? 2.98 : 1.8, home ? home.z + 0.28 : 0);
+    halo.material.opacity = home ? 0.25 : 0.68;
+    halo.material.color.set(s.ward > 0 ? 0x78f9de : lampColor);
+    torch.intensity = isTitle ? 6 : (11 - 2.5 * atDoor) * n;
+    torch.position.set(p.x, 2.35 + 0.66 * atDoor, p.z + 0.5 + 1.04 * atDoor);
     halo.scale.setScalar(3.5 + Math.sin(t * 3) * 0.21);
     dust.position.set(
       Math.sin(clock.value * 0.24) * 1.4,
@@ -887,7 +946,7 @@ export function createWorld(canvas, game, studio, clock) {
         });
     } else {
       const angle = (product.camera.elevation * Math.PI) / 180;
-      const [x, , z] = focusOn(p, cam);
+      const [x, , z] = focusOn(p, cam, estate.homestead);
       focus.lerp(
         vec.set(x, height(p.x, p.z) * 0.55, z),
         transition || changedRoute || resized || opts.reduced
