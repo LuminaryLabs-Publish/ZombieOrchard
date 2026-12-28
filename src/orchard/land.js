@@ -64,6 +64,18 @@ export function elevation(land, x, z) {
   return grade * (land.relief * wave - w * land.saturation * 0.115);
 }
 
+// The event coordinate belongs to the player's approach. Seat its visible
+// prop on a shoulder, facing the ring, including after the fire is lit.
+// The inside bank lies clear of the widest channel, rocks and bridge ramp.
+export function eventAnchor({ kind, x, z }) {
+  const length = Math.hypot(x, z) || 1;
+  const inward = kind === "ford" ? 1.49 : 0.32;
+  const shoulder = kind === "press" ? 1.94 : 1.52;
+  const dx = (-x * inward - z * shoulder) / length;
+  const dz = (-z * inward + x * shoulder) / length;
+  return { x: x + dx, z: z + dz, yaw: Math.atan2(-dx, -dz) };
+}
+
 export function groundHeight(estate, x, z, s) {
   let h = elevation(estate?.land, x, z);
   if (!s?.bridge) return h;

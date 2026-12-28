@@ -1,4 +1,4 @@
-import { groundHeight } from "../orchard/land.js";
+import { eventAnchor, groundHeight } from "../orchard/land.js";
 import { footing } from "../orchard/rules.js";
 import { veil, fadeLeaves } from "./atmosphere.js";
 import { setFarmAtmosphere } from "../art/scenery.js";
@@ -488,7 +488,7 @@ export function createWorld(canvas, game, studio, clock) {
           frost: "lantern",
           ford: "lantern",
         }[id];
-      const vv = { ...task, yaw: Math.atan2(-task.x, -task.z) };
+      const vv = eventAnchor(task);
       const o = get(
         "site",
         kind,
@@ -497,12 +497,12 @@ export function createWorld(canvas, game, studio, clock) {
       );
       if (id === "rescue") pose(o, { time: t });
       o.scale.setScalar(id === "rot" ? 0.68 : id === "press" ? 0.76 : 1);
-      eventLight.position.set(task.x, 1.5, task.z);
+      eventLight.position.set(vv.x, 1.5, vv.z);
       eventLight.intensity = 5 + Math.cos(4 * t);
       mark(task.x, task.z, 1.2 + 0.1 * Math.sin(4 * t), 0xffce74, 0.12);
     }
     if (s.fire) {
-      const a = s.itinerary.find((o) => o.kind === "frost");
+      const a = eventAnchor(s.itinerary.find((o) => o.kind === "frost"));
       eventLight.position.set(a.x, 1.2, a.z);
       eventLight.intensity = 17 + Math.sin(t * 7);
       get("brazier", "lantern", a, 1);

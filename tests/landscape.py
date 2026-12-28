@@ -104,6 +104,8 @@ with sync_playwright() as p:
     frame("reopened")
     assert page.evaluate("game.act('dusk')")
     page.evaluate("for(let i=0;i<95;i++)game.step(1/30,{})")
+    # Capture settled light instead of the very first dusk transition frame.
+    page.evaluate("game.settings.reduced=true")
     frame("night")
     assert len(set(s["sha256"] for s in shots.values()))==len(shots)
     (out/"angles.json").write_text(json.dumps(shots,indent=2))

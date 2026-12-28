@@ -1,0 +1,116 @@
+{
+  "entry": {
+    "frame": 2,
+    "calls": 30,
+    "triangles": 154914,
+    "points": 380,
+    "lines": 0,
+    "travel": {
+      "speed": 0,
+      "still": 0,
+      "grain": 0,
+      "zoom": 1,
+      "x": 0,
+      "z": 3,
+      "y": null,
+      "focusX": 0,
+      "focusZ": 3,
+      "clock": 0.25,
+      "canopies": 0,
+      "particles": 0,
+      "visibleFruit": 0
+    },
+    "models": 41,
+    "geometries": 29,
+    "textures": 12
+  },
+  "ford": {
+    "frame": 3,
+    "calls": 46,
+    "triangles": 180307,
+    "points": 1053,
+    "lines": 0,
+    "travel": {
+      "speed": 0,
+      "still": 0,
+      "grain": 0,
+      "zoom": 1,
+      "x": -3.759790322629997,
+      "z": 0.049565526886266226,
+      "y": 0,
+      "focusX": -3.759790322629997,
+      "focusZ": 0.049565526886266226,
+      "clock": 0.45799999999999996,
+      "canopies": 0,
+      "particles": 0,
+      "visibleFruit": 23
+    },
+    "models": 40,
+    "geometries": 41,
+    "textures": 14
+  },
+  "bridge": {
+    "frame": 4,
+    "calls": 44,
+    "triangles": 180819,
+    "points": 1053,
+    "lines": 0,
+    "travel": {
+      "speed": 0,
+      "still": 0.208,
+      "grain": 0,
+      "zoom": 1,
+      "x": -3.759790322629997,
+      "z": 0.049565526886266226,
+      "y": 0.178,
+      "focusX": -3.759790322629997,
+      "focusZ": 0.049565526886266226,
+      "clock": 0.6659999999999999,
+      "canopies": 0,
+      "particles": 14,
+      "visibleFruit": 23
+    },
+    "models": 40,
+    "geometries": 42,
+    "textures": 14
+  },
+  "restored": {
+    "frame": 5,
+    "calls": 44,
+    "triangles": 180819,
+    "points": 1053,
+    "lines": 0,
+    "travel": {
+      "speed": 0,
+      "still": 0,
+      "grain": 0,
+      "zoom": 1,
+      "x": -3.759790322629997,
+      "z": 0.049565526886266226,
+      "y": 0.178,
+      "focusX": -3.759790322629997,
+      "focusZ": 0.049565526886266226,
+      "clock": 0.8739999999999999,
+      "canopies": 0,
+      "particles": 14,
+      "visibleFruit": 23
+    },
+    "models": 40,
+    "geometries": 42,
+    "textures": 14
+  },
+  "tested": [
+    "full plot protection",
+    "field action ford",
+    "action persisted",
+    "all journal tabs",
+    "restored map",
+    "audio decode"
+  ],
+  "sound": [
+    32,
+    32
+  ],
+  "errors": [],
+  "browser": "143.0.7499.0"
+}

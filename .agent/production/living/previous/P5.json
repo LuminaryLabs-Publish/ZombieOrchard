@@ -1,0 +1,588 @@
+{
+  "cycle": "P5",
+  "runtimeCommit": "a3ad569df3477667a297b289b620dd5600d1897b",
+  "runtimeDigest": "42243a32ba7ff9f56390f4003a5aa647ce9ce66d9e4ddc2420079aa70a5dff9f",
+  "files": 53,
+  "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "kitCommit": "37bb8d6ce2951cf58bc72ffce357f0e76bd4868d",
+  "matchedKitFiles": 2366,
+  "workflowTree": "5907c6b348ed05793ba53bb41ca4972de62250a2",
+  "campaigns": [
+    {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 2,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2470,
+      "ended": "won",
+      "frames": 3548,
+      "simSeconds": 118.26666666666667,
+      "elapsedMs": 4192.28,
+      "headlessTickP95ms": 6.448
+    },
+    {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 14,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2650,
+      "ended": "won",
+      "frames": 4692,
+      "simSeconds": 156.4,
+      "elapsedMs": 3047.91,
+      "headlessTickP95ms": 5.02
+    }
+  ],
+  "sight": {
+    "seeds": 512,
+    "variants": 60,
+    "visits": 5120,
+    "minimum": 29.183979395665844,
+    "exposed": 0,
+    "first": -1
+  },
+  "assertions": [
+    "Smoke passed",
+    "Campaign, market, clock, recovery and replay passed.",
+    "Pinned bundles, malformed saves, store boundaries and 750 scenery variants passed",
+    "63 boundary projections passed",
+    "Valley \u00b7 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
+    "Historical save resumed and resaved. Corrupt departures, legacy boundary, fallback routes and harvest supply passed."
+  ],
+  "strategy": {
+    "worlds": {
+      "starts": 1500,
+      "regions": [
+        250,
+        250,
+        250,
+        250,
+        250,
+        250
+      ],
+      "minTrees": 35,
+      "maxTrees": 48,
+      "repeats": 0
+    },
+    "sessions": 180,
+    "ticks": 851113,
+    "resolvedEvents": 314,
+    "groups": {
+      "gentle/harvest": {
+        "won": 13,
+        "keeper": 2,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/fortify": {
+        "won": 15,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/crew": {
+        "won": 14,
+        "keeper": 1,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/combat": {
+        "won": 15,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/harvest": {
+        "won": 8,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/fortify": {
+        "won": 6,
+        "keeper": 9,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/crew": {
+        "won": 7,
+        "keeper": 8,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/combat": {
+        "won": 8,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/harvest": {
+        "won": 3,
+        "keeper": 12,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/fortify": {
+        "won": 4,
+        "keeper": 11,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/crew": {
+        "won": 2,
+        "keeper": 13,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/combat": {
+        "won": 2,
+        "keeper": 13,
+        "heart": 0,
+        "stuck": 0
+      }
+    },
+    "stalls": 0,
+    "examples": []
+  },
+  "routes": {
+    "seeds": 108,
+    "sites": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "navigation": 108,
+    "trees": 4633,
+    "gates": 432,
+    "legacy": 100,
+    "replays": 18,
+    "reserveUses": 0,
+    "fordScenarios": 55,
+    "approachFailures": 0,
+    "obstructions": 0,
+    "initial100": {
+      "misalignedGates": 0,
+      "trunkCentersNearPath": 0,
+      "trees": 4287
+    },
+    "maximumGradeBetweenAnchors": 0.1690063209463944,
+    "maximumGroundDeviation": 0.009196544871155829,
+    "minimumLaneEdgeToTrunkCenter": 0.5306180445280495,
+    "treeRange": [
+      39,
+      47
+    ],
+    "legacyDigest": "92b45ae605356ad899d16315f4e56f01520191fc5c1d91bb73226437667414a3"
+  },
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "unchangedEvidence": [
+    "foot.json",
+    "motion.json"
+  ],
+  "gate": "Nexus Sequence inspection replay \u00b7 one complete fixture accepted, seven invalid fixtures held",
+  "browser": {
+    "title": {
+      "frame": 2,
+      "calls": 42,
+      "triangles": 225134,
+      "points": 380,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0,
+        "z": 3,
+        "y": null,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 0.25,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 0
+      },
+      "models": 41,
+      "geometries": 40,
+      "textures": 14
+    },
+    "day": {
+      "frame": 4,
+      "calls": 53,
+      "triangles": 282262,
+      "points": 406,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0,
+        "z": 3,
+        "y": 0,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 0.6659999999999999,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 26
+      },
+      "models": 38,
+      "geometries": 49,
+      "textures": 15
+    },
+    "night": {
+      "frame": 10,
+      "calls": 46,
+      "triangles": 181438,
+      "points": 398,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0.832,
+        "grain": 0,
+        "zoom": 1.0416666666666667,
+        "x": 2.275,
+        "z": 4.049999999999999,
+        "y": 0,
+        "focusX": 2.275,
+        "focusZ": 4.049999999999999,
+        "clock": 1.9139999999999997,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 18
+      },
+      "models": 39,
+      "geometries": 45,
+      "textures": 14
+    },
+    "gateMatchesSpawn": true,
+    "compact": {
+      "frame": 11,
+      "calls": 47,
+      "triangles": 136018,
+      "points": 391,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 2.275,
+        "z": 4.049999999999999,
+        "y": 0,
+        "focusX": 2.275,
+        "focusZ": 4.049999999999999,
+        "clock": 2.122,
+        "canopies": 2,
+        "particles": 0,
+        "visibleFruit": 11
+      },
+      "models": 39,
+      "geometries": 46,
+      "textures": 14
+    },
+    "view-568": {
+      "frame": 15,
+      "calls": 50,
+      "triangles": 213472,
+      "points": 399,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0.208,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0.1826086956521736,
+        "z": 4.049999999999999,
+        "y": 0,
+        "focusX": 0.1826086956521736,
+        "focusZ": 4.049999999999999,
+        "clock": 2.9540000000000006,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 19
+      },
+      "models": 40,
+      "geometries": 49,
+      "textures": 16
+    },
+    "view-320": {
+      "frame": 17,
+      "calls": 44,
+      "triangles": 129380,
+      "points": 389,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0.208,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0.1826086956521736,
+        "z": 4.049999999999999,
+        "y": 0,
+        "focusX": 0.1826086956521736,
+        "focusZ": 4.049999999999999,
+        "clock": 3.370000000000001,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 9
+      },
+      "models": 40,
+      "geometries": 49,
+      "textures": 16
+    },
+    "portrait": {
+      "frame": 18,
+      "calls": 29,
+      "triangles": 132990,
+      "points": 380,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0.1826086956521736,
+        "z": 4.049999999999999,
+        "y": 0,
+        "focusX": 0.1826086956521736,
+        "focusZ": 4.049999999999999,
+        "clock": 3.578000000000001,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 0
+      },
+      "models": 40,
+      "geometries": 64,
+      "textures": 16
+    },
+    "won": {
+      "frame": 2,
+      "calls": 53,
+      "triangles": 203954,
+      "points": 1049,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": -4.184465928896825,
+        "z": 0.5902614318596353,
+        "y": 0,
+        "focusX": -4.184465928896825,
+        "focusZ": 0.5902614318596353,
+        "clock": 0.25,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 19
+      },
+      "models": 41,
+      "geometries": 46,
+      "textures": 17
+    },
+    "valley-won": {
+      "frame": 3,
+      "calls": 53,
+      "triangles": 203954,
+      "points": 1049,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": -4.184465928896825,
+        "z": 0.5902614318596353,
+        "y": 0,
+        "focusX": -4.184465928896825,
+        "focusZ": 0.5902614318596353,
+        "clock": 0.45799999999999996,
+        "canopies": 0,
+        "particles": 0,
+        "visibleFruit": 19
+      },
+      "models": 41,
+      "geometries": 46,
+      "textures": 17
+    },
+    "heart": {
+      "frame": 2,
+      "calls": 61,
+      "triangles": 230334,
+      "points": 404,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0,
+        "z": 3,
+        "y": 0,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 0.25,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 24
+      },
+      "models": 43,
+      "geometries": 53,
+      "textures": 19
+    },
+    "valley-heart": {
+      "frame": 3,
+      "calls": 61,
+      "triangles": 230334,
+      "points": 404,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0,
+        "z": 3,
+        "y": 0,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 0.45799999999999996,
+        "canopies": 1,
+        "particles": 0,
+        "visibleFruit": 24
+      },
+      "models": 43,
+      "geometries": 53,
+      "textures": 19
+    },
+    "outcomes": [
+      "victory and retry",
+      "heart defeat and retry"
+    ],
+    "sound": [
+      32,
+      32
+    ],
+    "tested": [
+      "render",
+      "keyboard",
+      "touch",
+      "settings",
+      "pause",
+      "reload plot 2",
+      "store",
+      "tool",
+      "menus",
+      "night wave",
+      "mobile",
+      "audio decode"
+    ],
+    "errors": [],
+    "browser": "143.0.7499.0",
+    "compactViewports": [
+      [
+        390,
+        844
+      ],
+      [
+        568,
+        320
+      ],
+      [
+        320,
+        568
+      ]
+    ]
+  },
+  "captures": {
+    "day.png": "baa3e499b10acd0480887c7a581efc61767a91944abd6a116853be6e78a23f10",
+    "view-320.png": "86572e68c719b580faa5e2d491c2058da4f3195c0002c50717b0f91857041043",
+    "compact.png": "187201e91437ad77f4e503a0bba39067e4db9b3b483342cf9887a1bb7fdc6873",
+    "night.png": "dff0fcb11fcd138530ae7cc450bb47fb87a806718feeef83e599d9f145cbed64",
+    "heart.png": "87a9c1cac568aa477a78a712760c0143c8b842ecf558087a46e43ff39144828e",
+    "view-568.png": "175db63b2e0c1bc232694d0a499c88f64300fe135dc35fe6951eea829571f81f",
+    "valley-heart.png": "29eedf3af2180fe9ea2aa3838efb55f30f0ab099e6dc3d2ecd508e6a3f8c3174",
+    "title.png": "3d9ab36063ef7b683b04a105dec9a56d938f1d009b043c2493560f135503b870",
+    "valley-won.png": "20a53b57c21416bccbd040641310d492906854ea057e2197b53e6c4c2718658a",
+    "won.png": "300b9d703084df98ac56394b073964f55ac20f681c96ec5a9076389ff1003f52",
+    "portrait.png": "8d0be8bc0ba28857482fef55702ea63b69b36189326dc0235862dc51a7eae0ed"
+  }
+}
