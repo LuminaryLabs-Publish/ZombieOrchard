@@ -24,7 +24,7 @@ with sync_playwright() as p:
  page.add_init_script("""window.requestAnimationFrame=f=>{window.run=f;return 1};
  window.advanceClock=()=>{window.tm=(window.tm||performance.now())+208;window.run(window.tm)};""")
  def boot():
-  page.goto(url)
+  page.goto(url,timeout=120000)
   page.wait_for_function('window.GameHost || !document.querySelector("#error-panel").hidden',polling=100,timeout=120000)
   assert page.evaluate('!!window.GameHost'),errors
   page.evaluate('document.fonts.ready')
@@ -49,6 +49,10 @@ with sync_playwright() as p:
   page.screenshot(path=str(out/(name+'.png')),timeout=90000)
   report[name]=page.evaluate('GameHost.stats()')
   assert report[name]['triangles']>1000
+  travel=report[name]['travel']
+  if name in ('day','ford','bridge'):
+   assert travel['visibleFruit'] > 0 and travel['visibleFruit'] <= len(state()['fruit'])
+  if name=='title':assert travel['particles']==travel['visibleFruit']==0
   print('Captured',name,flush=True)
  focus=os.environ.get("FOCUS")
  if focus:
@@ -60,6 +64,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':760,'height':480})
   boot();route('entry');frame()
   assert page.evaluate('GameHost.stats().models')<65
+  assert page.evaluate('GameHost.stats().travel.particles')==0
   report['entry']=page.evaluate('GameHost.stats()')
   original=page.evaluate("localStorage.getItem('zombieOrchard.2.1')")
   click('instant');route('run-setup');click('start');route('run-setup')

@@ -234,6 +234,20 @@ export function createWorld(canvas, game, studio, clock) {
     });
   let baskets = makeBaskets();
   const fruitMatrix = new T.Matrix4();
+  // One two-sided draw for every visible pickup ring. Keep tutorial and combat
+  // telegraphs separate because their arcs, opacity and scale animate independently.
+  const pickupRing = new T.InstancedMesh(
+    new T.RingGeometry(0.91, 1, 48),
+    new T.MeshBasicMaterial({
+      transparent: true, opacity: 0.74, depthWrite: false,
+      side: T.DoubleSide, forceSinglePass: true,
+    }),
+    128,
+  );
+  pickupRing.count = 0;
+  pickupRing.frustumCulled = false;
+  actorLayer.add(pickupRing);
+  const fruitBounds = new T.Sphere(new T.Vector3(), 1.64);
   const glints = new T.Points(
     new T.BufferGeometry(),
     new T.PointsMaterial({
@@ -507,6 +521,11 @@ export function createWorld(canvas, game, studio, clock) {
       ).rotation.z = -p.yaw - Math.PI;
     let glintCount = 0;
     for (const a of s.fruit) {
+      // Use this frame's camera. The sphere encloses the ring, elevated apple
+      // and glint. High quality also admits the full shadow-caster margin.
+      const floor = height(a.x, a.z);
+      fruitBounds.center.set(a.x, floor + 0.84, a.z);
+      if (!clip.intersectsSphere(fruitBounds)) continue;
       const basket = baskets[+a.gold],
         tree = estate.trees[a.tree];
       const opening = s.voyage && s.day === 1 && a.tree === 0 && !s.picked;
@@ -523,7 +542,7 @@ export function createWorld(canvas, game, studio, clock) {
         );
       tmp.position.set(
         a.x,
-        height(a.x, a.z) +
+        floor +
           (high ? 1.34 : 0.23) +
           0.07 * Math.sin(clock.value * 2 + a.id),
         a.z,
@@ -549,8 +568,16 @@ export function createWorld(canvas, game, studio, clock) {
         a.gold ? 0.87 : 0.26,
         a.gold ? 0.05 : 0.1,
       );
-      mark(a.x, a.z, 0.42, a.gold ? 0xffec68 : 0xffbd91, 0.045, 0.74);
+      tmp.position.set(a.x, floor + 0.045, a.z);
+      tmp.rotation.set(-Math.PI / 2, 0, 0);
+      tmp.scale.setScalar(0.42);
+      tmp.updateMatrix();
+      pickupRing.setMatrixAt(glintCount - 1, tmp.matrix);
+      pickupRing.setColorAt(glintCount - 1, tint.set(a.gold ? 0xffec68 : 0xffbd91));
     }
+    pickupRing.count = glintCount;
+    pickupRing.instanceMatrix.needsUpdate = true;
+    if (pickupRing.instanceColor) pickupRing.instanceColor.needsUpdate = true;
     glints.geometry.setDrawRange(0, glintCount);
     for (const a of Object.values(glints.geometry.attributes))
       a.needsUpdate = true;
@@ -662,7 +689,7 @@ export function createWorld(canvas, game, studio, clock) {
   }
   // Compact visible instances in their original material batches. Include
   // nearby shadow casters and never shrink the conservative full-size bounds.
-  function selectScenery(camera, isTitle) {
+  function updateFrustum(camera) {
     camera.updateMatrixWorld();
     clip.setFromProjectionMatrix(
       cameraTransform.multiplyMatrices(
@@ -672,6 +699,8 @@ export function createWorld(canvas, game, studio, clock) {
     );
     if (quality === "high")
       for (const plane of clip.planes) plane.constant += 4.5;
+  }
+  function selectScenery(isTitle) {
     for (const { m, list } of chunks) {
       let count = 0,
         changed = false;
@@ -857,7 +886,6 @@ export function createWorld(canvas, game, studio, clock) {
           tool: "axe",
         });
     } else {
-      updateRun(s, dt, transition || changedRoute || resized);
       const angle = (product.camera.elevation * Math.PI) / 180;
       const [x, , z] = focusOn(p, cam);
       focus.lerp(
@@ -875,7 +903,9 @@ export function createWorld(canvas, game, studio, clock) {
       cam.lookAt(focus);
     }
     const active = isTitle ? menuCam : cam;
-    selectScenery(active, isTitle);
+    updateFrustum(active);
+    if (!isTitle) updateRun(s, dt, transition || changedRoute || resized);
+    selectScenery(isTitle);
     horizon.position.copy(active.position);
     renderer.render(scene, active);
     if (frames % 180 === 0)
@@ -903,6 +933,7 @@ export function createWorld(canvas, game, studio, clock) {
         clock: t,
         canopies: trees.filter((v) => v.fade > 0.1).length,
         particles: actorLayer.visible ? flash.count : 0,
+        visibleFruit: actorLayer.visible ? pickupRing.count : 0,
       },
       models: studio.size(),
       geometries: renderer.info.memory.geometries,

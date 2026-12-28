@@ -21,3 +21,11 @@ P3 retained the corrected emitter reading. Entry now returns zero. The rebuilt s
 ## P4 · Recovery and pacing
 
 Check whether the motion proof survives a real browser clock. Measure still, walk and night intervals without an artificial scheduler. Check blur, reduced motion, page fit, plot protection, malformed data and reloading during frost. Keep the art and framing intact. Reopen pacing on actual devices before certifying performance.
+
+P4 found a hardware limit and a real batching opportunity. This host exposes SwiftShader and no hardware GPU. Eight unpaced intervals per condition at low graphics ranged from 0.37 to 0.82 FPS across the six short samples. The desktop walk reported 0.007 grain and rest exactly zero at the intended zoom. Both viewports paused on blur. Reduced-motion frost, the event, save reload and the full journal passed. Treat the timing as a failed sandbox target and a reason to investigate draw work. It cannot predict a hardware rate.
+
+The repair draws visible fruit rings in one batch and rejects off-camera pickups against the current frame with headroom for a high apple, its glint and its shadow. The two 760 × 480 Riverbend frames fell from 83 to 46 and from 81 to 44 draw calls. Both contained 23 fruit after culling. On the same pre-bridge and post-bridge views the mean maximum RGB difference was 0.027 and 0.028 out of 255 respectively. Zero pixels changed by more than 27 levels. Keep the batching without reducing screen resolution. Recheck the complete host under P4fit. Separate before and after timing evidence from the deterministic draw comparison.
+
+## P5 · Clean release candidate
+
+Freeze the accepted game tree, rebuild without previous output and compare each runtime file. Reconcile the catalogue with the capture receipts, then replay the opening, contact and night cues, all ledger pages, travel, settlement, failure and recovery. Reopen compact controls, automatic and manual harvest, migration and all sites. Hold the release on a functional regression. Record unresolved hardware and external playtest goals separately.

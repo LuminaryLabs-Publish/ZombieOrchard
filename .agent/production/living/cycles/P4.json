@@ -1,0 +1,326 @@
+{
+  "cycle": "P4",
+  "runtimeCommit": "9bc432a4df80db175bf220b06dbd4e54baf3bec5",
+  "runtimeDigest": "1d35568485d4777521b46685ccaa0c374c2be9458e889c836f2c283781277113",
+  "files": 53,
+  "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "kitCommit": "37bb8d6ce2951cf58bc72ffce357f0e76bd4868d",
+  "matchedKitFiles": 2366,
+  "workflowTree": "5907c6b348ed05793ba53bb41ca4972de62250a2",
+  "campaigns": [
+    {
+      "campaign": "standard",
+      "harvest": false,
+      "picked": 2,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2470,
+      "ended": "won",
+      "frames": 3548,
+      "simSeconds": 118.26666666666667,
+      "elapsedMs": 7492.93,
+      "headlessTickP95ms": 13.57
+    },
+    {
+      "campaign": "standard",
+      "harvest": true,
+      "picked": 14,
+      "seed": 9182,
+      "waves": [
+        5,
+        10,
+        13,
+        16,
+        19
+      ],
+      "kills": 63,
+      "health": 83,
+      "heart": 100,
+      "score": 2650,
+      "ended": "won",
+      "frames": 4692,
+      "simSeconds": 156.4,
+      "elapsedMs": 4067.75,
+      "headlessTickP95ms": 7.396
+    }
+  ],
+  "sight": {
+    "seeds": 512,
+    "variants": 60,
+    "visits": 5120,
+    "minimum": 29.183979395665844,
+    "exposed": 0,
+    "first": -1
+  },
+  "assertions": [
+    "Smoke passed",
+    "Campaign, market, clock, recovery and replay passed.",
+    "Pinned bundles, malformed saves, store boundaries and 750 scenery variants passed",
+    "63 boundary projections passed",
+    "Valley \u00b7 18 reclaimed, 6 professions, 5 facilities, grafts, repeat defense, failure salvage and event choices passed",
+    "Historical save resumed and resaved. Corrupt departures, legacy boundary, fallback routes and harvest supply passed."
+  ],
+  "strategy": {
+    "worlds": {
+      "starts": 900,
+      "regions": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "minTrees": 35,
+      "maxTrees": 48,
+      "repeats": 0
+    },
+    "sessions": 108,
+    "ticks": 502802,
+    "resolvedEvents": 192,
+    "groups": {
+      "gentle/harvest": {
+        "won": 8,
+        "keeper": 1,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/fortify": {
+        "won": 9,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/crew": {
+        "won": 8,
+        "keeper": 1,
+        "heart": 0,
+        "stuck": 0
+      },
+      "gentle/combat": {
+        "won": 9,
+        "keeper": 0,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/harvest": {
+        "won": 6,
+        "keeper": 3,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/fortify": {
+        "won": 5,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/crew": {
+        "won": 5,
+        "keeper": 4,
+        "heart": 0,
+        "stuck": 0
+      },
+      "standard/combat": {
+        "won": 4,
+        "keeper": 5,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/harvest": {
+        "won": 3,
+        "keeper": 6,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/fortify": {
+        "won": 3,
+        "keeper": 6,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/crew": {
+        "won": 2,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      },
+      "blight/combat": {
+        "won": 2,
+        "keeper": 7,
+        "heart": 0,
+        "stuck": 0
+      }
+    },
+    "stalls": 0,
+    "examples": []
+  },
+  "routes": {
+    "seeds": 108,
+    "sites": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "navigation": 108,
+    "trees": 4633,
+    "gates": 432,
+    "legacy": 100,
+    "replays": 18,
+    "reserveUses": 0,
+    "fordScenarios": 55,
+    "approachFailures": 0,
+    "obstructions": 0,
+    "initial100": {
+      "misalignedGates": 0,
+      "trunkCentersNearPath": 0,
+      "trees": 4287
+    },
+    "maximumGradeBetweenAnchors": 0.1690063209463944,
+    "maximumGroundDeviation": 0.009196544871155829,
+    "minimumLaneEdgeToTrunkCenter": 0.5306180445280495,
+    "treeRange": [
+      39,
+      47
+    ],
+    "legacyDigest": "92b45ae605356ad899d16315f4e56f01520191fc5c1d91bb73226437667414a3"
+  },
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "unchangedEvidence": [
+    "foot.json",
+    "motion.json"
+  ],
+  "gate": "Nexus Sequence inspection replay \u00b7 one complete fixture accepted, seven invalid fixtures held",
+  "browser": {
+    "entry": {
+      "frame": 2,
+      "calls": 30,
+      "triangles": 156892,
+      "points": 380,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0,
+        "z": 3,
+        "y": null,
+        "focusX": 0,
+        "focusZ": 3,
+        "clock": 0,
+        "canopies": 0,
+        "particles": 0
+      },
+      "models": 41,
+      "geometries": 29,
+      "textures": 12
+    },
+    "frost": {
+      "frame": 3,
+      "calls": 89,
+      "triangles": 205927,
+      "points": 406,
+      "lines": 0,
+      "travel": {
+        "speed": 0,
+        "still": 0,
+        "grain": 0,
+        "zoom": 1,
+        "x": 0.0049940336673118335,
+        "z": -3.783552499465722,
+        "y": 0,
+        "focusX": 0.0049940336673118335,
+        "focusZ": -3.783552499465722,
+        "clock": 83.06666666666666,
+        "canopies": 0,
+        "particles": 0
+      },
+      "models": 40,
+      "geometries": 67,
+      "textures": 14
+    },
+    "tested": [
+      "full plot protection",
+      "field action frost",
+      "action persisted",
+      "all journal tabs",
+      "restored map",
+      "audio decode"
+    ],
+    "sound": [
+      32,
+      32
+    ],
+    "errors": [],
+    "browser": "143.0.7499.0"
+  },
+  "captures": {
+    "frost.png": "4970710bb94dc6d6cea5034684971d979b06b3f67c93f4ab5d76be48877a7823"
+  }
+}
