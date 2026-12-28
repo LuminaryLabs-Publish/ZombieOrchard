@@ -1,3 +1,8 @@
+import {unpackPlot,writePlot} from "./orchard/plot-save.js";
+import {landOps,frontierKit,at,distance} from "./orchard/frontier.js";
+import {plans,choose,hint,prices} from "./orchard/homestead.js";
+import {blocksRoute} from "./orchard/land.js";
+import {catalog} from "./orchard/rules.js";
 import { clockOperations, mineHost } from "./orchard/clock.js";
 import { useClock } from "./orchard/descent.js";
 import { watchOperations } from "./orchard/watch.js";
@@ -90,7 +95,7 @@ export async function createOrchardGame({
       [sim],
       [
         ...watchOperations,
-        ...clockOperations,
+        ...clockOperations,...landOps,
         ...ledgerOperations,
         ...presentationOperations,
         ...(studio ? (studio.operations ?? [studio.operation]) : []),
@@ -125,6 +130,11 @@ export async function createOrchardGame({
   Object.assign(product.watch, {clock:product.clock, forge:product.forge});
   const mine = mineHost(n, scenes, verify);
   product.verifyFloor = request => mine.produce(request,true);
+  const front=await frontierKit(n,source,verify);
+  product.front=front;
+  front.cost=id=>prices[id]??catalog[id]?.[2]??{};
+  front.blocked=(s,v,id)=>Math.abs(v.x)>17||Math.abs(v.z)>13||Math.hypot(v.x,v.z)<2.35||
+    field.trees.some(t=>distance(t,v)<1.6)||blocksRoute(field,v,s.built,id)?"Keep lanes and trees clear":"";
   let history = null,
     travelled = 0;
   let field = legacy,
@@ -244,7 +254,7 @@ export async function createOrchardGame({
           return null;
         return structuredClone(cached);
       }
-      const parsed = JSON.parse(raw);
+      const parsed = unpackPlot(raw);
       if (parsed.version === 3 && !validExpedition(parsed)) return null;
       const decision = parsed.ended === "won";
       if (decision && (!includeDecision || parsed.version !== 3 ||
@@ -270,6 +280,7 @@ export async function createOrchardGame({
   };
   const settings = {
     difficulty: "standard",
+    latch:false,
     auto: true,
     assist: true,
     volume: 0.65,
@@ -313,7 +324,7 @@ export async function createOrchardGame({
     }
   };
   ctx = {
-    mine,
+    mine,front,current:currentPlot,
     emit,
     field,
     watch: product.watch,
@@ -323,6 +334,8 @@ export async function createOrchardGame({
   function replace(s, screen) {
     history = null;
     travelled = 0;
+    Object.assign(front,{work:null,progress:0,latched:false,dirty:false});
+    front.prepare(s);
     e.world.setResource(Run, s);
     mine.prepare(s);
     route = screen;
@@ -379,13 +392,18 @@ export async function createOrchardGame({
     }
     if (state().ended || !currentPlot()) return false;
     try {
-      const next = JSON.stringify(state());
-      storage.setItem(key(slot), next);
+      const next = writePlot(storage,key(slot),state(),loadedRaw);
       loadedRaw = next;
       remember(true);
+      front.failed=false;
       status = "Saved to plot " + slot;
       return true;
     } catch {
+      if(state().range){
+        front.failed=true;
+        state().message="Save failed · Free space and retry from pause";
+        state().note=7
+      }
       status = "Storage unavailable · keep this tab open";
       return false;
     }
@@ -551,6 +569,14 @@ export async function createOrchardGame({
       save();
       return true;
     }
+    if(s.generator===4&&!s.dive){
+      if(action==="preview"&&route==="construction"&&plans.includes(arg)){
+        choose(s,front,arg);route="active-session";history=null;return true
+      }
+      if(front.work&&action==="rotate"){choose(s,front,front.work.id,(front.work.rot+1)%4);return true}
+      if(action==="cancel"){front.work=null;front.progress=0;return true}
+      if(menus.includes(action)||action==="descend"){front.work=null;front.progress=0}
+    }
     if (action === "stay" && route === "outcome") {
       if (!currentPlot()) {
         report = status;
@@ -627,6 +653,7 @@ export async function createOrchardGame({
       attack: bufferedAttack,
       collect: bufferedPick,
       run: !!controls.run,
+      hold:!!controls.hold,
       auto: settings.auto,
       assist: settings.assist,
     };
@@ -672,8 +699,7 @@ export async function createOrchardGame({
         const decision = paidRun && s.ended === "won" && s.generator === 4;
         try {
           if (decision && persisted) {
-            const next = JSON.stringify(s);
-            storage.setItem(key(slot), next);
+            const next = writePlot(storage,key(slot),s,loadedRaw);
             loadedRaw = next;
           } else {
             storage?.removeItem(key(slot));
@@ -689,6 +715,7 @@ export async function createOrchardGame({
         } catch {}
       } else {
         if (old !== s.phase) mine.prepare(s);
+        if(front.dirty){save();front.dirty=false}
         if (old !== s.phase || crossed || cleared !== s.dive?.cleared.length ||
             (s.dive ? s.dive.ticks % 120 === 0 : s.frame % 300 === 0)) save();
       }
@@ -734,6 +761,7 @@ export async function createOrchardGame({
     },
     snapshot,
     view: state,
+    preview:()=>hint(state(),front),
     presentation: () =>
       present(
         state(),

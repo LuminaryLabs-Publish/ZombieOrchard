@@ -58,7 +58,7 @@ export function forge(s, id) {
 }
 
 export const requestFor = (s, depth) => ({
-  seed: s.seed, site: s.voyage.site, day: s.day, depth,
+  seed: s.dive?.portal?.seed ?? s.seed, site: s.voyage.site, day: s.day, depth,
 });
 
 // Prepare the *next* floor with the actual registered Sequences while the

@@ -1,0 +1,23 @@
+{
+  "id": "orchard-front-boundary",
+  "version": "1",
+  "inputs": {
+    "plot": "object"
+  },
+  "steps": [
+    {
+      "id": "stage",
+      "use": "orchard.front-boundary",
+      "version": "1",
+      "bind": {
+        "plot": "input.plot"
+      }
+    }
+  ],
+  "outputs": {
+    "plot": "object"
+  },
+  "publish": {
+    "plot": "stage.result"
+  }
+}

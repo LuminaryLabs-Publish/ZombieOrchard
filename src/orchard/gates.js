@@ -42,7 +42,7 @@ export function legalPlayer(p, field) {
 export function isOutside(p, field) {
   return (
     !!field.homestead &&
-    (abs(p.x) > field.extent[0] + 1.5 || p.z > field.extent[1] + 1)
+    (abs(p.x) > field.extent[0] + 1.5 || p.z > field.extent[1] + 1 || p.z < -22)
   );
 }
 

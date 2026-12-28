@@ -176,7 +176,7 @@ function floorMap() {
 }
 let mineral, groundCover;
 const blank = { value: 0 };
-function soilMaterial(clock, table) {
+export function soilMaterial(clock, table) {
   const surface = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.91,

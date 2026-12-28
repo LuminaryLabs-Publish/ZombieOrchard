@@ -1,4 +1,6 @@
 import { checkDescent, underground } from "./descent.js";
+import {at,cell} from "./frontier.js";
+import {checkLand,roam,work,remote} from "./homestead.js";
 import { mountainOffer, mountainStock, isMountainItem, forge } from "./clock.js";
 import { isOutside, constrainPlayer, legalPlayer, pursuitAim } from "./gates.js";
 import {
@@ -316,7 +318,7 @@ export function validateSave(v, field, watch) {
     v.remaining > (wave ? wave.count + 12 : 50) ||
     v.fruit.length > field.trees.length ||
     v.hands.length > 3 ||
-    v.built.length > 10 ||
+    v.built.length > (v.range?10*(1+Object.keys(v.range.cells).length):10) ||
     v.pests.length > (wave ? wave.live : 18) ||
     v.bolts.length > 32
   )
@@ -332,8 +334,9 @@ export function validateSave(v, field, watch) {
     if (!(
       Number.isFinite(p.x) &&
       Number.isFinite(p.z) &&
+      (v.range&&(p===v.player||v.built.includes(p)||v.bolts.includes(p)||v.pests.includes(p)&&p.scout)&&Math.max(Math.abs(p.x),Math.abs(p.z))<1e9||
       Math.abs(p.x) <= (modern ? 28 : 24) &&
-      Math.abs(p.z) <= (modern ? 24 : 21)
+      Math.abs(p.z) <= (modern ? 24 : 21))
     ))
       throw Error("Invalid coordinates");
   for (const p of v.pests)
@@ -381,11 +384,12 @@ export function validateSave(v, field, watch) {
     !v.owned.includes("branch") ||
     v.player.stamina < 0 ||
     v.player.stamina > 100 ||
-    !legalPlayer(v.player, field)
+    !(v.range&&remote(v.player))&&!legalPlayer(v.player, field)
   )
     throw Error("Invalid keeper");
+  checkLand(v);
   checkDescent(v,field,watch);
-  if (v.dive && !legalPlayer(v.dive.porch,field)) throw Error("Invalid return point");
+  if (v.dive && !v.dive.portal && !legalPlayer(v.dive.porch,field)) throw Error("Invalid return point");
   const ids = new Set();
   for (const a of [...v.fruit, ...v.pests, ...v.hands, ...v.built]) {
     if (
@@ -466,6 +470,7 @@ export function trade(s, id, limits, field, emit, watch) {
     notice(s, msg);
     return false;
   };
+  if (id==="hire"&&s.range&&remote(s.player))return fail("Hire crew at home");
   if (s.dive && id !== "heal") return false;
   if (isMountainItem(id)) {
     if (!watch?.clock || !watch.forge || !mountainStock(s).includes(id)) return false;
@@ -582,7 +587,7 @@ const enemies = {
   brute: [12, 1.07, 12],
   king: [68, 0.93, 17],
 };
-function spawn(s, emit, field, wave) {
+function spawn(s, emit, field, wave, front) {
   const w = s.voyage;
   const u = w
     ? (s.enemyRng = (Math.imul(1664525, s.enemyRng) + 1013904223) >>> 0) /
@@ -674,6 +679,20 @@ function spawn(s, emit, field, wave) {
       e.damage *= wave.damage;
       e.max += wave.health;
       e.hp = e.max;
+    }
+  }
+  if(hunt&&kind==="runner"&&s.range&&Math.hypot(s.player.x,s.player.z)>28){
+    e.scout=true;
+    e.x=s.player.x+(s.player.x<0?-8:8);
+    e.z=s.player.z+(i%5-2);
+    const plot=front?.get(s,cell(s.player.x),cell(s.player.z));
+    if(plot&&!plot.home&&plot.rails.some(edge=>s.range.rails[edge.id])){
+      const dx=s.player.x-plot.x,dz=s.player.z-plot.z;
+      if(Math.abs(dx)>=Math.abs(dz)){
+        e.x=plot.x+Math.sign(dx||1)*18.8;e.z=s.player.z
+      }else{
+        e.x=s.player.x;e.z=plot.z+Math.sign(dz)*18.8
+      }
     }
   }
   s.pests.push(e);
@@ -787,11 +806,11 @@ function walk(v, t, step) {
   v.z += Math.cos(v.yaw) * step;
   v.moving = true;
 }
-function resolve(s, p, field, radii) {
+function resolve(s, p, field, radii,front,old) {
   slide(p, s.endless ? { x: 0, z: 0 } : s.heart, radii.shrine);
   for (const t of field.trees) slide(p, t, radii.trunk);
   for (const b of s.built) slide(p, b, radii.structure);
-  constrainPlayer(p, field);
+  if(front&&field.homestead)roam(s,field,front,old);else constrainPlayer(p, field);
 }
 export function footing(s, p) {
   if (s.dive) return 1;
@@ -820,6 +839,7 @@ export function advance(s, input, ctx) {
   for (const v of [p, h, ...s.pests, ...s.built, ...s.hands])
     for (const k of ["cool", "hurt", "swing", "stun"])
       if (v[k] > 0) v[k] = Math.max(0, v[k] - dt);
+  const old={x:p.x,z:p.z};
   const len = Math.hypot(input.x, input.z);
   p.moving = len > 0.05;
   const run = input.run && p.moving && p.stamina > 0 && !p.exhausted;
@@ -836,7 +856,8 @@ export function advance(s, input, ctx) {
       { x: p.x + input.x, z: p.z + input.z },
       dt * (run ? 8.7 : 5.25) * Math.min(len, 1) * footing(s, p),
     );
-  resolve(s, p, field, radii);
+  resolve(s, p, field, radii,ctx.front,old);
+  work(s,input,ctx);
   if (input.collect || input.auto) pick(s, p, emit, input.collect ? 2.1 : 1.4);
   if (s.phase === "day") {
     if (field.homestead) {
@@ -861,7 +882,7 @@ export function advance(s, input, ctx) {
       s.pests.length <
         (wave ? Math.min(limits.watch ?? ACTIVE, wave.live) : limits.live)
     ) {
-      spawn(s, emit, field, wave);
+      spawn(s, emit, field, wave,ctx.front);
       s.spawn = wave ? wave.interval : campaignCadence(s.day);
     }
   }
@@ -945,7 +966,7 @@ export function advance(s, input, ctx) {
   for (const e of s.pests) {
     // Knockback and crowd separation must respect the same gates as pursuit.
     if (e.hp <= 0 || e.stun) {
-      if (field.homestead) constrainPlayer(e, field);
+      if (field.homestead&&!e.scout) constrainPlayer(e, field);
       continue;
     }
     e.moving = false;
@@ -968,7 +989,11 @@ export function advance(s, input, ctx) {
       }
     }
     for (const other of s.pests) if (other !== e) slide(e, other, 0.73);
-    const hunting = isOutside(p, field) && dist(e, p) < 10;
+    if(e.scout&&dist(e,p)>22){
+      const gate=invasion(field,e.lane??0)[0];
+      e.x=gate.x;e.z=gate.z;delete e.scout;
+    }
+    const hunting = e.scout || (isOutside(p, field) && dist(e, p) < 10);
     const b = nearest(s.built, e, 1.75),
       t =
         b ||
@@ -1007,8 +1032,22 @@ export function advance(s, input, ctx) {
       let aim = s.endless && t === h ? nextWaypoint(field, e, h) : t;
       // When someone crosses the rail, steer through the opening first.
       // The porch and the three trails are the only navigable outer arms.
-      if (field.homestead && t === p) aim = pursuitAim(field, e, p);
+      if (field.homestead && t === p && !e.scout) aim = pursuitAim(field, e, p);
+      const prevX=e.x,prevZ=e.z;
       walk(e, aim, e.speed * dt * (hunting ? 1.65 : 1));
+      if(e.scout&&ctx.front&&at(e)!==at({x:prevX,z:prevZ})){
+        const q=ctx.front.get(s,cell(prevX),cell(prevZ));
+        const side=cell(prevX)!==cell(e.x)?(e.x>prevX?1:3):(e.z>prevZ?2:0);
+        const edge=q.rails[side].id;
+        if(s.range.rails[edge]){
+          e.x=prevX;e.z=prevZ;
+          e.batter=(e.batter??0)+1;
+          if(e.batter>=(s.range.rails[edge]==="gate"?45:90)){
+            delete s.range.rails[edge];s.range.revision++;ctx.front.dirty=true;
+            emit("smash",e);notice(s,"Fence breached · Rebuild the missing run")
+          }
+        }
+      }
       for (const tree of field.trees)
         if (
           Math.abs(e.x - tree.x) < 0.51 &&
@@ -1024,7 +1063,7 @@ export function advance(s, input, ctx) {
       e.yaw = face(e, t);
       e.victim = t === p ? "player" : t === h ? "heart" : t.id;
     }
-    if (field.homestead) constrainPlayer(e, field);
+    if (field.homestead&&!e.scout) constrainPlayer(e, field);
   }
   s.pests = s.pests.filter((e) => e.hp > 0);
   s.built = s.built.filter((b) => b.hp > 0);

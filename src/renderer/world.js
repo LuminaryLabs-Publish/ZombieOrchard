@@ -1,3 +1,5 @@
+import {trailScene} from "./frontier.js";
+import {rise,keyOf,stage} from "../orchard/frontier.js";
 import { cavern, makePorchClock } from "./cavern.js";
 import { eventAnchor, groundHeight } from "../orchard/land.js";
 import { footing } from "../orchard/rules.js";
@@ -60,7 +62,7 @@ export function createWorld(canvas, game, studio, clock) {
     until = 0;
   const tint = new T.Color();
   let vault, porchClock;
-  const height = (x, z) => sample?.dive ? 0 : groundHeight(estate, x, z, sample);
+  const height = (x, z) => sample?.dive ? 0 : sample?.generator===4&&Math.max(Math.abs(x),Math.abs(z))>18 ? rise(keyOf(sample),x,z):groundHeight(estate, x, z, sample);
   const horizon = sky(night, clock);
   scene.add(horizon);
   scene.fog = new T.FogExp2(0xffba77, 0.037);
@@ -121,11 +123,23 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
+  const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [];
   function dress() {
     const batches = new Map();
     for (const p of [...estate.props, ...flankingPines(estate)]) {
+      if(estate.homestead&&["pine","hill","stone"].includes(p.kind)&&(stage!=="east"||p.x>18))continue;
       const obj = model(p.kind, p.variant);
+      if(p.kind==="ground"&&estate.homestead)obj.traverse(o=>{
+        const v=o.geometry?.attributes.position;
+        if(!v||!o.geometry.attributes.soil)return;
+        for(let i=0;i<v.count;i++){
+          const x=v.getX(i),z=v.getZ(i);
+          if(x>18||stage!=="east"&&Math.max(Math.abs(x),Math.abs(z))>18)
+            v.setXYZ(i,stage==="east"?18:clamp(x,-18,18),0,stage==="east"?z:clamp(z,-18,18))
+        }
+        v.needsUpdate=true
+      });
       obj.position.set(p.x, p.y, p.z);
       obj.rotation.y = p.yaw;
       obj.scale.setScalar(p.scale);
@@ -501,15 +515,8 @@ export function createWorld(canvas, game, studio, clock) {
         };
         const basket = get("cache" + i, "crate", stand, 5 * i + (ready ? 1 : 2));
         basket.scale.setScalar(1.14);
-        if (ready && s.phase === "day")
-          mark(site.x, site.z, 0.82 + 0.045 * Math.sin(3 * clock.value), 0xffd07b, 0.053, 0.84);
       }
       const door = estate.homestead.porch;
-      if (s.endless) {
-        const light = s.ward > 0 ? 0x78f9de : s.heart.hp < 30 ? 0xff6935 : 0xffcc56;
-        // Keep the arc in front of the sill, away from the keeper's ring.
-        mark(door.x, door.z, 1.88, light, 0.073, 0.83, true).rotation.z = Math.PI;
-      }
     }
 
     const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
@@ -548,17 +555,6 @@ export function createWorld(canvas, game, studio, clock) {
       get("brazier", "lantern", a, 1);
     }
 
-    mark(p.x, p.z, 0.78, 0xffec9c, 0.055, 0.97);
-    if (p.swing)
-      mark(
-        p.x,
-        p.z,
-        tools[s.tool].reach * (1 - 0.9 * p.swing),
-        0xffffac,
-        0.56,
-        p.swing * 2.85,
-        s.tool !== "scythe",
-      ).rotation.z = -p.yaw - Math.PI;
     let glintCount = 0;
     for (const a of s.fruit) {
       // Use this frame's camera. The sphere encloses the ring, elevated apple
@@ -571,15 +567,6 @@ export function createWorld(canvas, game, studio, clock) {
       const opening = s.voyage && s.day === 1 && a.tree === 0 && !s.picked;
       const high =
         !opening && a.z < tree.z - 0.35 && Math.abs(a.x - tree.x) < 1.08;
-      if (opening)
-        mark(
-          a.x,
-          a.z,
-          0.64 + 0.04 * Math.sin(4 * clock.value),
-          0xffdb72,
-          0.055,
-          0.85,
-        );
       tmp.position.set(
         a.x,
         floor +
@@ -615,7 +602,7 @@ export function createWorld(canvas, game, studio, clock) {
       pickupRing.setMatrixAt(glintCount - 1, tmp.matrix);
       pickupRing.setColorAt(glintCount - 1, tint.set(a.gold ? 0xffec68 : 0xffbd91));
     }
-    pickupRing.count = glintCount;
+    pickupRing.count = glintCount; pickupRing.visible=false;
     pickupRing.instanceMatrix.needsUpdate = true;
     if (pickupRing.instanceColor) pickupRing.instanceColor.needsUpdate = true;
     glints.geometry.setDrawRange(0, glintCount);
@@ -994,9 +981,9 @@ export function createWorld(canvas, game, studio, clock) {
         });
     } else {
       const angle = (product.camera.elevation * Math.PI) / 180;
-      const [x, , z] = focusOn(p, cam, estate.homestead);
+      const [x, , z] = estate.homestead?[p.x,0,p.z]:focusOn(p, cam, estate.homestead);
       focus.lerp(
-        vec.set(x, height(p.x, p.z) * 0.55, z),
+        vec.set(x, height(p.x, p.z), z),
         transition || changedRoute || resized || opts.reduced
           ? 1
           : 1 - Math.exp(-dt * product.focus.follow),
@@ -1008,6 +995,12 @@ export function createWorld(canvas, game, studio, clock) {
         focus.z + Math.cos(angle) * 36,
       );
       cam.lookAt(focus);
+    }
+    frontier(s,isTitle,estate);
+    if(!isTitle&&estate.homestead){
+      sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
+      sun.position.fromArray(product.sun.position).multiplyScalar(1.78).add(sun.target.position);
+      dust.position.set(p.x,0,p.z);shower.position.set(p.x,0,p.z);
     }
     const active = isTitle ? menuCam : cam;
     updateFrustum(active);

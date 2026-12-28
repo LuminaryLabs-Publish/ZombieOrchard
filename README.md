@@ -32,11 +32,22 @@ Buy a **three-night ward** in the Market during the day for **75 coins**. It shi
 
 Older layouts retain their original five-night campaign. Start a new orchard to use the mountain trails on those plots. Practice runs do not offer the endless watch.
 
+## Beyond the gates
+
+Walk east through the lanterns. Follow the cart track to East Hollow. Every plot is 36 × 36 world units. The valley continues in either direction, with denser woods in the lowlands and exposed slopes higher up. The cliff behind the house is still solid. Go around it.
+
+* Hold **F** by each of three red stakes to clear blight. Each pile gives four wood. Take timber from a wild tree once per plot per day.
+* Open **B** or the Farm tab. Three fence runs and a gate cost nine wood. Use **R** to choose the side. Always leave a gate toward home. Hold **F** for each run. Adjacent plots share each edge.
+* A flag goes up once the land is clear and enclosed. Runners can breach the rails at night. Your claim survives. Repair the missing run through Farm.
+* Choose a building or apple sapling. Walk with the preview, rotate with **R** and stop on clear ground. Hold **F** to finish or press **Esc** to cancel. Red means blocked. Touch controls include rotate and cancel. Settings offers tap to finish. Moving or taking damage interrupts work.
+* **L** shows the local survey. Look for a lit timber arch on the northern trail of East Hollow. Other mines depend on the valley seed and coordinates. The compass estimates a direct trip home. Leave extra time to get around fences.
+* Returning to the same save restores your land. The game keeps a pre-expansion save under the slot's `.beforeFrontier` key when it first saves the frontier over an existing farm. If browser storage fills, keep the tab open, free space and retry Save from pause.
+
 ## Wind the Mountain Clock
 
-Choose **Stay** after Night 5. Buy the **Mountain Clock** once for **250 coins** in the daytime Market. It stays on this plot for the rest of the watch. Walk up the north road to the clock over the farmhouse door and press **F** or tap **Enter mountain**. You get one trip per day. The watch resumes with exactly the daylight and ward coverage you left. A ward cannot protect you below ground.
+Choose **Stay** after Night 5. Buy the **Mountain Clock** once for **250 coins** in the daytime Market. It stays on this plot for the rest of the watch. Approach a discovered mine entrance (the farmhouse clock also works until the first discovery) and press **F** or tap **Enter mountain**. You get one trip per day. The watch resumes with exactly the daylight and ward coverage you left. A ward cannot protect you below ground.
 
-Walk through an open doorway to choose your route. Press **L** to read the map. Avoid glowing traps and step out of the king’s marked strike. Take a detour for ore or a healing spring. Clear the room to unlock its exits, then **X** or **Extract** banks your haul. Defeat the king to claim a relic and unlock **F** or **Deeper**. Taking the stairs risks everything carried from earlier floors. Falling returns you to the porch with at most 25 health and costs the whole trip’s unbanked loot.
+Walk through an open doorway to choose your route. Press **L** to read the map. Avoid glowing traps and step out of the king’s marked strike. Take a detour for ore or a healing spring. Clear the room to unlock its exits, then **X** or **Extract** banks your haul. Defeat the king to claim a relic and unlock **F** or **Deeper**. Taking the stairs risks everything carried from earlier floors. Falling returns you to your entry point with at most 25 health and costs the whole trip’s unbanked loot.
 
 Spend your finds in the Market before dusk. Each upgrade has three ranks.
 
@@ -99,6 +110,10 @@ node tests/watch-stress.mjs
 EVIDENCE="$ORCHARD_FIXTURES/house" python tests/homestead-browser.py
 EVIDENCE="$ORCHARD_FIXTURES/ward" python tests/ward-browser.py
 ```
+
+## Frontier checks
+
+[Review records and browser captures](.agent/production/frontier/) cover the staged rollout. Run `npm test` for the paid campaign fixtures, crossing, construction, claims, breach, reload and recovery. Run `npm run check:frontier` for neighborhood tests, 50,000 surveys and 6,000 expeditions. For the browser route, set ORCHARD_FIXTURES to an empty directory, run `npm test`, then `npm run build`. Set EVIDENCE to another directory and CHROMIUM to a Playwright-compatible Chromium executable. Run `python tests/frontier-browser.py`. Set PORTRAIT=1 to exercise tap completion.
 
 ## Mountain Clock checks
 

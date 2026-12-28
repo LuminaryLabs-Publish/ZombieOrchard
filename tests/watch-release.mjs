@@ -14,6 +14,9 @@ try {
   await import("./continuation.mjs");
   await import("./clock.mjs");
   await import("./clock-effects.mjs");
+  await import("./frontier.mjs");
+  await import("./roaming.mjs");
+  await import("./claims.mjs");
 } finally {
   if (!external) rmSync(root, { recursive: true, force: true });
 }

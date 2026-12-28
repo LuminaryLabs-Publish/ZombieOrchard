@@ -1,0 +1,572 @@
+{
+  "summit": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "gate": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 293159,
+        "calls": 66
+      },
+      "claim": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 212346,
+        "calls": 37
+      },
+      "build": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 212346,
+        "calls": 37
+      },
+      "preview": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 211610,
+        "calls": 37
+      },
+      "map": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 211820,
+        "calls": 38
+      },
+      "cave": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 311853,
+        "calls": 47
+      },
+      "inside": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 84492,
+        "calls": 35
+      }
+    },
+    "errors": []
+  },
+  "finalview": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "gate": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 224860,
+        "calls": 49
+      },
+      "claim": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 169555,
+        "calls": 34
+      },
+      "build": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 169555,
+        "calls": 34
+      },
+      "preview": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 168819,
+        "calls": 34
+      },
+      "map": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 169029,
+        "calls": 35
+      },
+      "cave": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 262996,
+        "calls": 38
+      },
+      "inside": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 84492,
+        "calls": 35
+      }
+    },
+    "errors": []
+  },
+  "phonecheck": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "gate": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 227618,
+        "calls": 33
+      },
+      "claim": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 130234,
+        "calls": 28
+      },
+      "build": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 130234,
+        "calls": 28
+      },
+      "preview": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 131010,
+        "calls": 29
+      },
+      "map": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 131220,
+        "calls": 30
+      },
+      "cave": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 103172,
+        "calls": 23
+      },
+      "inside": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 84492,
+        "calls": 35
+      }
+    },
+    "errors": []
+  },
+  "surveys": {
+    "neighborhoods": 50000,
+    "edges": 199996,
+    "mines": 14420,
+    "repairs": 403444,
+    "flatTrees": 24.37244990892532,
+    "mountainTrees": 3.6325023084025854
+  },
+  "trips": {
+    "sites": 18,
+    "runs": 6000,
+    "steps": 13488302,
+    "crossings": 35444,
+    "reloaded": 6000,
+    "secondFloors": 1006,
+    "bosses": 4752,
+    "extracted": 4742,
+    "deaths": 1258,
+    "forfeits": 1258,
+    "forged": 11140,
+    "defended": 4907,
+    "lost": 1093,
+    "stalls": 0,
+    "groups": {
+      "standard/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 319,
+        "lost": 23
+      },
+      "standard/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 326,
+        "lost": 16
+      },
+      "standard/descend": {
+        "extracted": 304,
+        "deaths": 38,
+        "defended": 307,
+        "lost": 35
+      },
+      "standard/retreat": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 309,
+        "lost": 33
+      },
+      "standard/unarmed": {
+        "extracted": 0,
+        "deaths": 342,
+        "defended": 108,
+        "lost": 234
+      },
+      "standard/sweep": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 317,
+        "lost": 25
+      },
+      "gentle/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 310,
+        "lost": 32
+      },
+      "gentle/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 320,
+        "lost": 22
+      },
+      "gentle/descend": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 314,
+        "lost": 28
+      },
+      "gentle/retreat": {
+        "extracted": 330,
+        "deaths": 0,
+        "defended": 308,
+        "lost": 22
+      },
+      "gentle/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "gentle/sweep": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 307,
+        "lost": 17
+      },
+      "blight/direct": {
+        "extracted": 320,
+        "deaths": 4,
+        "defended": 284,
+        "lost": 40
+      },
+      "blight/treasure": {
+        "extracted": 323,
+        "deaths": 1,
+        "defended": 290,
+        "lost": 34
+      },
+      "blight/descend": {
+        "extracted": 102,
+        "deaths": 222,
+        "defended": 295,
+        "lost": 29
+      },
+      "blight/retreat": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 285,
+        "lost": 39
+      },
+      "blight/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "blight/sweep": {
+        "extracted": 321,
+        "deaths": 3,
+        "defended": 292,
+        "lost": 32
+      }
+    }
+  },
+  "campaign": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "expeditions": [
+    {
+      "site": 0,
+      "theme": "roots",
+      "initial": 114,
+      "bought": 9,
+      "ore": 9,
+      "day": 10
+    },
+    {
+      "site": 1,
+      "theme": "cistern",
+      "initial": 135,
+      "bought": 8,
+      "ore": 12,
+      "day": 9
+    },
+    {
+      "site": 2,
+      "theme": "ossuary",
+      "initial": 143,
+      "bought": 8,
+      "ore": 9,
+      "day": 9
+    },
+    {
+      "site": 3,
+      "theme": "forge",
+      "initial": 158,
+      "bought": 8,
+      "ore": 10,
+      "day": 9
+    },
+    {
+      "site": 4,
+      "theme": "frost",
+      "initial": 156,
+      "bought": 8,
+      "ore": 12,
+      "day": 9
+    },
+    {
+      "site": 5,
+      "theme": "crystal",
+      "initial": 165,
+      "bought": 8,
+      "ore": 13,
+      "day": 9
+    },
+    {
+      "site": 6,
+      "theme": "roots",
+      "initial": 219,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 7,
+      "theme": "cistern",
+      "initial": 206,
+      "bought": 7,
+      "ore": 15,
+      "day": 8
+    },
+    {
+      "site": 8,
+      "theme": "ossuary",
+      "initial": 190,
+      "bought": 7,
+      "ore": 11,
+      "day": 8
+    },
+    {
+      "site": 9,
+      "theme": "forge",
+      "initial": 187,
+      "bought": 7,
+      "ore": 12,
+      "day": 8
+    },
+    {
+      "site": 10,
+      "theme": "frost",
+      "initial": 206,
+      "bought": 7,
+      "ore": 14,
+      "day": 8
+    },
+    {
+      "site": 11,
+      "theme": "crystal",
+      "initial": 191,
+      "bought": 7,
+      "ore": 12,
+      "day": 8
+    },
+    {
+      "site": 12,
+      "theme": "roots",
+      "initial": 209,
+      "bought": 7,
+      "ore": 16,
+      "day": 8
+    },
+    {
+      "site": 13,
+      "theme": "cistern",
+      "initial": 209,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 14,
+      "theme": "ossuary",
+      "initial": 211,
+      "bought": 7,
+      "ore": 14,
+      "day": 8
+    },
+    {
+      "site": 15,
+      "theme": "forge",
+      "initial": 208,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 16,
+      "theme": "frost",
+      "initial": 210,
+      "bought": 7,
+      "ore": 13,
+      "day": 8
+    },
+    {
+      "site": 17,
+      "theme": "crystal",
+      "initial": 203,
+      "bought": 7,
+      "ore": 15,
+      "day": 8
+    }
+  ],
+  "nights": {
+    "sites": 18,
+    "tests": 162,
+    "reopened": 162,
+    "peak": 32,
+    "timeouts": 0,
+    "waves": {
+      "gentle6": 23,
+      "gentle10": 39,
+      "gentle21": 83,
+      "standard6": 26,
+      "standard10": 42,
+      "standard21": 86,
+      "blight6": 31,
+      "blight10": 47,
+      "blight21": 91
+    },
+    "won": 117,
+    "lost": 45
+  }
+}

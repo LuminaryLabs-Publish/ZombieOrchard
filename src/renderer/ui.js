@@ -1,3 +1,6 @@
+import {routeBack,rangeMap,pocket} from "./range-map.js";
+import {plans,prices,record,complete} from "../orchard/homestead.js";
+import {at,cell,sides} from "../orchard/frontier.js";
 import { paper, seedPacket } from "./print.js";
 import { margin, pursuer } from "./margins.js";
 import { basketLabel, localMap, miniMap } from "./cartography.js";
@@ -151,6 +154,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
   return "";
 }
 const toggleNames = {
+  latch: "Tap to finish building",
   auto: "Pick up nearby fruit",
   assist: "Auto-swing in reach",
   music: "Music",
@@ -184,12 +188,13 @@ export function createUI(game, world, mix) {
     keys = new Set(),
     stick = null,
     joy = [0, 0],
+    latch=false,
     held = new Set(),
     live = "",
     dirty = true;
   function clear() {
     keys.clear();
-    held.clear();
+    held.clear();latch=false;
     stick = null;
     joy = [0, 0];
   }
@@ -250,7 +255,7 @@ export function createUI(game, world, mix) {
         "</section>"
       );
     };
-    if (r === "ledger") return leaf(localMap(game, s, folded, btn));
+    if (r === "ledger") return leaf((s.range&&!folded?rangeMap(game,s):"")+localMap(game, s, folded, btn));
 
     if (r === "entry") {
       let saved = game.latest;
@@ -474,9 +479,9 @@ export function createUI(game, world, mix) {
     if (groups[r]) {
       const intro = {
         construction:
-          "Place at your feet on clear ground inside the fence. " +
+          (s.generator===4?"Select, walk, R to rotate, hold F to build. Claim land by clearing three stumps and fencing all sides with a gate. ":"Place at your feet. ") +
           s.built.length +
-          " / 10 built.",
+          " built · 10 per plot.",
         exchange: s.wardRest
           ? "Survive one unprotected night to renew your ward."
           : s.ward
@@ -490,15 +495,17 @@ export function createUI(game, world, mix) {
           s.hands.map((v, i) => ["Ada", "Finn", "Mae"][i]).join(" · "),
         inventory: "Equipped · " + tools[s.tool].name,
       }[r];
-      const shop = available(s, r)
+      const stock=available(s,r);
+      if(r==="construction"&&s.generator===4)stock.unshift("fence","gate","sapling");
+      const shop = stock
         .map((id) => {
-          const [label, desc, cost] = offer(id, game.product.watch),
+          const [label, desc, cost] = prices[id]?[{gate:"Gate & rails",fence:"Fence run",sapling:"Apple sapling"}[id],id==="sapling"?"Fruit each dawn on claimed soil.":"One side of a wild plot.",prices[id]]:offer(id, game.product.watch),
             repair = s.endless && id === "repair",
             owned = s.owned.includes(id),
             upgrade = improvements[id],
             can = Object.entries(cost).every(([k, v]) => s[k] >= v);
           return btn(
-            "trade-" + id,
+            (s.generator===4&&plans.includes(id)?"preview-":"trade-") + id,
             "<span>" +
               (repair ? "Repair the farmhouse" : label) +
               (upgrade ? " · " + s[upgrade] + "/3" : "") +
@@ -678,7 +685,10 @@ export function createUI(game, world, mix) {
       o = !dive && opportunity(s),
       open = o && !o.done,
       near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
+    const front=game.product.front,h=game.preview(),plot=s.generator===4&&!dive?front.get(s,cell(p.x),cell(p.z)):null;
+    const district=plot&&!plot.home?record(s,plot):null;
     const key = [
+      plot?.key,h?.id,h?.reason,h?.rot,Math.floor(20*front.progress),s.range?.revision,
       dive?.room,
       dive?.floor.depth,
       dive?.ore,
@@ -774,7 +784,10 @@ export function createUI(game, world, mix) {
       const task = (action, label, glyph, shortcut, extra = "") =>
         btn(action, label + "<kbd>" + shortcut + "</kbd>", glyph, "task",
           'aria-keyshortcuts="' + shortcut + extra + '"');
-      const context = action === "descend"
+      if(front.latched||!h||h.reason||p.moving||p.hurt)latch=false;
+      const context = h&&(front.work||!action)?
+        (front.work?btn("rotate","↻ R","","task"):"")+btn("hold-hold",(opts.latch?"F · ":"Hold F · ")+(h.side?sides[h.rot]+" ":"")+h.id,"","task")+ (front.work?btn("cancel","×","","task"):"")
+       : action === "descend"
         ? task("descend", "Enter mountain", "clock", "F")
         : action
           ? (deeper ? task("deeper", "Deeper", "stairs", "F") : "") +
@@ -787,9 +800,14 @@ export function createUI(game, world, mix) {
         lastContext = context;
       }
       el("context").hidden = !context;
-      el("prompt").textContent = hazard || s.note
+      el("context").style.setProperty("--done",Math.floor(100*front.progress)+"%");
+      const home=routeBack(s);
+      const fieldHint=district?(s.phase==="night"||s.left<home.seconds+5?"Return · "+home.text:
+        plot.door&&Math.hypot(p.x-plot.door.x,p.z-plot.door.z)<2.6?(action?"Enter the mine":!s.clock?"Clock · Market after Night 5":"Clock rewinds at dawn"):
+        ((district.owned?(complete(s,plot)?"Claimed":"Breach · Repair fence"):district.cut===7?"B · Fence plot with one gate":"Clear stumps "+[1,2,4].filter(n=>district.cut&n).length+"/3")+" · Home "+Math.ceil(Math.hypot(p.x,p.z))+"m")):"";
+      el("prompt").textContent = h?.reason || (front.work?"Walk · Rotate · Hold to place":"") || (hazard || s.note
         ? hazard || s.message
-        : cue || (day
+        : fieldHint || cue || (day
           ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
             ? town(s.voyage.site) + " · Daybreak"
             : s.day === 1 && s.picked < 1 && secs >= 10
@@ -829,12 +847,13 @@ export function createUI(game, world, mix) {
               nights[s.day - 1] +
               (s.day === 1 && s.voyage
                 ? " · " + ["East", "South", "West", "North"][s.gate] + " gate"
-                : ""));
+                : "")));
       notice.textContent = hazard || (s.note ? s.message : "");
     }
     const mapKey = dive ? dive.floor.depth + "/" + dive.room : s.frame;
     if (opts.miniMap && mapFrame !== mapKey) {
       if (dive) pocketDepth(el("map"), dive);
+      else if(s.range&&at(p)!=="0,0")pocket(el("map"),s);
       else miniMap(el("map"), game.product.estate, s, roster.atlas);
       mapFrame = mapKey;
     }
@@ -885,6 +904,7 @@ export function createUI(game, world, mix) {
     mix.unlock();
     mix.click();
     dirty = true;
+    latch=false;
     if (k === "fold") {
       folded = arg === "valley";
     } else if (
@@ -1004,7 +1024,7 @@ export function createUI(game, world, mix) {
       if (a !== "hold-run") game.step(0, { [a.slice(5)]: true });
       e.preventDefault();
       e.target.closest("button").setPointerCapture(e.pointerId);
-      held.add(a.slice(5));
+      if(a==="hold-hold"&&opts.latch)latch=!latch;else held.add(a.slice(5));
     }
   });
   root.addEventListener("pointermove", move);
@@ -1026,6 +1046,9 @@ export function createUI(game, world, mix) {
   };
   window.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if(game.route==="active-session"&&game.product.front.work&&["Escape","KeyR"].includes(e.code)){
+      e.preventDefault();if(!e.repeat)dispatch(e.code==="KeyR"?"rotate":"cancel");return
+    }
     if (e.code === "Escape") {
       e.preventDefault();
       if (!e.repeat && game.route !== "entry" && game.route !== "outcome")
@@ -1066,6 +1089,7 @@ export function createUI(game, world, mix) {
     }
     if (e.code === "KeyF" && !e.repeat) {
       const s = game.view(), action = mountainAction(s, game.product.watch);
+      if(game.product.front.work||!action&&game.preview()){if(opts.latch)latch=!latch;else keys.add("KeyF");return}
       if (action) dispatch(action);
       else if (!s.dive) dispatch("event-use");
       return;
@@ -1097,6 +1121,7 @@ export function createUI(game, world, mix) {
     controls: () => ({
       x: joy[0] + key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft"),
       z: joy[1] + key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp"),
+      hold:latch||key("KeyF")||held.has("hold"),
       run: key("ShiftLeft", "ShiftRight") || held.has("run"),
       attack: key("Space") || held.has("attack"),
       collect: key("KeyE") || held.has("collect"),

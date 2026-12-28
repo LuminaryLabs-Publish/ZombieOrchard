@@ -1679,3 +1679,6 @@ meter:last-child::-webkit-meter-optimum-value {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+#context [data-act="hold-hold"]{touch-action:none;background:linear-gradient(90deg,#a3c688 var(--done),#f4d8a3 var(--done));min-height:44px}
+#context .task{white-space:nowrap}
+.range-map{text-align:center;border-bottom:1px dashed #876138;padding-bottom:.5em;margin-bottom:1em}.range-map svg{max-height:36vh;width:100%;font: bold 12px Georgia}.range-map p{margin:.5em 0}

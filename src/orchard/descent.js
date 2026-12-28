@@ -1,3 +1,4 @@
+import {passage} from "./homestead.js";
 import { buildFloor } from "./depths.js";
 import { requestFor } from "./clock.js";
 
@@ -85,7 +86,7 @@ export function canUseClock(s, action, watch) {
   if (!s.clock || !s.endless || s.practice || s.phase !== "day" || s.ended ||
       s.day < clock.opens || s.left <= 0 || s.pests.length) return false;
   if (action === "descend")
-    return !d && s.clockDay !== s.day && dist(s.player,s.heart) <= clock.radius;
+    return !d && s.clockDay !== s.day && (!!passage(s)||(!Object.values(s.range?.cells??{}).some(c=>c.found)&&dist(s.player,s.heart)<=clock.radius));
   if (!d || !d.cleared.includes(d.room)) return false;
   if (action === "extract") return d.room !== 0 || d.ticks >= 10;
   return action === "deeper" && d.room === d.floor.boss;
@@ -101,6 +102,9 @@ export function useClock(s, action, ctx) {
   // Resolve the whole next room graph before consuming a day or replacing
   // a reachable exit. A failed assembly leaves the previous scene playable.
   const request = requestFor(s,(d?.floor.depth ?? 0)+1);
+  const outer=d?null:passage(s);
+  const portal=d?.portal??(outer?{seed:outer.portal,key:outer.key}:null);
+  if(portal)request.seed=portal.seed;
   let floor;
   try {
     floor = ctx.mine.floor(request);
@@ -110,7 +114,7 @@ export function useClock(s, action, ctx) {
   }
   s.clockDay = s.day;
   s.dive = {
-    floor, room:0, visited:[], cleared:[], ticks:0,
+    ...(portal?{portal}:{}),floor, room:0, visited:[], cleared:[], ticks:0,
     porch:d?.porch ?? {x:s.player.x,z:s.player.z},
     entryHealth:d?.entryHealth ?? s.player.hp,
     ore:d?.ore ?? 0, previousOre:d?.ore ?? 0, relics:d?.relics ?? 0,
@@ -269,7 +273,7 @@ export function checkDescent(s, field, watch) {
       !(d.entryHealth>0 && d.entryHealth<=100) ||
       !Number.isFinite(d.porch?.x) || !Number.isFinite(d.porch?.z) ||
       Object.keys(d.porch).length!==2 ||
-      dist(d.porch,field.homestead.porch)>watch.clock.radius) fail();
+      (d.portal?(!s.range||passage(s)?.key!==d.portal.key||passage(s)?.portal!==d.portal.seed):dist(d.porch,field.homestead.porch)>watch.clock.radius)) fail();
   const floor = buildFloor(requestFor(s, d.floor.depth));
   const room = floor.rooms[d.room];
   if (!room || JSON.stringify(floor)!==JSON.stringify(d.floor)) fail();

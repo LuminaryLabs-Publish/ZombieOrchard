@@ -1,6 +1,8 @@
 // Controlled starts at the paid victory handoff, like watch-stress.mjs.
 // This driver exercises the game's real 30 Hz rules, spawn, attacks, travel,
 // extraction and siege. See clock.mjs for a victory earned through the host.
+import {survey,keyOf} from "../src/orchard/frontier.js";
+import {choose,prices} from "../src/orchard/homestead.js";
 import assert from "node:assert/strict";
 import { Worker, parentPort, workerData } from "node:worker_threads";
 import { readFileSync } from "node:fs";
@@ -69,6 +71,27 @@ function run(i) {
   assert(buy("scythe"));
   assert(buy("clock"));
   assert(!buy("clock"));
+  const frontier=process.env.FRONTIER_RUNS==="1";
+  function travel(x,z){
+    for(let t=0;t<130;t++){
+      const a=x-s.player.x,b=z-s.player.z,d=Math.hypot(a,b);
+      if(d<.24)return;
+      step(a/d,b/d);
+    }
+    assert.fail("Blocked travel "+[i,x,z,s.player.x,s.player.z]);
+  }
+  if(frontier){
+    const east=survey(keyOf(s),1,0);
+    ctx.front={get:(s,x,z)=>x===1&&!z?east:survey(keyOf(s),x,z),cost:id=>prices[id]||{}};
+    ctx.current=()=>true;
+    Object.assign(s.player,{x:24,z:0});
+    function hold(n){for(let j=0;j<n;j++)advance(s,{x:0,z:0,hold:true},ctx);step(0,0)}
+    travel(30,0);hold(17);travel(36,0);travel(36,5);hold(17);travel(36,0);travel(42,0);hold(17);
+    choose(s,ctx.front,"fence");for(let j=0;j<4;j++)hold(23);
+    assert(s.range.cells["1,0"].owned);
+    travel(36,0);travel(36,-8.6);
+    validateSave(s,field,watch)
+  }
   const before = [s.day, s.left, s.frame, s.ward, s.wardRest, s.money, s.heart.hp];
   assert(useClock(s, "descend", ctx));
   assert(!dusk(s, ctx.emit, watch));
@@ -156,6 +179,14 @@ function run(i) {
   assert.deepEqual([s.day, s.left, s.frame, s.ward, s.wardRest, s.money, s.heart.hp], before);
   assert(!useClock(s, "descend", ctx));
   assert(!useClock(s, "extract", ctx));
+  if(frontier){
+    travel(36,0);travel(25,0);
+    for(const [x,z] of field.routes[0].points.slice(1).reverse())travel(x,z);
+    travel(2,0);travel(0,-3);
+    for(const [x,z] of field.routes[3].points.slice(1,-1))travel(x,z);
+    travel(0,-14.7);
+    validateSave(s,field,watch);
+  }
   assert(dusk(s, ctx.emit, watch));
   assert(!useClock(s, "descend", ctx));
   for (let t = 0; t < 6500 && !s.ended && s.phase === "night"; t++)
