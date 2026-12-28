@@ -2,7 +2,7 @@
 
 The starting point was a local interface shell with 12 routes and seven game domains. It advanced one fixed unit per rendered frame and drew rectangles. The replacement has one Nexus engine instance per session host. Its project kits are **orchard-production** and **orchard-season**. The renderer owns its graphics handles, the browser owns audio and input, and the game state is a Nexus world resource. The public browser inspection surface returns copied state.
 
-A kit contributes a capability and its dependencies. A factory is a reusable Sequence definition that connects named operations and data. An operation resolves through installed code. The collection produces a seeded layout, light and particle specification. The registered orchard.plant operation uses the farm, saved seed and recipe inputs for each departure. The replay test compares its output with estate.nexus. The models.nexus workshop returns recipes for lazy assembly during play. Audit mode compiles the complete catalog twice and compares geometry summaries. Reproduction checks the recorded inputs and outputs. Display-side instances share geometry without sharing poses.
+A kit contributes a capability and its dependencies. A factory is a reusable Sequence definition that connects named operations and data. An operation resolves through installed code. The collection produces a seeded layout, light and particle specification. The estate sequence routes the survey through land, routes, fit, rows and habitat. The project dispatch uses the saved generator version, farm, seed and recipe inputs for each departure. The replay test compares its output with estate.nexus. The models.nexus workshop returns recipes for lazy assembly during play. Audit mode compiles the complete catalog twice and compares geometry summaries. Reproduction checks the recorded inputs and outputs. Display-side instances share geometry without sharing poses.
 
 ```mermaid
 flowchart TD
@@ -28,6 +28,16 @@ flowchart TD
     class B,C,D,F,H,I,J,M,N active
     class E,K,L output
 ```
+
+## Living orchard connections
+
+| Producer | Runtime consumer | Evidence |
+|---|---|---|
+| [Estate](../src/orchard/estate.nexus) | The fitted surface, routes, foundations, planting masks and waterline feed positions, footprints and the illustrated map. Historical layouts retain their generator. | [Clearance and replay](../.agent/production/living/placement.json) |
+| [Models](../src/orchard/models.nexus) | Character, scenery and field factories share the workshop. Instances vary by seed, use and location. | [Independent model coverage](../.agent/production/living/captures/coverage.json) |
+| [Presentation](../src/orchard/presentation.nexus) | Motion, camera, weather and event responses feed the rendered pose, wind, fog, particles and contact sounds. Only fixed ticks can change harvest and combat state. | [Camera](../.agent/production/living/motion.json) and [articulation](../.agent/production/living/foot.json) |
+| [Ledger](../src/orchard/ledger.nexus) | The browser draws the field book and routes controls to game actions. The cursor follower has no collision or gameplay state. | [Keyboard and touch](../.agent/production/living/ledger.json) |
+| [Inspection](../tools/inspection/inspection.nexus) | The offline gate checks the seven required projections. Actual images are rendered from assembled vertices outside the game download. | [Verification](../tools/inspection/README.md) |
 
 ## Baseline upgrade register
 

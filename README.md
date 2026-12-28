@@ -14,12 +14,13 @@ Press Play. Continue resumes the latest save. Use Settings for difficulty and ap
 | Collect and attack | E and Space | Apple and sword |
 | Take a nearby opportunity | F | Gold action |
 | Drink cider | H | Heart |
-| Build, trade, hire | B, M, R | Build, Market, Crew |
-| Equip and learn | I, G | Gear, Guide |
+| Orchard and valley maps | L | Ledger → Map |
+| Build, trade, hire | B, M, R | Ledger → Farm, Market, Crew |
+| Equip and learn | I, G | Ledger → Satchel, Guide |
 | Start night | N | Call dusk |
 | Pause or return | Escape | Pause or Back |
 
-Automatic picking and swinging start enabled. Settings also include reduced motion, contrast, volume and lighter graphics. Three local plots save independently in this browser. Starting over on an occupied plot asks for confirmation. A completed run clears that plot.
+Automatic picking and swinging start enabled. Settings include separate toggles for grain while moving, zoom at rest, the minimap, reduced motion and contrast, plus sound and lighter graphics. Opening the ledger pauses the expedition. Three local plots save independently in this browser. Starting over on an occupied plot asks for confirmation. A completed run clears that plot.
 
 ## Rebuild the valley
 
@@ -32,6 +33,10 @@ Choose **The valley** at the results screen, from pause or on the title after a 
 * Later regions introduce mutations. Once the valley is restored, future winters bring new attacks on settled ground.
 
 The 1,500 procedural 3D designs comprise 440 rigged characters, 740 scenery and construction models and 320 field models across 23 families. Ten additional stream crossings bring the total to 1,510. The editable [brief](src/orchard/brief.json) and [Sequence documents](src/orchard/) drive the [model factories](src/art/). Play builds the selected variants on demand. The full model audit generates each mesh twice and checks position signatures independently of material color.
+
+## Farm and model editing
+
+New expeditions use the fitted terrain and road generator. An existing save retains its original layout. The ledger reads the same lane, tree and crossing locations that the keeper uses. Try the [authoring bench](tools/workshop.md) locally to change a design and review the animation from multiple sides. The [capture instructions](tools/inspection/README.md) reproduce the full model review.
 
 ## Run and verify
 
@@ -49,7 +54,7 @@ For the additional checks use a clean sibling checkout named engine at [the pinn
 
 To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and three 0.179.1, then run `npm run vendor`. The engine's 0.0.7 branch retains 0.0.5 in package metadata. The commit and hashes in [versions.json](src/vendor/versions.json) identify the actual build.
 
-[Production plan](.agent/production/valley/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/valley/reviews.md) · [Checks](.agent/production/valley/evidence/)
+[Living orchard release](.agent/production/living/) · [Production plan](.agent/production/living/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/living/reviews.md) · [Checks](.agent/production/valley/evidence/)
 
 ## Credits
 

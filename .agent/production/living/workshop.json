@@ -1,0 +1,145 @@
+[
+  {
+    "name": "keeper \u00b7 15",
+    "model": "skin / woven cloth / leather / iron \u00b7 215d6084",
+    "label": "keeper-gait",
+    "views": [
+      "Front",
+      "Left",
+      "Rear",
+      "Play"
+    ],
+    "poses": [
+      [
+        "Walk",
+        2.17
+      ],
+      [
+        "Walk",
+        2.25
+      ],
+      [
+        "Walk",
+        2.36
+      ],
+      [
+        "Sprint",
+        2.1
+      ]
+    ],
+    "weather": "Day"
+  },
+  {
+    "name": "keeper \u00b7 15",
+    "model": "skin / woven cloth / leather / iron \u00b7 215d6084",
+    "label": "keeper-action",
+    "views": [
+      "Front",
+      "Left",
+      "Rear",
+      "Play"
+    ],
+    "poses": [
+      [
+        "Harvest",
+        0.5
+      ],
+      [
+        "Repair",
+        0.5
+      ],
+      [
+        "Wade",
+        0.27
+      ],
+      [
+        "Attack",
+        0.5
+      ]
+    ],
+    "weather": "Day"
+  },
+  {
+    "name": "walker \u00b7 15",
+    "model": "skin / woven cloth / leather / iron \u00b7 cf180fc0",
+    "label": "walker-gait",
+    "views": [
+      "Front",
+      "Left",
+      "Rear",
+      "Play"
+    ],
+    "poses": [
+      [
+        "Walk",
+        0.24
+      ],
+      [
+        "Attack",
+        0.45
+      ],
+      [
+        "Injury",
+        0.5
+      ]
+    ],
+    "weather": "Dusk"
+  },
+  {
+    "name": "keeper \u00b7 15",
+    "model": "skin / woven cloth / leather / iron \u00b7 215d6084",
+    "label": "keeper-finish",
+    "views": [
+      "Front",
+      "Three-quarter"
+    ],
+    "poses": [
+      [
+        "Final",
+        0
+      ],
+      [
+        "Albedo",
+        0
+      ],
+      [
+        "Normals",
+        0
+      ],
+      [
+        "Roughness",
+        0
+      ],
+      [
+        "Metalness",
+        0
+      ]
+    ],
+    "weather": "Day"
+  },
+  {
+    "name": "ford \u00b7 6",
+    "model": "bank stone / wet pine / flowing water \u00b7 97f424e6",
+    "label": "crossing",
+    "views": [
+      "Top",
+      "Three-quarter",
+      "Play"
+    ],
+    "poses": [
+      [
+        "Flooded",
+        0
+      ],
+      [
+        "Bridged",
+        0
+      ],
+      [
+        "Bridged",
+        1
+      ]
+    ],
+    "weather": "Rain"
+  }
+]

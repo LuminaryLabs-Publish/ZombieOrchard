@@ -262,6 +262,7 @@ export function createWorld(canvas, game, studio, clock) {
     1024,
   );
   flash.frustumCulled = false;
+  flash.count = 0;
   actorLayer.add(flash);
   const tmp = new T.Object3D(),
     size = new T.Vector3(),
@@ -901,7 +902,7 @@ export function createWorld(canvas, game, studio, clock) {
         focusZ: focus.z,
         clock: t,
         canopies: trees.filter((v) => v.fade > 0.1).length,
-        particles: flash.count,
+        particles: actorLayer.visible ? flash.count : 0,
       },
       models: studio.size(),
       geometries: renderer.info.memory.geometries,
