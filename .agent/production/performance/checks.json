@@ -1,0 +1,572 @@
+{
+  "date": "2026-12-29",
+  "before": "8fc406c7e55c3150d69a7832ea6ae171c11486c5",
+  "runtime": "ee8dad0827a5005c8371901e62ccdd860513bcd9",
+  "workflow": "2532acdfb94fe786eae0b40da8927ec803a553a6",
+  "pagesRun": 52554608841,
+  "publishedMatches": 119,
+  "excluded": "Two unchanged music tracks. No local playback or music transfer.",
+  "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "src": {
+    "src": "sha256:dd724cabf6ded636fbf4c5ef91f05ff71f07346b4f00033b07717c02eea40c70",
+    "files": 118,
+    "comparedToDist": true
+  },
+  "cameraAndShadowChecks": {
+    "views": 72,
+    "inspected": 131080,
+    "instanceWindows": 101,
+    "workerFallback": true,
+    "staleReplyRejected": true,
+    "fractionSubmitted": 0.3392857142857143,
+    "packedMaterials": 2
+  },
+  "workerParity": {
+    "checked": 4,
+    "buffers": 24,
+    "bytes": 648416
+  },
+  "route": {
+    "seed": 9182,
+    "inside": 8,
+    "outside": 8,
+    "route": "porch-east gate-frontier-home-save-load-night",
+    "knownAt30": true,
+    "westHidden": true,
+    "mapChecks": 3,
+    "revision": 11
+  },
+  "gates": {
+    "seeds": 180,
+    "gates": 720,
+    "replays": 18,
+    "rocks": 120,
+    "pines": 297,
+    "hills": 1237,
+    "porch": [
+      -14,
+      -16.25
+    ],
+    "rejected": [
+      "locked panel",
+      "zero attempts",
+      "one attempt"
+    ]
+  },
+  "identicalSaveFixtures": 20,
+  "campaign": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "restored": 18
+  },
+  "firstLight": {
+    "seed": 9182,
+    "pair": [
+      51,
+      5
+    ],
+    "scenes": 20,
+    "sampledFrames": 601,
+    "tipGapMaxM": 5.125396027766235e-16,
+    "exits": [
+      0,
+      1.65,
+      2.41,
+      4.95,
+      5.93,
+      6.41,
+      7.05,
+      9.999,
+      "reduced",
+      "direct"
+    ],
+    "auto": 1,
+    "manual": 10,
+    "restored": true
+  },
+  "firstLightLibrary": {
+    "families": {
+      "keeper": 60,
+      "hand": 80,
+      "walker": 100,
+      "runner": 80,
+      "brute": 70,
+      "king": 50,
+      "barn": 60,
+      "tree": 100,
+      "pine": 60,
+      "fence": 70,
+      "pumpkin": 50,
+      "stone": 60,
+      "crate": 50,
+      "lantern": 50,
+      "heart": 50,
+      "shed": 60,
+      "turret": 60,
+      "barricade": 70,
+      "ford": 10,
+      "apple": 60,
+      "ground": 70,
+      "grass": 80,
+      "hill": 60,
+      "bolt": 50
+    },
+    "rigs": 440,
+    "contacts": 60,
+    "draws": 2510,
+    "slots": 2290,
+    "textures": 16,
+    "combinations": 3600,
+    "minMarginM": 0.3091813530648604,
+    "bands": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      0,
+      0
+    ]
+  },
+  "starts": {
+    "first": 0,
+    "n": 50000,
+    "farms": 18,
+    "naturalPairs": 3600
+  },
+  "shots": {
+    "identicalNonRenderFields": true,
+    "units": "Main-pass triangles and [old, new] draw calls. Time in simulation seconds.",
+    "seed": 9182,
+    "viewport": [
+      860,
+      510
+    ],
+    "sampled": [
+      {
+        "at": 0.25,
+        "before": 233817,
+        "after": 50408,
+        "calls": [
+          54,
+          43
+        ],
+        "reductionPct": 78.4
+      },
+      {
+        "at": 1.5,
+        "before": 227873,
+        "after": 48062,
+        "calls": [
+          54,
+          41
+        ],
+        "reductionPct": 78.9
+      },
+      {
+        "at": 2.5,
+        "before": 232973,
+        "after": 49312,
+        "calls": [
+          54,
+          37
+        ],
+        "reductionPct": 78.8
+      },
+      {
+        "at": 3.5,
+        "before": 233205,
+        "after": 49913,
+        "calls": [
+          54,
+          37
+        ],
+        "reductionPct": 78.6
+      },
+      {
+        "at": 5,
+        "before": 229701,
+        "after": 49298,
+        "calls": [
+          51,
+          38
+        ],
+        "reductionPct": 78.5
+      },
+      {
+        "at": 6.25,
+        "before": 225017,
+        "after": 42927,
+        "calls": [
+          50,
+          31
+        ],
+        "reductionPct": 80.9
+      },
+      {
+        "at": 7.75,
+        "before": 245389,
+        "after": 52813,
+        "calls": [
+          53,
+          39
+        ],
+        "reductionPct": 78.5
+      },
+      {
+        "at": 9,
+        "before": 285135,
+        "after": 114426,
+        "calls": [
+          59,
+          54
+        ],
+        "reductionPct": 59.9
+      },
+      {
+        "at": 9.75,
+        "before": 295055,
+        "after": 132172,
+        "calls": [
+          61,
+          56
+        ],
+        "reductionPct": 55.2
+      },
+      {
+        "at": "handoff",
+        "before": 295055,
+        "after": 133255,
+        "calls": [
+          61,
+          56
+        ],
+        "reductionPct": 54.8
+      },
+      {
+        "at": "same frame",
+        "before": 295055,
+        "after": 133255,
+        "calls": [
+          61,
+          56
+        ],
+        "reductionPct": 54.8
+      },
+      {
+        "at": "pickup",
+        "before": 302131,
+        "after": 135817,
+        "calls": [
+          65,
+          60
+        ],
+        "reductionPct": 55.0
+      }
+    ],
+    "controls": [
+      {
+        "auto": true,
+        "seed": 9182,
+        "width": 860,
+        "picked": 1,
+        "errors": []
+      },
+      {
+        "auto": false,
+        "seed": 4021,
+        "width": 390,
+        "picked": 1,
+        "errors": []
+      },
+      {
+        "auto": false,
+        "seed": 4021,
+        "width": 390,
+        "picked": 1,
+        "errors": []
+      }
+    ]
+  },
+  "fogBrowser": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "day": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "day",
+        "frame": 118,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "map": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "day",
+        "frame": 118,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "night": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "night",
+        "frame": 125,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "revisited": {
+        "x": 18.15236962707512,
+        "z": -1.5674222666416322e-11,
+        "phase": "day",
+        "frame": 218,
+        "revision": 11,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 52
+      },
+      "return-phone": {
+        "x": 18.15236962707512,
+        "z": -1.5674222666416322e-11,
+        "phase": "day",
+        "frame": 225,
+        "revision": 11,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 46
+      },
+      "home-phone": {
+        "x": 0,
+        "z": -14.18,
+        "phase": "day",
+        "frame": 7,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 49
+      }
+    },
+    "errors": []
+  },
+  "fogBrightness": {
+    "units": "Mean 8-bit luma, 800 by 480 capture. Rectangles in pixels from top left. Day and night at the same east gate position. Return view 0.79 m further inside.",
+    "boxes": {
+      "bank": [
+        455,
+        115,
+        527,
+        365
+      ],
+      "wilderness": [
+        698,
+        100,
+        782,
+        340
+      ],
+      "orchard": [
+        110,
+        135,
+        335,
+        338
+      ]
+    },
+    "observations": {
+      "day": {
+        "bank": 124.66,
+        "wilderness": 5.54,
+        "orchard": 74.98
+      },
+      "night": {
+        "bank": 24.68,
+        "wilderness": 3.18,
+        "orchard": 28.65
+      },
+      "revisited": {
+        "bank": 97.02,
+        "wilderness": 100.75,
+        "orchard": 75.86
+      }
+    },
+    "matchesPreviousAtTwoDecimals": true
+  },
+  "mountain": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "gate": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 45883,
+        "calls": 21
+      },
+      "claim": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 27808,
+        "calls": 16
+      },
+      "build": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 27808,
+        "calls": 16
+      },
+      "preview": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 27398,
+        "calls": 18
+      },
+      "map": {
+        "day": 1,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": null,
+        "pests": 0,
+        "triangles": 27572,
+        "calls": 19
+      },
+      "cave": {
+        "day": 9,
+        "room": null,
+        "depth": null,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 30080,
+        "calls": 21
+      },
+      "inside": {
+        "day": 9,
+        "room": 0,
+        "depth": 1,
+        "hp": 100,
+        "ore": 0,
+        "pests": 0,
+        "triangles": 85152,
+        "calls": 35
+      }
+    },
+    "errors": []
+  },
+  "siege": {
+    "siege": {
+      "day": 6,
+      "phase": "night",
+      "z": -14.76,
+      "pests": 14,
+      "ward": 3,
+      "triangles": 258187
+    },
+    "mobile": {
+      "day": 6,
+      "phase": "night",
+      "z": -14.76,
+      "pests": 14,
+      "ward": 3,
+      "triangles": 185070
+    },
+    "browser": "158.0.8127.0"
+  },
+  "simulation": {
+    "mode": "Production inputs, step and presentation at fixed dt. CPU wall milliseconds, 6 seconds per case, no WebGL. The active session after both cadences was identical in each case.",
+    "stateParity": true,
+    "data": [
+      {
+        "scene": "porch",
+        "hz": 30,
+        "n": 180,
+        "peak": 0,
+        "p50": 0.29,
+        "p95": 2.942,
+        "p99": 8.341,
+        "max": 12.967,
+        "overBudget": 0
+      },
+      {
+        "scene": "porch",
+        "hz": 60,
+        "n": 360,
+        "peak": 0,
+        "p50": 0.102,
+        "p95": 3.671,
+        "p99": 45.269,
+        "max": 81.759,
+        "overBudget": 5
+      },
+      {
+        "scene": "siege",
+        "hz": 30,
+        "n": 180,
+        "peak": 15,
+        "p50": 0.457,
+        "p95": 6.642,
+        "p99": 13.106,
+        "max": 13.228,
+        "overBudget": 0
+      },
+      {
+        "scene": "siege",
+        "hz": 60,
+        "n": 360,
+        "peak": 15,
+        "p50": 0.279,
+        "p95": 4.193,
+        "p99": 12.762,
+        "max": 17.944,
+        "overBudget": 2
+      },
+      {
+        "scene": "deep-fight",
+        "hz": 30,
+        "n": 180,
+        "peak": 3,
+        "p50": 0.209,
+        "p95": 3.838,
+        "p99": 51.083,
+        "max": 107.849,
+        "overBudget": 3
+      },
+      {
+        "scene": "deep-fight",
+        "hz": 60,
+        "n": 360,
+        "peak": 3,
+        "p50": 0.031,
+        "p95": 0.376,
+        "p99": 0.935,
+        "max": 4.038,
+        "overBudget": 0
+      }
+    ]
+  }
+}
