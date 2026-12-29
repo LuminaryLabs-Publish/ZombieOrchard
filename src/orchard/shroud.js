@@ -1,17 +1,34 @@
-// Each plot uses 18 rows of 18 bits. Visit data belongs to the current farm,
-// independent of surveying, claiming and the three save slots.
+import {farm} from "./land.js";
+
+// Always known, even before the first tick and on slots without a survey.
+// The fence crosses the 36 m plot grid. Keeping these exact bounds separate
+// from the 2 m discovery cells avoids exposing a strip of the adjoining plots.
+export function distanceFromFarm(x,z){
+  const u=Math.abs(x);
+  return Math.max(z-farm.railZ,Math.min(
+    Math.max(u-farm.railX,-farm.railZ-z),
+    Math.max(u-farm.loadingHalfWidth,farm.loadingBack-z),
+    Math.max(u-farm.barnHalfWidth,farm.barnBack-z)
+  ));
+}
+
+// Only walks in the wilderness cost save space. Each plot uses 18 rows
+// of 18 bits. Returning to the yard or changing light never clears a bit.
 export const sight=Object.freeze({reach:7,clear:7.6,bank:10.8});
 function index(a){return Math.floor((a+18)/36)}
 function bit(a,i){return Math.floor((a+18)/2)-18*i}
 export function chart(s){
  if(s.generator!==4||s.dive)return;
  const p=s.player,x=Math.floor(p.x),z=Math.floor(p.z);
+ if(distanceFromFarm(p.x,p.z)<=0)return;
  const f=s.mist??={version:1,plots:{},revision:0};
  if(f.x===x&&f.z===z)return;
  f.x=x;f.z=z;
+ // Roll the bank away over the first few steps through a gate.
+ const reach=Math.min(sight.reach,2+2*distanceFromFarm(x+.5,z+.5));
  let changed=false;
- for(let v=z-7;v<=z+7;v++)if(v%2)
-   for(let u=x-7;u<=x+7;u++)if(u%2&&(u-x-.5)**2+(v-z-.5)**2<=sight.reach**2){
+ for(let v=z-sight.reach;v<=z+sight.reach;v++)if(v%2)
+   for(let u=x-sight.reach;u<=x+sight.reach;u++)if(u%2&&(u-x-.5)**2+(v-z-.5)**2<=reach**2){
      const i=index(u),j=index(v),row=bit(v,j),flag=1<<bit(u,i);
      const rows=f.plots[i+","+j]??=Array(18).fill(0);
      if(!(rows[row]&flag)){rows[row]|=flag;changed=true}
@@ -20,7 +37,7 @@ export function chart(s){
 }
 export function explored(s,x,z){
  if(s.generator!==4||s.dive)return true;
- if((x-s.player.x)**2+(z-s.player.z)**2<sight.clear**2)return true;
+ if(distanceFromFarm(x,z)<=0)return true;
  const i=index(x),j=index(z);
  return !!(s.mist?.plots[i+","+j]?.[bit(z,j)]&(1<<bit(x,i)))
 }
@@ -31,20 +48,4 @@ export function validateMist(s){
     !f.plots||Array.isArray(f.plots)||typeof f.plots!=="object"||
     Object.entries(f.plots).some(([id,rows])=>!/^[-]?\d+,[-]?\d+$/.test(id)||!Array.isArray(rows)||rows.length!==18||
       rows.some(n=>!Number.isInteger(n)||n<0||n>=262144)))throw Error("Damaged survey history")
-}
-
-
-// Seed only the home apron. Never chart from the camera or a loaded slot.
-export function unveilYard(s,porch,{side,behind,path}){
-  chart(s);
-  const f=s.mist;
-  for(let v=Math.floor((porch.z-behind)/2)*2+1;v<=porch.z+path;v+=2){
-    const width=v>porch.z+2?5:side;
-    for(let u=1-width-(width%2);u<width;u+=2){
-      const x=u+porch.x,i=index(x),j=index(v);
-      const rows=f.plots[i+","+j]??=Array(18).fill(0);
-      rows[bit(v,j)]|=1<<bit(x,i);
-    }
-  }
-  f.revision++;
 }

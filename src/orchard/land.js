@@ -1,6 +1,12 @@
 // Coordinates in metres. The same functions grade roads, fit the props and
 // position the feet of actors. Only the portable survey goes in the receipt.
 const { abs, min, max, sin, cos } = Math;
+// The crop bed is 18 × 14 m on either side of the origin. The rails
+// and the protected loading yard extend beyond that planting boundary.
+export const farm = Object.freeze({
+  railX: 19.5, railZ: 15, porchZ: -16.66, barnScale: 1.22,
+  barnHalfWidth: 9, barnBack: -25, loadingHalfWidth: 13.5, loadingBack: -18.5,
+});
 function smooth(v) {
   const t = max(0, min(1, v));
   return t * t * (3 - 2 * t);
@@ -17,7 +23,7 @@ export function survey(seed, site, biome) {
     relief: [0.155, 0.12, 0.185, 0.13, 0.38, 0.26][region] * (1 + tier * 0.08),
     saturation: [0.23, 0.76, 0.44, 0.52, 0.24, 0.19][region],
     drainageSide: seed & 1 ? 1 : -1,
-    apron: [0, -16.66],
+    apron: [0, farm.porchZ],
     swale: Array.from({ length: 15 }, (_, i) => {
       const z = 2 * i - 14;
       return [

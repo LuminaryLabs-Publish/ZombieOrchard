@@ -18,6 +18,7 @@ try {
   await import("./roaming.mjs");
   await import("./claims.mjs");
   await import("./shroud.mjs");
+  await import("./farm-visibility.mjs");
 } finally {
   if (!external) rmSync(root, { recursive: true, force: true });
 }

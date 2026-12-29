@@ -17,8 +17,11 @@ const s=g.view(),a=g.product.light, barn=g.product.estate.props.find(o=>o.kind==
 assert.equal(s.hero,51);assert.equal(barn.variant,5);
 const original=structuredClone(s);
 const home=g.product.estate.homestead.porch;
-assert(explored(s,0,barn.z-6)&&explored(s,0,s.fruit[0].z));
-assert(!explored(s,16,12));
+assert.equal(g.opening.elapsed,0);
+assert(explored(s,barn.x,barn.z-3.46*barn.scale)&&explored(s,0,s.fruit[0].z));
+assert(explored(s,16,12)&&explored(s,0,0));
+assert(!explored(s,0,-27)&&!explored(s,20,0)&&!explored(s,0,16));
+assert.equal(s.mist,undefined,"the opening must not scout the wilderness");
 assert.equal(s.player.z,home.z+a.site.offset);
 const actor=studio.copy("keeper51"), building=studio.copy("barn5");
 const vector=(obj,id)=>obj.getObjectByName(id).getWorldPosition(new Vector3());

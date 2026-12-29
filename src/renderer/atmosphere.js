@@ -1,11 +1,53 @@
 import * as T from "../vendor/three.js";
 import { groundHeight, drainage } from "../orchard/land.js";
+
+// Both the low ground banks and the frontier use the current scene lights.
+// Independent of the exploration mask, so even a bright ward lights the
+// vapor at the boundary without uncovering any terrain behind it.
+export function mistLighting(recipe){
+  const day=new T.Color(recipe.day),night=new T.Color(recipe.night);
+  const uniforms={
+    skyMist:{value:new T.Color()},sunward:{value:new T.Vector2()},
+    fogTorch:{value:new T.Vector4()},fogBeacon:{value:new T.Vector4()},
+    torchTint:{value:new T.Color()},beaconTint:{value:new T.Color()},
+    dusk:{value:0}
+  };
+  function lamp(data,tint,source){
+    const {position:p,distance:d,intensity,color}=source;
+    data.value.set(p.x,p.z,1/Math.max(1,d*d),Math.min(1.6,intensity/26));
+    tint.value.copy(color);
+  }
+  return {uniforms,update(n,sun,torch,beacon,rain,snow){
+    uniforms.dusk.value=n;
+    uniforms.sunward.value.set(sun.position.x-sun.target.position.x,sun.position.z-sun.target.position.z).normalize();
+    uniforms.skyMist.value.copy(day).lerp(sun.color,snow ? .05 : .12)
+      .multiplyScalar(.48+.18*sun.intensity+(snow ? .12 : 0)-(rain ? .08 : 0)).lerp(night,n);
+    lamp(uniforms.fogTorch,uniforms.torchTint,torch);
+    lamp(uniforms.fogBeacon,uniforms.beaconTint,beacon);
+  }};
+}
+export const mistShader=`
+  uniform vec3 skyMist, torchTint, beaconTint;
+  uniform vec4 fogTorch, fogBeacon;
+  uniform vec2 sunward;
+  uniform float dusk;
+  float glowAt(vec2 p,vec4 lamp){
+    vec2 d=p-lamp.xy;
+    float falloff=max(0.,1.-dot(d,d)*lamp.z);
+    return falloff*falloff*lamp.w;
+  }
+  vec3 mistColor(vec2 p,float form,float lightSide){
+    float scatter=.53+.38*form+.29*lightSide;
+    vec3 lamps=torchTint*glowAt(p,fogTorch)+beaconTint*glowAt(p,fogBeacon);
+    return skyMist*scatter+lamps*(.45+.35*form);
+  }
+`;
+
 // Coherent noise is advected along the farm wind. Terrain and opaque geometry
 // depth-test each bank separately, so mist stays behind people and structures.
-export function veil(scene, climate, clock) {
+export function veil(scene, climate, clock, lighting) {
   const breeze = { value: new T.Vector2(...climate.wind) };
   const observer = { value: new T.Vector2() };
-  const haze = { value: new T.Color() };
   const opacity = { value: 0 };
   const banks = [];
   const geometry = new T.PlaneGeometry(72, 60, 72, 60);
@@ -23,7 +65,7 @@ export function veil(scene, climate, clock) {
       uniforms: {
         breeze,
         observer,
-        haze,
+        ...lighting.uniforms,
         opacity,
         seconds: clock,
         level: { value: i },
@@ -42,7 +84,7 @@ export function veil(scene, climate, clock) {
       fragmentShader: `
     uniform vec2 breeze,observer;
     uniform float seconds,opacity,level;
-    uniform vec3 haze;
+    ${mistShader}
     varying float density;
     varying vec2 spot;
     float rand2(vec2 p){
@@ -60,7 +102,8 @@ export function veil(scene, climate, clock) {
       vec2 q=(spot-breeze*seconds*(.48+.15*level))*vec2(.14,.27);
       float n=bank(q+level*.17)*.59+bank(q*2.33+seconds*.04)*.28+bank(q*5.6-level*.33)*.13;
       float a=smoothstep(.36,.84,n)*opacity*clamp(density,0.,1.)*guard/(1.+level*.7);
-      gl_FragColor=vec4(haze,a);
+      float lightSide=clamp(.5+(n-bank(q+sunward*.42))*.98,0.,1.);
+      gl_FragColor=vec4(mistColor(spot,n,lightSide),a);
       #include <colorspace_fragment>
     }`,
     });
@@ -113,9 +156,6 @@ export function veil(scene, climate, clock) {
       a.needsUpdate = damp.needsUpdate = true;
     }
     observer.value.set(p.x, p.z);
-    haze.value
-      .set(snow ? 0xf7f5ef : rain ? 0xabbdd1 : 0xe3dec6)
-      .lerp(nightTint, n);
     opacity.value = title
       ? 0.18
       : rain
@@ -127,7 +167,6 @@ export function veil(scene, climate, clock) {
     amount.value = signal;
   };
 }
-const nightTint = new T.Color(0x7491ae);
 // Use instanceColor only as a fade attribute. Keep the original leaf shader,
 // silhouettes and full shadow caster. The bark mesh never changes size.
 export function fadeLeaves(source) {

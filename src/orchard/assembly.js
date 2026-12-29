@@ -2,7 +2,7 @@
 // The legacy operation is injected so that old saves keep the original random
 // stream, prop order and fruit indexing even as new land generation evolves.
 import { surveyFarm, routeFarm, plantRows, decorate, mix } from "./estate.js";
-import { groundHeight, lanes } from "./land.js";
+import { farm, groundHeight, lanes } from "./land.js";
 import { settleGates } from "./gates.js";
 function operation(name, inputs, key, fn) {
   return {
@@ -27,16 +27,16 @@ function fitBuildings(routed, models) {
   }
   // Align the local entrance (+Z, 3 m from the root) to the northern apron.
   const apron = routed.land.apron;
-  place("barn", apron[0], apron[1] - 3 * 1.22, 0, 1.22);
+  place("barn", apron[0], apron[1] - 3 * farm.barnScale, 0, farm.barnScale);
   place("heart", 0, 0);
   place("ground", 0, 0);
   place("grass", 0, 0);
   for (const side of [-1, 1]) {
     // Three metre panels meet at their end posts. A whole panel is omitted
     // in the middle of each wall, centered on the gate's actual route.
-    for (let i = -6; i <= 6; i++) if (i) place("fence", i * 3, side * 15);
+    for (let i = -6; i <= 6; i++) if (i) place("fence", i * 3, side * farm.railZ);
     for (let i = -4; i <= 4; i++)
-      if (i) place("fence", side * 19.5, i * 3, Math.PI / 2);
+      if (i) place("fence", side * farm.railX, i * 3, Math.PI / 2);
     for (const end of [-1, 1]) {
       place("lantern", end * 1.72, side * 14.48, side > 0 ? Math.PI : 0, 0.83);
       place("lantern", side * 18.94, end * 1.78, (-side * Math.PI) / 2, 0.83);

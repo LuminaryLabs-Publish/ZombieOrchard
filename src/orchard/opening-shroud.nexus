@@ -2,9 +2,12 @@
   "id": "orchard-opening-shroud",
   "version": "1",
   "recipe": {
-    "side": 10,
-    "behind": 15,
-    "path": 6,
+    "known": "fence-and-farmhouse",
+    "day": "#e6e8e9",
+    "night": "#263348",
+    "dayBank": 5.8,
+    "nightBank": 3.1,
+    "nightDensity": 0.016,
     "fade": [
       7.3,
       9.55

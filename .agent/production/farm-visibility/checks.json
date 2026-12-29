@@ -1,0 +1,476 @@
+{
+  "date": "2026-12-29",
+  "revisionBefore": "485f87bcdf190f0d0d51e2775ac6586a2a25b5b2",
+  "intent": "All starting land and the northern barn are familiar. Only exterior travel adds memory. Night lowers visibility without reversing discovery.",
+  "domainCheck": {
+    "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+    "build": {
+      "src": "sha256:e109e4e5218d102e8bb769bdaebad4fb5c6b70f1459275cecac62d2962fc6898",
+      "files": 114,
+      "comparedToDist": true
+    },
+    "composition": {
+      "registeredKits": 22,
+      "projectKits": 2
+    },
+    "authoring": {
+      "actors": 6,
+      "parts": 12,
+      "triangles": 53594,
+      "variants": 440,
+      "maximumSoleErrorMm": 1,
+      "scope": "Topology of base costumes and tools. Pose checks cover all 440 skinned designs."
+    },
+    "camel": {
+      "runtime": "WASM",
+      "affordableTowers": 1,
+      "blockedDoubleSpend": true
+    },
+    "harness": {
+      "route": "harvest",
+      "writeDenied": true
+    },
+    "mcp": {
+      "localResource": "orchard://trial/harvest",
+      "fruit": 26
+    },
+    "compute": {
+      "provider": "javascript-compute",
+      "distances": 26
+    },
+    "inference": {
+      "adapter": "local-1nn",
+      "selectedFruit": 1
+    },
+    "xr": {
+      "simulated": true,
+      "targetId": "1",
+      "duplicateSuppressed": true
+    },
+    "network": {
+      "loopbackFrames": 1,
+      "collected": "1",
+      "duplicateSnapshotRejected": true
+    },
+    "agent": {
+      "goal": "orchard-harvest",
+      "status": "verified",
+      "changedSource": "stale"
+    }
+  },
+  "workflowBefore": "2532acdfb94fe786eae0b40da8927ec803a553a6",
+  "generated": {
+    "first": 0,
+    "n": 50000,
+    "farms": 18,
+    "naturalPairs": 3600
+  },
+  "crossing": {
+    "seed": 9182,
+    "inside": 8,
+    "outside": 8,
+    "route": "porch-east gate-frontier-home-save-load-night",
+    "knownAt30": true,
+    "westHidden": true,
+    "mapChecks": 3,
+    "revision": 11
+  },
+  "pairedRoutes": [
+    {
+      "route": "fixtures",
+      "savedStates": 63,
+      "gameplayDifferences": 0,
+      "excluded": [
+        "mist"
+      ]
+    },
+    {
+      "route": "porch",
+      "savedStates": 43,
+      "gameplayDifferences": 0,
+      "excluded": [
+        "mist"
+      ]
+    }
+  ],
+  "recordedCampaigns": [
+    "legacy start",
+    "First Light start"
+  ],
+  "perCampaign": {
+    "nights": 95,
+    "victories": 19,
+    "reloads": 19,
+    "clockSites": 18,
+    "year": 3,
+    "matchesPreviousSummary": true
+  },
+  "browser": {
+    "browser": "158.0.8127.0",
+    "views": {
+      "day": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "day",
+        "frame": 118,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "map": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "day",
+        "frame": 118,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "night": {
+        "x": 18.942369635119416,
+        "z": 0.0002554287428369282,
+        "phase": "night",
+        "frame": 125,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      },
+      "revisited": {
+        "x": 18.15236962707512,
+        "z": -1.5674222666416322e-11,
+        "phase": "day",
+        "frame": 218,
+        "revision": 11,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 52
+      },
+      "return-phone": {
+        "x": 18.15236962707512,
+        "z": -1.5674222666416322e-11,
+        "phase": "day",
+        "frame": 225,
+        "revision": 11,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 46
+      },
+      "home-phone": {
+        "x": 0,
+        "z": -14.18,
+        "phase": "day",
+        "frame": 7,
+        "revision": 0,
+        "seed": 9182,
+        "stencil": 8,
+        "calls": 51
+      }
+    },
+    "errors": []
+  },
+  "lighting": {
+    "units": "Mean 8-bit luma, 800 by 480 capture. Rectangles in pixels from top left. Day and night at the same east gate position. Return view 0.79 m further inside.",
+    "boxes": {
+      "bank": [
+        455,
+        115,
+        527,
+        365
+      ],
+      "wilderness": [
+        698,
+        100,
+        782,
+        340
+      ],
+      "orchard": [
+        110,
+        135,
+        335,
+        338
+      ]
+    },
+    "observations": {
+      "day": {
+        "bank": 124.66,
+        "wilderness": 5.54,
+        "orchard": 74.98
+      },
+      "night": {
+        "bank": 24.68,
+        "wilderness": 3.18,
+        "orchard": 28.65
+      },
+      "revisited": {
+        "bank": 97.02,
+        "wilderness": 100.75,
+        "orchard": 75.86
+      }
+    }
+  },
+  "opening": {
+    "seed": 9182,
+    "frames": [
+      {
+        "calls": 54,
+        "triangles": 233817,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0,
+          "touch": 0,
+          "visible": false,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 0.25,
+        "z": -16.58762,
+        "y": 0.14,
+        "frame": 0
+      },
+      {
+        "calls": 54,
+        "triangles": 227873,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0,
+          "touch": 0,
+          "visible": false,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 1.5,
+        "z": -16.58762,
+        "y": 0.14,
+        "frame": 0
+      },
+      {
+        "calls": 54,
+        "triangles": 232973,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 1.0247960069444444,
+          "touch": 0,
+          "visible": true,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 2.5,
+        "z": -16.578765893390056,
+        "y": 0.13994495437965926,
+        "frame": 0
+      },
+      {
+        "calls": 54,
+        "triangles": 233205,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 1.29,
+          "touch": 0,
+          "visible": true,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 3.5,
+        "z": -15.638024412182684,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 51,
+        "triangles": 229701,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 1.29,
+          "touch": 0,
+          "visible": true,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 5,
+        "z": -14.180000000000001,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 50,
+        "triangles": 225017,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0.31905553471660103,
+          "touch": 1,
+          "visible": true,
+          "rest": 0,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 6.25,
+        "z": -14.180000000000001,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 53,
+        "triangles": 245389,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0,
+          "touch": 0,
+          "visible": true,
+          "rest": 0.14219564804580803,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 7.75,
+        "z": -14.180000000000001,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 59,
+        "triangles": 285135,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0,
+          "touch": 0,
+          "visible": true,
+          "rest": 0.733176225417399,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 9,
+        "z": -14.180000000000001,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 61,
+        "triangles": 295055,
+        "shot": {
+          "warm": true,
+          "doors": 2,
+          "angle": 0,
+          "touch": 0,
+          "visible": true,
+          "rest": 0.9796717288525116,
+          "lens": [
+            6.45,
+            4.42,
+            2.16
+          ]
+        },
+        "at": 9.75,
+        "z": -14.180000000000001,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 61,
+        "triangles": 295055,
+        "shot": null,
+        "at": null,
+        "z": -14.18,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 61,
+        "triangles": 295055,
+        "shot": null,
+        "at": null,
+        "z": -14.18,
+        "y": 0,
+        "frame": 0
+      },
+      {
+        "calls": 65,
+        "triangles": 302131,
+        "shot": null,
+        "at": null,
+        "z": -13.042499999999995,
+        "y": 0,
+        "frame": 7
+      },
+      {
+        "auto": true,
+        "seed": 9182,
+        "width": 860,
+        "picked": 1,
+        "errors": []
+      }
+    ],
+    "validation": {
+      "seed": 9182,
+      "pair": [
+        51,
+        5
+      ],
+      "scenes": 20,
+      "sampledFrames": 601,
+      "tipGapMaxM": 5.125396027766235e-16,
+      "exits": [
+        0,
+        1.65,
+        2.41,
+        4.95,
+        5.93,
+        6.41,
+        7.05,
+        9.999,
+        "reduced",
+        "direct"
+      ],
+      "auto": 1,
+      "manual": 10,
+      "restored": true
+    }
+  },
+  "limits": "Scripted input in sandbox Chromium with SwiftShader and controlled frame steps. Portrait is a viewport check. Physical device performance and the existing music tracks were outside this test.",
+  "run": [
+    "npm run build",
+    "npm test",
+    "node tests/first-light-starts.mjs 50000",
+    "FOG_FIXTURES=<existing empty folder> node tests/farm-visibility.mjs",
+    "FOG_FIXTURES=<same folder> EVIDENCE=<new folder> CHROMIUM=<binary> python tests/fog-browser.py",
+    "MODE=wide SEED=9182 EVIDENCE=<new folder> CHROMIUM=<binary> python tests/first-light-browser.py"
+  ]
+}

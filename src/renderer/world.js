@@ -2,13 +2,13 @@ import {detailBand} from "../art/relief.js";
 import {blocking} from "../orchard/first-light.js";
 import {setGarmentWeather} from "../art/actorSurface.js";
 import {dawnCamera,chaff} from "./dawn.js";
-import {rollingShroud} from "./shroud.js";
+import {preserveSilhouette, rollingShroud} from "./shroud.js";
 import {trailScene} from "./frontier.js";
 import {rise,keyOf,stage} from "../orchard/frontier.js";
 import { cavern, makePorchClock } from "./cavern.js";
 import { eventAnchor, groundHeight } from "../orchard/land.js";
 import { footing } from "../orchard/rules.js";
-import { veil, fadeLeaves } from "./atmosphere.js";
+import { veil, fadeLeaves, mistLighting } from "./atmosphere.js";
 import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
@@ -48,6 +48,7 @@ export function createWorld(canvas, game, studio, clock) {
     canvas,
     antialias: opts.quality==="high",
     alpha: false,
+    stencil: true,
     powerPreference: "high-performance",
   });
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -58,7 +59,8 @@ export function createWorld(canvas, game, studio, clock) {
   const scene = new T.Scene(),
     menuCam = new T.PerspectiveCamera(37, 1, 0.08, 155),
     cam = new T.OrthographicCamera(-16, 16, 12, -12, 0.1, 150);
-  const atmosphere = veil(scene, product.climate, clock),
+  const mist = mistLighting(product.light.fog),
+    atmosphere = veil(scene, product.climate, clock, mist),
     follow = travelCamera(product.focus),
     budget = resolutionBudget(product.light.release);
   let signal = { zoom: 1, grain: 0 },
@@ -129,7 +131,7 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
-  const shroud=rollingShroud(scene,game.product.front,clock);
+  const shroud=rollingShroud(scene,clock,mist,product.light.fog);
   const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [],doors=[],frame=dawnCamera(product.light);
   const dustInLight=chaff(scene,product.light,softMap,product.climate.wind);
@@ -154,6 +156,7 @@ export function createWorld(canvas, game, studio, clock) {
       obj.scale.setScalar(p.scale);
       obj.updateMatrixWorld(true);
       if (p.kind === "barn" && estate.homestead) {
+        obj.traverse(preserveSilhouette);
         for(const sign of [-1,1]){
           const leaf=obj.getObjectByName("door"+sign);
           if(leaf)doors.push({sign,leaf});
@@ -194,6 +197,8 @@ export function createWorld(canvas, game, studio, clock) {
         for (let i = 0; i < list.length; i++)
           m.setColorAt(i, tint.setScalar(0));
       }
+      if (estate.homestead && ["fence","lantern","crate"].includes(list[0].p.kind))
+        preserveSilhouette(m);
       m.castShadow = sample.castShadow;
       if (sample.customDepthMaterial)
         m.customDepthMaterial = sample.customDepthMaterial;
@@ -903,7 +908,6 @@ export function createWorld(canvas, game, studio, clock) {
     clock.wet.value = rain ? 0.95 : snow ? 0.65 : 0.22 + n * 0.22;
     setFarmAtmosphere(clock.value, clock.wet.value);
     setGarmentWeather(clock.wet.value);
-    atmosphere(estate, p, n, rain, snow, opts, signal.grain, isTitle);
     shower.visible = (rain || snow) && !opts.reduced;
     // Preserve world-locked precipitation and windfall out to each trail.
     const reach = estate.homestead?.ends;
@@ -921,7 +925,8 @@ export function createWorld(canvas, game, studio, clock) {
       a.needsUpdate = true;
       shower.position.x = Math.sin(t * 0.85) * product.climate.wind[0];
     }
-    scene.fog.density = isTitle ? 0.032 : rain ? 0.015 : 0.008;
+    scene.fog.density = isTitle ? 0.032 :
+      mix(0.008,product.light.fog.nightDensity,n)+(rain ? 0.005 : 0);
     scene.fog.color.copy(color(0xa1a8a7, 0x172841, n));
     hemi.color.copy(color(0xcdd9df, 0x9bb6ea, n));
     hemi.groundColor.copy(color(0x514739, 0x654d5b, n));
@@ -1039,6 +1044,8 @@ export function createWorld(canvas, game, studio, clock) {
       scene.fog.color.lerp(tint.set(0x5a6260),f);
       dust.material.size*=1-.76*f;
     }
+    mist.update(n,sun,torch,beacon,rain,snow);
+    atmosphere(estate,p,n,rain,snow,opts,signal.grain,isTitle);
     const active = isTitle ? menuCam : beat ?
       frame(open,beat,cam,focus,aspect,height(p.x,p.z)) : cam;
     if(!isTitle){

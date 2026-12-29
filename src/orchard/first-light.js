@@ -1,4 +1,4 @@
-import {unveilYard} from "./shroud.js";
+import {distanceFromFarm} from "./shroud.js";
 
 // Each editable scene is a recorded Sequence with the upstream plan and its
 // own recipe as declared inputs. The plan contains no renderer handles.
@@ -22,7 +22,11 @@ function make(i, plan, recipe) {
       require(r.out[0]>=plan.door.open[0] && r.out[1]<=plan.door.close[0] && r.brim[0]>r.out[1],"contact before clear"); break;
     case "work": require(Object.values(r).every(x=>x>0&&x<1),"contact phase");break;
     case "yard": require(r.range>plan.site.offset&&r.dust<=96,"lamp falloff");break;
-    case "fog": require(r.path>=plan.site.offset+plan.site.apple&&r.side>=8,"roof or pickup hidden");break;
+    case "fog":
+      require(r.known==="fence-and-farmhouse" && r.dayBank>r.nightBank && r.nightBank>0 &&
+        r.nightDensity>0 && r.fade[0]<r.fade[1] && [r.day,r.night].every(c=>/^#[a-f0-9]{6}$/i.test(c)),
+        "invalid home or mist settings");
+      break;
     case "lens": require(r.rise>=plan.motion.brim[2] && Math.min(...r.span)>2,"framing");break;
     case "warmup": require(r.warm.includes("play")&&r.fallback==="direct","no exit view");break;
     case "cut": require(r.duration>Math.max(plan.lens.rise,plan.fog.fade[1],plan.door.close[1],...r.cues.map(c=>c[0])),"unfinished beat");break;
@@ -87,7 +91,9 @@ export function placeKeeper(s,estate,plan) {
       f.x=u;f.z=v;best=room(u,v);
     }
   }
-  unveilYard(s,porch,plan.fog);
+  // First Light never paints the camera's view into permanent memory.
+  if([barn,porch,s.player,apple,s.heart].some(p=>distanceFromFarm(p.x,p.z)>0))
+    throw Error("opening-shroud / landmark outside the home lot");
   return {elapsed:0,porch,threshold:barn.z+barn.scale*plan.door.sill, duration:plan.cut.duration};
 }
 

@@ -56,6 +56,7 @@ const source = async (file) => {
   return r.json();
 };
 import {lightOps, assembleLight, placeKeeper} from "./orchard/first-light.js";
+import {chart} from "./orchard/shroud.js";
 export async function createOrchardGame({
   storage = null,
   verify = false,
@@ -530,6 +531,9 @@ export async function createOrchardGame({
       slot = arg;
       loadedRaw = cache.get(slot).raw;
       mount(estate(saved.seed, saved.voyage, saved.generator ?? 3));
+      // A pre-survey Frontier save can resume beyond the rails. Give the
+      // keeper a visible landing before the first frame, even while paused.
+      if(!saved.mist)chart(saved);
       if (saved.ticket) valley.serial = Math.max(valley.serial, saved.ticket);
       report = saved.ended ? "Valley reward already collected" : "";
       replace(saved, saved.ended ? "outcome" : "active-session");

@@ -1,4 +1,5 @@
 import {explored} from "../orchard/shroud.js";
+import {farm} from "../orchard/land.js";
 import { target, opportunity, town, events } from "../orchard/valley.js";
 import { supplies } from "../orchard/rules.js";
 
@@ -147,21 +148,29 @@ function crossing(s) {
   const f = s.itinerary?.find((e) => e.kind === "ford");
   return f && (s.bridge || opportunity(s)?.kind === "ford") ? f : null;
 }
-// Coalesce consecutive hidden squares into one ink run per row.
+// Split the survey cells at the actual rails. A two-metre square can
+// straddle the fence, the loading yard or the back wall of the barn.
+const edges=(size,...splits)=>[...new Set([
+  ...Array.from({length:size+1},(_,i)=>i*2-size),...splits
+])].sort((a,b)=>a-b);
+const cols=edges(28,...[farm.railX,farm.loadingHalfWidth,farm.barnHalfWidth].flatMap(x=>[-x,x]));
+const rows=edges(26,-farm.railZ,farm.railZ,farm.barnBack,farm.loadingBack);
 function uncharted(s,paint){
   if(s.generator!==4)return;
-  for(let z=-24;z<24;z+=2){
+  for(let j=1;j<rows.length;j++){
+    const z=rows[j-1],h=rows[j]-z;
     let start=null;
-    for(let x=-24;x<=24;x+=2){
-      if(x<24&&!explored(s,x+1,z+1))start??=x;
-      else if(start!==null){paint(start,z,x-start);start=null}
+    for(let i=0;i<cols.length;i++){
+      const x=cols[i];
+      if(i+1<cols.length&&!explored(s,(x+cols[i+1])/2,z+h/2))start??=x;
+      else if(start!==null){paint(start,z,x-start,h);start=null}
     }
   }
 }
 function shadowPlate(s){
   let path="";
-  uncharted(s,(x,z,w)=>{path+="M"+x*10+" "+z*10+"h"+w*10+"v20h-"+w*10+"z"});
-  return path?'<path d="'+path+'" fill="#282820" opacity=".98"/>':""
+  uncharted(s,(x,z,w,h)=>{path+="M"+x*10+" "+z*10+"h"+w*10+"v"+h*10+"h-"+w*10+"z"});
+  return path?'<path data-unexplored="true" d="'+path+'" fill="#20201c"/>':""
 }
 function estateMap(estate, s, atlas) {
   const gates = activeGates(s),
@@ -324,7 +333,7 @@ export function miniMap(canvas, estate, s, atlas) {
   const task = opportunity(s);
   if (task && !task.done) dot(task, "#fce391", 1.05);
   c.fillStyle="#131a1f";
-  uncharted(s,(x,z,w)=>c.fillRect(x,z,w+.1,2.1));
+  uncharted(s,(x,z,w,h)=>c.fillRect(x,z,w+.05,h+.05));
   dot(s.player, "#fff", 1);
   c.restore();
 }

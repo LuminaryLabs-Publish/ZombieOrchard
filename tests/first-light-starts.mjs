@@ -25,9 +25,16 @@ for(let seed=first;seed<n+first;seed++){
   assert(Math.hypot(a.x-p.x,a.z-p.z)>1.4&&a.z-p.z<=2.1);
   assert(s.fruit.every(f=>Math.hypot(f.x-p.x,f.z-p.z)>1.4),"early auto harvest "+seed);
   for(const sign of [-1,1]){
-    assert(explored(s,b.x+sign*6,b.z-5));
+    assert(explored(s,b.x+sign*6,b.z-3.46*b.scale));
+    for(const end of [-1,1])assert(explored(s,sign*19.5,end*15));
     assert(!explored(s,sign*22,0));
   }
+  for(const o of estate.props){
+    if(["tree","fence","barn","heart","lantern","crate"].includes(o.kind))
+      assert(explored(s,o.x,o.z),o.id+" on "+seed);
+  }
+  assert(estate.homestead.forage.every(f=>!explored(s,f.x,f.z)));
+  assert(!s.mist&&!s.range);
   validateMist(s);
   assert(rng===s.rng&&enemyRng===s.enemyRng&&serial===s.serial);
   pairs.add(s.hero+"-"+b.variant);farms.add(site);

@@ -42,7 +42,7 @@ Older layouts retain their original five-night campaign. Start a new orchard to 
 
 ## The fog lifts as you walk
 
-Unexplored surface ground begins in darkness. Follow the moving fog bank to uncover roads and landmarks. The light around you travels with you. Explored ground stays visible when you turn back or reload. The orchard chart hides unvisited territory. A warning can still point toward danger outside the camera.
+The entire fenced orchard, farmhouse and loading yard are familiar before the barn doors open. Beyond the fence, pale daylight mist catches the sunlight and fades into black over unknown ground. The bank rolls back as you explore. At dusk it darkens and your torch lights a smaller patch of the road. Previously explored land stays known through the night, on the map and after a reload. A warning can still point toward danger outside the camera.
 
 Earlier Frontier saves keep their farms and claims. Their exploration history starts at the loaded position because older saves did not record the route. Use **Reduce motion** to stop fog animation. Underground rooms keep their own discovery map.
 
