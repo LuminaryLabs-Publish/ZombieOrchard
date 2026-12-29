@@ -1,4 +1,4 @@
-// Offline, read-only QA against a clean NexusEngine 0.0.7 checkout.
+// Offline, read-only QA against a clean NexusEngine 0.0.9 checkout.
 // Run after npm run build with node tools/domain-check.mjs --dist.
 // No network transport, hosted model, MCP server or headset is required.
 // This tests contracts and a real round trip through gameplay. It does not
@@ -19,7 +19,7 @@ const engine = resolve(process.env.NEXUS_DIR || join(root, "../engine"));
 const pin = JSON.parse(readFileSync(join(root, "src/vendor/versions.json")));
 const git = (...args) =>
   execFileSync("git", ["-C", engine, ...args], { encoding: "utf8" }).trim();
-assert.equal(pin.commit, "ca2a2584b3d173b245a11101ecf7abd0c8fd968b");
+assert.equal(pin.commit, "c4820cd95900292ed1a704b8fbbc41e8580e0e51");
 assert.equal(
   git("rev-parse", "HEAD"),
   pin.commit,

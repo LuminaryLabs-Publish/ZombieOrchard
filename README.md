@@ -99,9 +99,9 @@ npm run dev
 
 Open [the local game](http://localhost:5173/). The existing Pages workflow tests the project and serves the contents of dist. The site needs no external CDN, account or backend. Use an HTTP server because the browser loads native modules and factory documents.
 
-For the additional checks use a clean sibling checkout named engine at [the pinned NexusEngine commit](https://github.com/LuminaryLabs-Dev/NexusEngine/tree/ca2a2584b3d173b245a11101ecf7abd0c8fd968b) or set NEXUS_DIR. Run `npm run check:domains` after building. For the browser checks, install Python Playwright and Chromium, then run `python tests/browser.py`. Set CHROMIUM for an existing executable. GAME_URL selects an alternate deployed base URL ending with a slash. The smoke test controls animation timing and uses a fresh browser context.
+For the additional checks use a clean sibling checkout named engine at [the pinned NexusEngine commit](https://github.com/LuminaryLabs-Dev/NexusEngine/tree/c4820cd95900292ed1a704b8fbbc41e8580e0e51) or set NEXUS_DIR. Run `npm run check:domains` after building. For the browser checks, install Python Playwright and Chromium, then run `python tests/browser.py`. Set CHROMIUM for an existing executable. GAME_URL selects an alternate deployed base URL ending with a slash. The smoke test controls animation timing and uses a fresh browser context.
 
-To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and three 0.179.1, then run `npm run vendor`. The engine's 0.0.7 branch retains 0.0.5 in package metadata. The commit and hashes in [versions.json](src/vendor/versions.json) identify the actual build.
+To rebuild the bundled providers, use the pinned checkout, esbuild 0.25.12 and three 0.179.1, then run `npm run vendor`. The engine's 0.0.9 branch retains 0.0.8 in package metadata. The commit and hashes in [versions.json](src/vendor/versions.json) identify the actual build.
 
 [Living orchard release](.agent/production/living/) · [Production plan](.agent/production/living/plan.md) · [Kit graph and domain register](docs/KIT_GRAPH.md) · [Review log](.agent/production/living/reviews.md) · [Checks](.agent/production/valley/evidence/)
 
@@ -133,7 +133,7 @@ EVIDENCE="$ORCHARD_FIXTURES/ward" python tests/ward-browser.py
 
 [Five reviews, detailed test results and gameplay captures](.agent/production/mountain-clock/)
 
-The six new Nexus 0.0.7 Sequences share the existing watch. [Farmhouse](src/orchard/farmhouse.nexus) supplies the entrance for [Clock](src/orchard/clock.nexus). [Dungeon](src/orchard/dungeon.nexus), [Chambers](src/orchard/chambers.nexus) and [Encounters](src/orchard/encounters.nexus) build connected floors from farm, seed, day and depth. [Rewards](src/orchard/rewards.nexus) prices the forge. Change terms in the [brief](src/orchard/brief.json). The simulation, map and renderer share one generated floor. Loading a save regenerates and checks its geometry.
+The six new Nexus 0.0.9 Sequences share the existing watch. [Farmhouse](src/orchard/farmhouse.nexus) supplies the entrance for [Clock](src/orchard/clock.nexus). [Dungeon](src/orchard/dungeon.nexus), [Chambers](src/orchard/chambers.nexus) and [Encounters](src/orchard/encounters.nexus) build connected floors from farm, seed, day and depth. [Rewards](src/orchard/rewards.nexus) prices the forge. Change terms in the [brief](src/orchard/brief.json). The simulation, map and renderer share one generated floor. Loading a save regenerates and checks its geometry.
 
 Run from the repository root. The first two tests write earned saves to an isolated folder. The valley check forks each victory, earns the clock, descends, reloads, banks loot and defends the next night. The larger sweep uses controlled starts and includes intentional defeats.
 

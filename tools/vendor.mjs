@@ -8,10 +8,10 @@ const git = (...args) =>
   execFileSync("git", ["-C", src, ...args], { encoding: "utf8" }).trim();
 const commit = git("rev-parse", "HEAD");
 if (
-  commit !== "ca2a2584b3d173b245a11101ecf7abd0c8fd968b" ||
+  commit !== "c4820cd95900292ed1a704b8fbbc41e8580e0e51" ||
   git("status", "--porcelain")
 )
-  throw Error("Require clean pinned NexusEngine 0.0.7 source");
+  throw Error("Require clean pinned NexusEngine 0.0.9 source");
 const pkg = JSON.parse(readFileSync(src + "/package.json"));
 const three = path.resolve(
   path.dirname(import.meta.resolve("three").slice(7)),
@@ -23,7 +23,7 @@ if (tv !== "0.179.1" || version !== "0.25.12")
 const out = "src/vendor/";
 const result = {
   commit,
-  branch: "0.0.7",
+  branch: "0.0.9",
   packageVersion: pkg.version,
   three: tv,
   esbuild: version,
