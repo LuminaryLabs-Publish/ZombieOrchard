@@ -1,7 +1,8 @@
+import {watchSign} from "../orchard/night-signals.js";
 import {farmLife} from "../orchard/farm-life.js";
 import {pack} from "../orchard/cohesion.js";
 import {bindBook} from "./binding.js";
-import {explored} from "../orchard/shroud.js";
+import {explored,atHook} from "../orchard/shroud.js";
 import {routeBack,rangeMap,pocket} from "./range-map.js";
 import {plans,prices,record,complete} from "../orchard/homestead.js";
 import {at,cell,sides} from "../orchard/frontier.js";
@@ -123,14 +124,21 @@ function fieldCue(s, estate, secs, king, watch, action) {
     if (outside && !s.ward) return "Frenzy outside · Run back through the gate";
     if (king) return "";
     if (s.endless && s.heart.hurt > 0) return "The farmhouse is under attack";
-    if (s.endless && porch) return "Hold the porch";
-    if (s.endless) return "Defend the farmhouse · North";
+    if (s.endless) {
+      const sign=watchSign(s,estate,watch);
+      return (sign.name?sign.name+" approach · ":"")+
+        (s.ward===1?"Last ward night":s.ward?"Ward active":porch?"Hold the porch":"Defend the farmhouse");
+    }
+
     return "";
   }
   if (action === "descend") return "Mountain Clock · One trip today";
   if (secs < 10) {
     if (outside) return "Get inside before dusk";
-    if (s.endless) return porch ? "Hold the porch" : "Guard the farmhouse · North";
+    if(s.endless){
+      const q=watchSign(s,estate,watch);
+      return (q.name?q.name+" approach · ":"")+(porch?"Hold the porch":"Return to the farmhouse");
+    }
     return "";
   }
   if (s.wardRest && secs > 25) return "Ward faded · Guard the farmhouse tonight";
@@ -461,13 +469,13 @@ export function createUI(game, world, mix) {
           " <b>Find your way</b> Open the ledger to pause and check the map. Work holds plans and crew. Find the market in Satchel.</p>" +
           "<p>" +
           icon("apple") +
-          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Light the lantern to part fog faster. Sprint with Shift or the run control. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
+          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Take a lantern by a gate to part fog faster. Q toggles it too. Sprint with Shift or the run control. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
           icon("build") +
           " <b>Prepare</b> Trade five apples for coins. Choose Work, walk with the preview, then hold to place it. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
           icon("heart") +
           " <b>Survive</b> Defend the " +
           (s.endless ? "north farmhouse" : "glowing heart for five nights") +
-          ". Red gates mark attack routes. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair in Farm. Call dusk with N when ready.</p><p>" +
+          ". Red gates mark attack routes. Swing with Space or auto-swing. Dodge the red warning rings. H drinks cider for three apples. Repair in Work. Call dusk with N when ready.</p><p>" +
           (s.generator === 4 ? icon("bag") +
             " <b>Forage</b> Follow the east, west and south trails to gather baskets by day. Supplies return at dawn. Zombies are fiercer outside at night.</p><p>" +
             icon("ward") +
@@ -590,8 +598,6 @@ export function createUI(game, world, mix) {
         "",
         'aria-label="' + (underground ? "Mountain" : "Orchard") + ' ledger" aria-keyshortcuts="L"',
       ) +
-      (!underground&&game.view().generator===4?btn("lantern","","lantern","square",
-        'aria-label="Carry lantern" title="Carry lantern (Q)" aria-pressed="'+!!game.view().lantern+'"'):"")+
       btn("interrupt", "", "pause", "square", 'aria-label="Pause"') +
       '</div></div><div id="prompt"></div><div id="context"></div><div id="stock" class="resources" hidden></div>' +
       (opts.miniMap
@@ -711,12 +717,11 @@ export function createUI(game, world, mix) {
       o = !dive && opportunity(s),
       open = o && !o.done,
       near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
-    const lamp=root.querySelector('[data-act="lantern"]');
-    if(lamp&&lamp.getAttribute("aria-pressed")!==String(!!s.lantern))lamp.setAttribute("aria-pressed",String(!!s.lantern));
+    const hook=atHook(s);
     const front=game.product.front,h=game.preview(),plot=s.generator===4&&!dive?front.get(s,cell(p.x),cell(p.z)):null;
     const district=plot&&!plot.home?record(s,plot):null;
     const key = [
-      plot?.key,h?.id,h?.reason,h?.rot,Math.floor(20*front.progress),s.range?.revision,
+      hook,s.lantern,plot?.key,h?.id,h?.reason,h?.rot,Math.floor(20*front.progress),s.range?.revision,
       dive?.room,
       dive?.floor.depth,
       dive?.ore,
@@ -826,7 +831,7 @@ export function createUI(game, world, mix) {
             task("extract", "Extract", "house", deeper ? "X" : "F", deeper ? "" : " X")
           : near
             ? eventBtn(o.kind) + (o.kind === "rot" ? eventBtn("cut") : "")
-            : "";
+            : hook?task("lantern",s.lantern?"Stow lantern":"Take lantern","lantern","F"," Q"):"";
       if (context !== lastContext) {
         el("context").innerHTML = context;
         lastContext = context;
@@ -836,8 +841,10 @@ export function createUI(game, world, mix) {
       const home=routeBack(s);
       const fieldHint=district?(s.phase==="night"||s.left<home.seconds+5?"Return · "+home.text:
         plot.door&&Math.hypot(p.x-plot.door.x,p.z-plot.door.z)<2.6?(action?"Enter the mine":!s.clock?"Clock · Market after Night 5":"Clock rewinds at dawn"):
-        ((district.owned?(complete(s,plot)?"Claimed":"Breach · Repair fence"):district.cut===7?"B · Fence plot with one gate":"Clear stumps "+[1,2,4].filter(n=>district.cut&n).length+"/3")+" · Home "+Math.ceil(Math.hypot(p.x,p.z))+"m")):"";
-      el("prompt").textContent = h?.reason || (front.work?"Walk to position":"") || (hazard || s.note
+        ((district.owned?(complete(s,plot)?"Claimed":"Breach · Repair fence"):district.cut===7?(touch()?"Work · Build one gate and three sides":"B · Fence plot with one gate"):"Clear stumps "+[1,2,4].filter(n=>district.cut&n).length+"/3")+" · Home "+Math.ceil(Math.hypot(p.x,p.z))+"m")):"";
+      const cost=front.work?Object.entries(front.cost(front.work.id))
+        .map(([k,v])=>v+" "+(k==="money"?"coins":k==="apples"&&v===1?"apple":k)).join(" · "):"";
+      el("prompt").textContent = h?.reason || (front.work?cost||"Walk to position":"") || (hazard || s.note
         ? hazard || s.message
         : fieldHint || cue || (day
           ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
@@ -845,7 +852,7 @@ export function createUI(game, world, mix) {
             : s.day === 1 && s.picked < 1 && secs >= 10
               ? opts.auto
                 ? "Walk toward red apples"
-                : "Use the apple control near fruit"
+                : (touch()?"Near fruit, tap the apple":"Hold E or tap the apple near fruit")
               : s.day === 1 &&
                   s.tool === "branch" &&
                   !s.built.length &&
@@ -895,7 +902,7 @@ export function createUI(game, world, mix) {
       nearest = Infinity;
     for (const foe of s.pests) {
       const d = Math.hypot(foe.x - p.x, foe.z - p.z);
-      if (d >= nearest) continue;
+      if (d >= nearest||!explored(s,foe.x,foe.z)) continue;
       const [x, y] = world.project(foe.x, 1, foe.z);
       if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) {
         danger = [x, y];
@@ -1138,6 +1145,7 @@ export function createUI(game, world, mix) {
       const s = game.view(), action = mountainAction(s, game.product.watch);
       if(game.product.front.work||!action&&game.preview()){if(opts.latch)latch=!latch;else keys.add("KeyF");return}
       if (action) dispatch(action);
+      else if(atHook(s))dispatch("lantern");
       else if (!s.dive) dispatch("event-use");
       return;
     }

@@ -1,5 +1,8 @@
 // The survey and the pocket sketch read the chamber graph. Neither invents
 // passages between adjacent grid cells, or reveals a room beyond a closed door.
+import {pack} from "../orchard/cohesion.js";
+const clockMarks=Array.from({length:pack.mine.teeth},(_,i)=>
+  '<path d="M0 -26V-31" stroke="#883217" stroke-width="3.25" transform="rotate('+(360*i/pack.mine.teeth)+')"/>').join("");
 const symbols = {
   entry: "M-9 8V-7H9V8M-5 8V-4H5V8M-11-7L0-12L11-7",
   spring: "M0-11Q-14 5 0 8Q14 5 0-11ZM-11 11Q-5 8 0 11T11 11",
@@ -51,7 +54,7 @@ function plate(d) {
       <path d="M-17-19L14-20L21-10L19 18L-12 20L-21 12Z" fill="${here ? "#234434" : open ? "#dfbd83" : "#fff0c8"}"
         stroke="${here ? "#18351b" : "#70431e"}" stroke-width="2" ${open ? "" : 'stroke-dasharray="4 3"'}/>
       <path d="${symbols[v.kind]}" stroke="${ink}" stroke-width="2.5" fill="none"/>
-      ${here ? '<circle r="29" fill="none" stroke="#9a351e" stroke-width="3" stroke-dasharray="15 4 6 4"/>' : ""}
+      ${here ? '<circle r="29" fill="none" stroke="#9a351e" stroke-width="1.6"/>'+clockMarks : ""}
       ${d.cleared.includes(v.id) ? '<path d="M12 14L16 19L24 8" fill="none" stroke="#fff2c8" stroke-width="6"/><path d="M12 14L16 19L24 8" fill="none" stroke="#16432e" stroke-width="3"/>' : ""}
     </g>`;
   }).join("");

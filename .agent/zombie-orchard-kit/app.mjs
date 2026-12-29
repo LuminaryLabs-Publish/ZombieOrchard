@@ -44,7 +44,10 @@ const operations=recipes.map(({needs,steps:[{use}]})=>({
         break;
       case "land":
         assert.equal(value.span,36,"save grid");
-        positive(value.post,value.road,value.blend,value.spur);
+        positive(value.post,value.road,value.blend,value.spur,value.postHeight,...value.beam);
+        assert.equal(value.post,2,"saved gate apertures use a 2 m post grid");
+        assert.equal(value.revision,2,"supply a migration before changing the survey revision");
+        assert.ok(value.road<1.88&&value.spur>=3&&value.spur<=6);
         assert.equal(value.span%value.post,0);
         fit("clearance",Math.max(value.clearance,value.road+.95));
         break;
@@ -66,7 +69,9 @@ const operations=recipes.map(({needs,steps:[{use}]})=>({
         break;
       case "life":
         assert.equal(value.tools.length,6);
-        positive(value.basket,value.stock,value.fordBoards);break;
+        positive(value.basket,value.stock,value.fordBoards);
+        assert.ok(value.stock<=9&&value.basket===5,"preserve the basket economy");
+        break;
       case "watch":fit("teeth",plan.ward);positive(value.warning,value.pulse);break;
       case "mine":
         positive(value.spacing,value.approach,value.scale);
@@ -117,9 +122,32 @@ if(mode==="verify"||mode==="review"){
   await assert.rejects(compose(bad));
   assert.ok(read(project.spine).trim().split("\n").map(JSON.parse).length);
 }
-if(mode==="review"){
+if(mode==="plot"){
+  const [seed=9182,site=0,i=1,j=0,version=2]=process.argv.slice(3).map(Number);
+  assert([seed,site,i,j,version].every(Number.isSafeInteger)&&site>=0&&site<product.quality.sites&&[1,2].includes(version));
+  const {createOrchardGame}=await import("../../src/game.js");
+  const {keyOf}=await import("../../src/orchard/frontier.js");
+  const {product:{front}}=await createOrchardGame({verify:true,fx:false});
+  const state={seed,voyage:{site},landVersion:version};
+  const plot=await front.record(keyOf(state),i,j,version);
+  assert.deepEqual(plot,front.get(state,i,j));
+  console.log(JSON.stringify({seed,site,plot}));
+}else if(mode==="bench"){
+  const run=(cmd,args)=>execFileSync(cmd,args,{cwd:fileURLToPath(root),stdio:"inherit"});
+  run(process.execPath,[".agent/zombie-orchard-kit/app.mjs","verify"]);
+  console.log("http://127.0.0.1:5173/tools/workshop.html");
+  run("python",["-m","http.server","5173","--bind","127.0.0.1"]);
+}else if(mode==="audit"){
+  const cases={play:["watch-release","cohesion","integrity","recovery"],
+    continuity:["journey","valley","approaches","first-light"],
+    render:["render-budget","presentation","articulation","sight","light-library"]};
+  assert(Object.hasOwn(cases,arg),"Choose play, continuity or render");
+  for(const name of cases[arg])execFileSync(process.execPath,["tests/"+name+".mjs"],{
+    cwd:fileURLToPath(root),stdio:"inherit",env:{...process.env,ORCHARD_INTRO:"1"}});
+  console.log(JSON.stringify({audit:arg,tests:cases[arg],pack:sha(output)}));
+}else if(mode==="review"){
   assert.ok(project.passes[Number(arg)-1]);
   const tests=["first-light","watch-release","cohesion"];
   for(const test of tests)execFileSync(process.execPath,["tests/"+test+".mjs"],{cwd:fileURLToPath(root),stdio:"inherit"});
   console.log(JSON.stringify({completed:project.passes[arg-1],tests,pack:sha(output)}));
-}else if(!["verify","author"].includes(mode))throw Error("Use author, verify or review 1..10");
+}else if(!["verify","author"].includes(mode))throw Error("Use author, verify, plot, bench, review 1..10 or audit play|continuity|render");

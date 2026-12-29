@@ -1,5 +1,6 @@
 // Presentation provider for chambers.nexus. All gameplay geometry, portals and
 // attack timing come from the active floor. Cosmetic RNG never advances the run.
+import {district,pack} from "../orchard/cohesion.js";
 import * as T from "../vendor/three.js";
 import { random } from "../orchard/factory.js";
 import { mix } from "../orchard/estate.js";
@@ -167,7 +168,9 @@ function buildRoom(dive, kit, group, fixture) {
   const rand = random(mix(floor.seed, id + floor.depth * 257 + 37 * floor.site));
   const {put,end} = kit.begin();
   const theme = floor.theme;
-  const [tile, stone, edge, accent] = themes[theme];
+  const [tile, rock, edge, accent] = themes[theme];
+  const area=district(floor.site), stone=new T.Color(rock).lerp(new T.Color(area.stone),.39);
+  const {railHalf,spacing,ties,teeth}=pack.mine;
   const tone = (c,k=0.78 + 0.38*rand()) => new T.Color(c).multiplyScalar(k);
   const shadow = (x,z,w,d=w) => put("shade",0x0c0813,x,0.021,z,w,1,d);
   const warning = room.kind === "boss";
@@ -247,6 +250,16 @@ function buildRoom(dive, kit, group, fixture) {
       }
     }
     if (hasDoor) {
+      if(room.kind==="entry"){
+        for(let k=0;k<ties;k++)wall("block",area.wood,0,-.36-k*spacing,.029,2.03,.032,.25);
+        for(const sign of [-1,1]){
+          wall("trim",iron,railHalf*sign,-1.56,.064,.099,.055,spacing*ties);
+          wall("block",area.wood,1.48*sign,-.45,.67,.24,1.44,.22);
+          wall("trim",pack.craft.wax,1.48*sign,-.45,1.26,.28,.106,.24);
+        }
+      }
+      for(let i=0;i<teeth;i++)
+        wall("trim",pack.craft.wax,2.08*(i+.5)/teeth-1.04,-.475,.074,.053,.034,.168);
       // Recessed stairs carry the same compass bearing as the generated link.
       for (let i=0; i<8; i++)
         wall("slab",tone(edge,0.9**(i*3)),0,i*0.41+0.16,-0.18-i*0.099,2.64,0.34,0.396);
@@ -278,8 +291,8 @@ function buildRoom(dive, kit, group, fixture) {
   put("dial",inner,0,-0.022,0,radius,0.077,radius);
   for (const r of [radius,radius*0.81,radius*0.54])
     put("band",metal,0,0.025,0,r,0.65,r);
-  for(let i=0;i<48;i++) {
-    const a=i*TAU/48, large=i%4===0;
+  for(let i=0;i<teeth*4;i++) {
+    const a=i*TAU/(teeth*4), large=i%4===0;
     const k=radius*0.9;
     put("trim",large ? edge : brass,k*sin(a),0.031,k*cos(a),
       large ? 0.095 : 0.036,0.021,radius*(large?0.155:0.066),a);

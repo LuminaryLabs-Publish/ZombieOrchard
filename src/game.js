@@ -323,6 +323,7 @@ export async function createOrchardGame({
       z: where.z,
       id: ++eventId,
       actor: where.id,
+      lane:where.lane,
       kind: where.kind,
       yaw: where.yaw,
       ...(where.verb?{verb:where.verb,target:where.target,surface:where.surface,

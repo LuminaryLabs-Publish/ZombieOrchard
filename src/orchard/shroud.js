@@ -50,3 +50,11 @@ export function validateMist(s){
     Object.entries(f.plots).some(([id,rows])=>!/^[-]?\d+,[-]?\d+$/.test(id)||!Array.isArray(rows)||rows.length!==18||
       rows.some(n=>!Number.isInteger(n)||n<0||n>=262144)))throw Error("Damaged survey history")
 }
+
+// The gate hooks share their world positions with the fence and trail map.
+export function atHook(s){
+ if(s.generator!==4||s.dive)return false;
+ const {x,z}=s.player;
+ return Math.abs(Math.abs(x)-farm.railX)<2.3&&Math.abs(z)<2.2||
+   Math.abs(z-farm.railZ)<2.3&&Math.abs(x)<2.2;
+}

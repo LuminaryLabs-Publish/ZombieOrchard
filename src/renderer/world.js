@@ -14,6 +14,7 @@ import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
 import { framePlay, focusOn, travelCamera, resolutionBudget } from "./camera.js";
+import {watchSign} from "../orchard/night-signals.js";
 import {porchProps} from "./life.js";
 import {bindYard} from "./terrain-grid.js";
 import {pack,district} from "../orchard/cohesion.js";
@@ -431,7 +432,7 @@ export function createWorld(canvas, game, studio, clock) {
       }
     });
   }
-  game.listen("hurt", () => (shake = 0.18));
+  game.listen("hurt", () => (shake = opts.reduced?0:0.095));
   game.listen("kill", (evt) => {
     const old = actors.get("e" + evt.payload.actor);
     if (old) {
@@ -478,6 +479,7 @@ export function createWorld(canvas, game, studio, clock) {
       ...s.fruit,
     ]) {
       if(v===s.player&&beat&&!beat.visible)continue;
+      if(v!==s.player&&!explored(s,v.x,v.z))continue;
       tmp.position.set(v.x, height(v.x, v.z) + 0.024, v.z);
       tmp.rotation.set(-Math.PI / 2, 0, 0);
       tmp.scale.setScalar(v.tree != null ? 1.27 : v.max ? 2.1 : 1.72);
@@ -603,6 +605,7 @@ export function createWorld(canvas, game, studio, clock) {
       // A basket changes from full to empty when the keeper takes the
       // supplies. Keep the same position at dusk and after save recovery.
       for (const [i, site] of estate.homestead.forage.entries()) {
+        if(!explored(s,site.standX,site.standZ))continue;
         const ready = !(s.gathered & (1 << i));
         const stand = {
           x: site.standX,
@@ -615,7 +618,7 @@ export function createWorld(canvas, game, studio, clock) {
       const door = estate.homestead.porch;
     }
 
-    dressPorch(s,estate,height,t,opts.reduced);
+    dressPorch(s,estate,height,t,opts.reduced,product.watch);
     const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
     if (bridgeSite && (s.bridge || task?.kind === "ford")) {
       const water = get("stream", "ford", bridgeSite, estate.seed % 10);
@@ -657,6 +660,7 @@ export function createWorld(canvas, game, studio, clock) {
 
     let glintCount = 0;
     for (const a of s.fruit) {
+      if(!explored(s,a.x,a.z))continue;
       // Use this frame's camera. The sphere encloses the elevated apple
       // and glint. High quality also admits the full shadow-caster margin.
       const floor = height(a.x, a.z);
@@ -1023,8 +1027,9 @@ export function createWorld(canvas, game, studio, clock) {
       porchClock.body.visible = true;
       porchClock.update(s, home.x, height(home.x,home.z), home.z);
     }
-    const lampColor = !home ? 0xffac38 : s.ward > 0 ? 0x78f9de :
-      s.heart.hurt > 0 || s.heart.hp < 30 ? 0xff5733 : 0xffac38;
+    const lampColor = !home?pack.craft.heart:
+      s.ward||s.phase==="night"||s.left<pack.watch.warning?
+      watchSign(s,estate,product.watch).tint:pack.craft.heart;
     for (const light of houseLamps) {
       light.material.color.set(lampColor);
       light.material.opacity = (protect ? 0.4 : 0.21) + 0.32 * n;
@@ -1037,7 +1042,7 @@ export function createWorld(canvas, game, studio, clock) {
     beacon.color.set(home ? lampColor : s.ward > 0 ? 0x78f9de : 0xff922e);
     halo.position.set(home?.x ?? 0, home ? 2.98 : 1.8, home ? home.z + 0.28 : 0);
     halo.material.opacity = home ? 0.25 : 0.68;
-    halo.material.color.set(s.ward > 0 ? 0x78f9de : lampColor);
+    halo.material.color.set(home?lampColor:s.ward>0?pack.watch.sealed:lampColor);
     torch.color.set(0xffba6b);torch.distance=7;
     torch.intensity = isTitle ? 6 : (11 - 2.5 * atDoor) * n;
     if(!isTitle&&s.lantern&&!beat){torch.distance=pack.light.range;torch.intensity+=4.7;}

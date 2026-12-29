@@ -80,6 +80,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory="dist")) as 
     load(1)
     day = view("day")
     assert day['revision']==0 and day['phase']=='day'
+    button("lantern")
+    assert page.evaluate("!!GameHost.getState()['active-session'].lantern")
+    assert page.evaluate("GameHost.getState()['active-session'].mist?.revision??0")==0
+    page.keyboard.press("f")
+    assert not page.evaluate("GameHost.getState()['active-session'].lantern")
     button("ledger")
     assert page.locator("svg.survey [data-unexplored]").count()==1
     view("map")

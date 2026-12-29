@@ -134,3 +134,31 @@ for(const recruited of [false,true]){
  q.voyage.roles.push(q.rescued);
  assert(farmLife(q).crew.includes("hammer"));
 }
+import {gateIndex,watchSign,sizeAtDusk} from "../src/orchard/night-signals.js";
+import {dusk} from "../src/orchard/rules.js";
+for(const ward of [0,1,3]){
+ for(const [x,z,lane] of [[24,0,0],[0,21,1],[-24,0,2],[0,-13,null]]){
+  const q={...s,ward,endless:true,phase:"day",day:11,left:3,player:{x,z},pests:[]};
+  const sig=watchSign(q,game.product.estate,game.product.watch);
+  const count=sizeAtDusk(q,game.product.watch);
+  assert.equal(sig.status,ward===1?"last":ward?"sealed":"exposed");
+  assert.equal(sig.lane,lane??gateIndex(q,count,false));
+  assert(dusk(q,()=>{},game.product.watch));assert.equal(q.remaining,count);
+  q.pests=[{x:0,z:-13,lane:2},{x:4,z:13,lane:1}];q.heart={x:0,z:-16};
+  assert.equal(watchSign(q,game.product.estate,game.product.watch).lane,2);
+ }
+}
+import {atHook} from "../src/orchard/shroud.js";
+for(const [x,z,ok] of [[0,0,false],[19,0,true],[-19,0,true],[0,15,true],[0,-15,false]]){
+ const q={generator:4,player:{x,z}};
+ assert.equal(atHook(q),ok);q.dive={};assert(!atHook(q));
+}
+// A surveyed, displaced entrance must work after an actual packed-save round trip.
+for(const [i,j] of [[3,3],[-6,3],[0,-3]]){
+ const field=survey(keyOf(s),i,j),q=unpackPlot(packPlot({...s,landVersion:2,
+   phase:"day",day:9,clockDay:0,endless:true,clock:true,player:{...s.player,...field.door},
+   range:{cells:{[field.key]:{found:true}}}}));
+ assert.notEqual(field.door.x,field.x);
+ assert(canUseClock(q,"descend",game.product.watch));
+ assert.deepEqual(clockTarget(q),{...field.door,name:field.title,inside:true});
+}

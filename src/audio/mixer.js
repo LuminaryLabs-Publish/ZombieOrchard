@@ -26,6 +26,7 @@ export function mixer(game) {
     kill: [176, 38, 0.3],
     swing: [112, 36, 0.11],
     night: [121, 63, 1],
+    warning:[151,46,.24], sealed:[500,702,.41], last:[370,142,.47], exposed:[121,63,.82],
     day: [340, 660, 0.46],
     king: [98, 33, 1.4],
     won: [290, 910, 0.75],

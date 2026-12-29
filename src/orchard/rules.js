@@ -1,3 +1,4 @@
+import {sizeAtDusk,gateIndex} from "./night-signals.js";
 import {farmLife} from "./farm-life.js";
 import {pack} from "./cohesion.js";
 import { checkDescent, underground } from "./descent.js";
@@ -667,17 +668,12 @@ function spawn(s, emit, field, wave, front) {
     }
   }
   if (wave || hunt) {
-    const lane = hunt
-      ? s.player.x > 18
-        ? 0
-        : s.player.x < -18
-          ? 2
-          : 1
-      : (s.gate + s.day + i) % 3;
+    const lane = gateIndex(s,i,hunt);
     const start = invasion(field, lane)[0];
     e.x = start.x;
     e.z = start.z;
     if (wave) {
+      if(s.age<.15||i%12===0)emit("warning",{...start,kind:"gate",lane});
       e.lane = lane;
       e.node = 1;
       e.speed *= wave.speed;
@@ -780,10 +776,7 @@ export function dusk(s, emit, watch) {
   }
   if (s.endless) {
     const wave = waveFor(watch, s.day);
-    s.remaining =
-      wave.count +
-      Math.min(watch.growth - 1, Math.floor(s.pressure / 24)) +
-      (s.mode === "blight" ? 5 : s.mode === "gentle" ? -3 : 0);
+    s.remaining=sizeAtDusk(s,watch);
     notice(
       s,
       "Night " +
@@ -791,7 +784,7 @@ export function dusk(s, emit, watch) {
         (wave.surge ? " · King at the gates" : " · Guard the porch"),
     );
   } else notice(s, "Night " + s.day + " · " + nights[s.day - 1]);
-  emit("night", s.heart);
+  emit("night",{...s.heart,verb:s.ward===1?"last":s.ward?"sealed":"exposed"});
   return true;
 }
 function slide(v, o, r) {

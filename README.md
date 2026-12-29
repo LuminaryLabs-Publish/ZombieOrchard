@@ -4,11 +4,15 @@ Keep the golden heart alive for five nights, then choose whether to stay and def
 
 [Play on GitHub Pages](https://luminarylabs-publish.github.io/ZombieOrchard/)
 
+## Orchard kit
+
+[Open the authoring kit](.agent/zombie-orchard-kit/README.md) for the ten Nexus producers, plot replay, model workshop and release checks. Edit shared recipes there, then run `npm run kit -- author` followed by `npm run kit -- verify`. The build detects stale output.
+
 ## First Light
 
 On a new farm the double doors open onto the actual planting. The keeper steps over the sill, tips the hat and looks down the lane. The camera rises to the normal play view. Press **Escape**, **Enter**, **Space** or **Skip intro** to take control. Walking toward the red apple works immediately. Turning away costs nothing.
 
-The ten seconds use presentation time. No day time, pressure, rewards or inventory are spent. Continue reopens the saved position. Reduced motion bypasses the shot. After watching or skipping, use **Settings → First Light on next new farm** to see it again on a fresh departure. Start a new plot only when you want a new run.
+The ten seconds use presentation time. No day time, pressure, rewards or inventory are spent. Continue reopens the saved position. Reduced motion bypasses the shot. After watching or skipping, use **Settings → Next farm → First Light on next new farm** to see it again on a fresh departure. Start a new plot only when you want a new run.
 
 The [production record](.agent/production/first-light/) includes the [pilot](.agent/production/first-light/first-light.jpg), [portrait check](.agent/production/first-light/portrait.jpg), [material comparison](.agent/production/first-light/lighting.jpg) and [inspection index](.agent/production/first-light/coverage.json).
 
@@ -23,8 +27,10 @@ Press Play. Continue resumes the latest save. Use Settings for difficulty and ap
 | Take a nearby opportunity | F | Gold action |
 | Drink cider | H | Heart |
 | Orchard and valley maps | L | Ledger → Map |
-| Build, trade, hire | B, M, R | Ledger → Farm, Market, Crew |
-| Equip and learn | I, G | Ledger → Satchel, Guide |
+| Plans and crew | B, R | Work → Build or Crew |
+| Market | M | Satchel → Market |
+| Carry or stow the lantern | F at a gate or Q | Lantern action at a gate |
+| Equip and learn | I, G | Satchel → Gear or Guide |
 | Start night | N | Call dusk |
 | Pause or return | Escape | Pause or Back |
 
@@ -46,14 +52,16 @@ The entire fenced orchard, farmhouse and loading yard are familiar before the ba
 
 Earlier Frontier saves keep their farms and claims. Their exploration history starts at the loaded position because older saves did not record the route. Use **Reduce motion** to stop fog animation. Underground rooms keep their own discovery map.
 
+Pick up or stow the belt lantern at the east, west or south gate. It parts the bank more quickly. Your survey records exactly the same walked ground either way. A ward protects the farm independently. New saves follow surveyed clearings and paths to the mine. Existing saves keep the original placements.
+
 ## Beyond the gates
 
 Walk east through the lanterns. Follow the cart track to East Hollow. Every plot is 36 × 36 world units. The valley continues in either direction, with denser woods in the lowlands and exposed slopes higher up. The cliff behind the house is still solid. Go around it.
 
 * Hold **F** by each of three red stakes to clear blight. Each pile gives four wood. Take timber from a wild tree once per plot per day.
-* Open **B** or the Farm tab. Three fence runs and a gate cost nine wood. Use **R** to choose the side. Always leave a gate toward home. Hold **F** for each run. Adjacent plots share each edge.
-* A flag goes up once the land is clear and enclosed. Runners can breach the rails at night. Your claim survives. Repair the missing run through Farm.
-* Choose a building or apple sapling. Walk with the preview, rotate with **R** and stop on clear ground. Hold **F** to finish or press **Esc** to cancel. Red means blocked. Touch controls include rotate and cancel. Settings offers tap to finish. Moving or taking damage interrupts work.
+* Open **B** or Work → Build. Three fence runs and a gate cost nine wood. Use **R** to choose the side. Always leave a gate toward home. Hold **F** for each run. Adjacent plots share each edge.
+* A flag goes up once the land is clear and enclosed. Runners can breach the rails at night. Your claim survives. Repair the missing run through Work.
+* Choose a building or apple sapling. Walk with the preview, rotate with **R** and stop on clear ground. Hold **F** to finish or press **Esc** to cancel. Red means blocked. Touch controls include rotate and cancel. Settings → Play offers tap to finish. Moving or taking damage interrupts work.
 * **L** shows the local survey. Look for a lit timber arch on the northern trail of East Hollow. Other mines depend on the valley seed and coordinates. The compass estimates a direct trip home. Leave extra time to get around fences.
 * Returning to the same save restores your land. The game keeps a pre-expansion save under the slot's `.beforeFrontier` key when it first saves the frontier over an existing farm. If browser storage fills, keep the tab open, free space and retry Save from pause.
 

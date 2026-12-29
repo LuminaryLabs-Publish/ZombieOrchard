@@ -39,6 +39,7 @@ export function bindBook(el,opts){
     node.getContext("2d").drawImage(tile,0,0);strip.append(node);
   }
   el.append(strip);
+  if(!opts.reduced&&opts.quality==="high")el.classList.add("bound");
   el.querySelectorAll("nav.tabs button").forEach((b,i)=>{
     if(pack.book.ribbons[i])b.style.setProperty("--binding",pack.book.ribbons[i]);
   });

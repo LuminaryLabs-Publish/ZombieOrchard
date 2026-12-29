@@ -1,3 +1,4 @@
+import {explored} from "../orchard/shroud.js";
 import {pack,district} from "../orchard/cohesion.js";
 import {joinery} from "../orchard/joinery.js";
 import * as T from "../vendor/three.js";
@@ -108,6 +109,7 @@ export function trailScene(scene,game,model,clock){
      else for(let j=-1;j<=1;j++)block(j?site.leaf:0x9b942f,x+j*.09,scale*.4,z,.047,scale,.045,rng()*4,j*.53)
    }
    for(const t of p.brush){
+    if(!explored(s,t.x,t.z))continue;
     if(c?.cut&(1<<t.id)){
       shape(log,pack.craft.timber,t.x,.079,t.z,.34,.21,.33);
       shape(log,pack.craft.wax,t.x,.194,t.z,.253,.023,.25);
@@ -119,24 +121,39 @@ export function trailScene(scene,game,model,clock){
     block(0xdaa66a,t.x-.45,.76,t.z,.09,1.6,.1);
     block(0xb32e20,t.x-.25,1.42,t.z,.46,.29,.08)
    }
-   if(p.door){
+   if(p.door&&explored(s,p.door.x,p.door.z)){
      const {x,z}=p.door,y=h(x,z);
+     const {teeth,scale,railHalf,spacing,ties}=pack.mine;
+     // All lintels meet a shared elevation, even when the footings differ.
+     const fix=(geo,col,a,b,c,...size)=>shape(geo,col,a,y+b-h(a,c),c,...size);
      for(let i=0;i<26;i++){
        const a=i*2.4,r=1.5+rng()*2,b=x+Math.sin(a)*r,d=z-1.6+Math.cos(a)*1.25;
        shape(rock,[site.stone,site.wet>.48?pack.craft.moss:0x493e35,site.stone,0x88765b][i%4],b,y-h(b,d)+.65,d,1.28,1.6+rng()*1.35,1.1,a,.2)
      }
      block(0x100d0b,x,1.21,z,2.65,2.9,.4);
      for(const k of [-1,1]){
-       block(wood,x+1.29*k,1.42,z+.25,.31,3.55,.43);
-       block(0x31261e,x+k*1.23,2.38,z+.32,.24,1.7,.32,0,-k*.69);
-       block(0xffba4e,x+1.29*k,1.85,z+.54,.25,.45,.24);
-       block(0x251a14,x+1.29*k,2.12,z+.54,.34,.12,.29);
-       shape(steel,pack.craft.iron,x+pack.mine.railHalf*k,.09,z+1.4,.11,.14,2.9);
+       const axis=x+1.29*k,foot=h(axis,z+.25)-y-.25;
+       fix(box,wood,axis,(3.2+foot)/2,z+.25,.31,3.2-foot,.43);
+       fix(box,pack.craft.wetTimber,x+k*1.01,2.38,z+.32,.24,1.7,.32,0,-k*.69);
+       fix(box,0xffba4e,axis,1.85,z+.54,.25,.45,.24);
+       fix(steel,pack.craft.iron,axis,2.12,z+.54,.34,.12,.29);
+       for(const t of [.26,2.69])fix(steel,pack.craft.iron,axis,t,z+.25,.345,.14,.47);
+       for(let i=0;i<ties;i++){
+         const a=x+railHalf*k,b=z+i*spacing,c=b+spacing/2,d=h(a,b+spacing)-h(a,b);
+         shape(steel,pack.craft.iron,a,h(a,b)+d/2-h(a,c)+.135,c,
+           Math.hypot(spacing,d)+.01,.105,.097,-Math.PI/2,Math.atan2(d,spacing));
+       }
      }
-     block(wood,x,2.87,z+.3,3.65,.46,.45);
-     for(let j=0;j<pack.mine.ties;j++)block(wood,x,.035,z+j*pack.mine.spacing,2.07,.1,.26);
-     for(let j=0;j<12;j++)block(0xd5b777,x+.48*Math.cos(j*.524),2.9+.48*Math.sin(j*.524),z+.59,.12,.11,.08);
-     block(0xf6da88,x,2.96,z+.64,.08,.58,.08,0,.35);
+     fix(box,wood,x,2.87,z+.3,3.65,.46,.45);
+     for(let j=0;j<ties;j++){
+       const v=z+j*spacing,d=h(x+1,v)-h(x-1,v);
+       block(wood,x,.035+(h(x+1,v)+h(x-1,v))/2-h(x,v),v,Math.hypot(2.07,d),.1,.26,0,Math.atan2(d,2));
+     }
+     for(let j=0;j<teeth;j++){
+       const a=j*2*Math.PI/teeth;
+       fix(steel,pack.craft.wax,x+scale*Math.cos(a),2.9+scale*Math.sin(a),z+.59,.145,.11,.08,0,a);
+     }
+     fix(steel,pack.craft.heart,x,2.96,z+.64,.08,.58,.08,0,.35);
      const light=new T.PointLight(0xff952f,13,6);light.position.set(x,y+2,z+1.3);group.add(light)
    }
    if(c?.owned){
@@ -184,7 +201,7 @@ export function trailScene(scene,game,model,clock){
      warmed=region;
      for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)kit.get(s,i+x,j+z)
    }
-   const stamp=s.day+"/"+(s.range?.revision??0);
+   const stamp=s.day+"/"+(s.range?.revision??0)+"/"+(s.mist?.revision??0);
    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
       const a=i+dx,b=j+dz;
       if(!a&&!b)continue;
@@ -205,7 +222,8 @@ export function trailScene(scene,game,model,clock){
       // and its GPU buffers when brush, rail or harvest state changes.
       if(!o||o.userData.stamp!==stamp){
         const c=s.range?.cells[id];
-        const revision=JSON.stringify([c?.cut,c?.owned,c?.planted?.map(t=>[t.x,t.z,t.harvest<s.day]),
+        const revision=JSON.stringify([q.door&&explored(s,q.door.x,q.door.z),
+          q.brush.map(b=>explored(s,b.x,b.z)),c?.cut,c?.owned,c?.planted?.map(t=>[t.x,t.z,t.harvest<s.day]),
           ...q.rails.map(e=>s.range?.rails[e.id])]);
         if(!o||o.name!==revision){
           const land=o?.userData.land;
