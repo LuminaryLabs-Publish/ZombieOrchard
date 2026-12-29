@@ -14,6 +14,8 @@ import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
 import { framePlay, focusOn, travelCamera, resolutionBudget } from "./camera.js";
+import {porchProps} from "./life.js";
+import {bindYard} from "./terrain-grid.js";
 import {pack,district} from "../orchard/cohesion.js";
 import {explored} from "../orchard/shroud.js";
 import * as T from "../vendor/three.js";
@@ -147,7 +149,7 @@ export function createWorld(canvas, game, studio, clock) {
   const halo = makeGlow(0xffac38, 4);
   halo.position.set(0, 1.8, 0);
   scene.add(halo);
-  const shroud=rollingShroud(scene,clock,mist,product.light.fog);
+  const shroud=rollingShroud(scene,clock,mist,product.light.fog,product.climate.wind);
   const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [],doors=[],frame=dawnCamera(product.light);
   const dustInLight=chaff(scene,product.light,softMap,product.climate.wind);
@@ -165,6 +167,7 @@ export function createWorld(canvas, game, studio, clock) {
           if(x>18||stage!=="east"&&Math.max(Math.abs(x),Math.abs(z))>18)
             v.setXYZ(i,stage==="east"?18:clamp(x,-18,18),0,stage==="east"?z:clamp(z,-18,18))
         }
+        bindYard(o.geometry);
         v.needsUpdate=true
       });
       obj.position.set(p.x, p.y, p.z);
@@ -271,8 +274,9 @@ export function createWorld(canvas, game, studio, clock) {
   foe.rotation.y = -0.45;
   hound.rotation.y = 0.26;
   const actorLayer = new T.Group();
-  scene.add(actorLayer);
   actorLayer.add(lamp);
+  const dressPorch=porchProps(actorLayer);
+  scene.add(actorLayer);
   const marks = new T.Group();
   actorLayer.add(marks);
   const shadows = new T.InstancedMesh(
@@ -403,16 +407,27 @@ export function createWorld(canvas, game, studio, clock) {
     lastTitle = null;
     quality = "";
   }
+  let touchPoint=null;
+  const plucked=new T.Mesh(new T.SphereGeometry(.125,10,7),new T.MeshStandardMaterial({color:pack.craft.fruit,roughness:.5}));
+  plucked.visible=false;actorLayer.add(plucked);
   for (const [name, motion] of [
     ["pick", "harvest"],
     ["gold", "harvest"],
     ["build", "repair"],
   ]) {
     game.listen(name, ({ payload }) => {
-      const p = game.view().player;
+      const p=game.view().player;
+      if(!opts.reduced&&payload.verb==="harvest"&&payload.collector!=null){
+        touchPoint={...payload,start:t};
+        plucked.material.color.set(name==="gold"?pack.craft.heart:pack.craft.fruit);
+        const tree=estate.trees[payload.branch];
+        if(tree)for(const item of trees)
+          if(Math.hypot(item.p.x-tree.x,item.p.z-tree.z)<.2)item.bent=t;
+      }
+      if(payload.collector!=null&&payload.collector!=="keeper")return;
       if (Math.hypot(p.x - payload.x, p.z - payload.z) < 2.7) {
         action = motion;
-        until = t + product.strides[motion];
+        until = t + product.strides[motion]*(payload.contact?.42:1);
       }
     });
   }
@@ -525,7 +540,12 @@ export function createWorld(canvas, game, studio, clock) {
       );
       const front=game.product.front;
       const held=v===p && !s.dive && front.progress>0;
-      const work=held?game.preview()?.id:"";
+      const focus=held?game.preview():null;
+      const work=focus?.id;
+      if(focus&&!opts.reduced){
+        const angle=Math.atan2(focus.x-p.x,focus.z-p.z)-o.rotation.y;
+        o.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,front.progress*4);
+      }
       const task=held ? work==="harvest"?"harvest":
           (work==="clear"||work==="wood"?"clear":"build")
         : v===p&&t<until ? action
@@ -546,7 +566,7 @@ export function createWorld(canvas, game, studio, clock) {
         blend: walk.blend,
         ground: height,
         action: task,
-        actionT: held ? front.progress :
+        actionT: held ? front.progress*(o.userData.work?.[task==="harvest"?"pick":task]??.5) :
           task && task !== "wade" && task!=="carry"
             ? clamp(1 - (until - t) / product.strides[task], 0, 1)
             : 0,
@@ -563,6 +583,19 @@ export function createWorld(canvas, game, studio, clock) {
     if(lamp.visible){
       lamp.position.set(p.x+.38*Math.cos(p.yaw),height(p.x,p.z)+.86,p.z-.38*Math.sin(p.yaw));
       lamp.rotation.z=opts.reduced?0:Math.sin(t*(p.moving?9:3))*(p.moving?.22:.04);
+    }
+    if(reset||opts.reduced||s.dive)touchPoint=null;
+    plucked.visible=false;
+    if(touchPoint){
+      const q=touchPoint,f=(t-q.start)/pack.work.harvest.duration;
+      const owner=q.collector==="keeper"?p:s.hands.find(h=>h.id===q.collector);
+      if(!owner||f>=1||f<0)touchPoint=null;
+      else{
+        plucked.visible=true;
+        const x=mix(q.x,owner.x,f),z=mix(q.z,owner.z,f);
+        plucked.position.set(x,height(x,z)+.23+.64*f+.48*Math.sin(f*Math.PI),z);
+        plucked.scale.setScalar(Math.min(1,(1-f)*4));
+      }
     }
     const task = s.dive ? null : opportunity(s);
     eventLight.intensity = 0;
@@ -582,6 +615,7 @@ export function createWorld(canvas, game, studio, clock) {
       const door = estate.homestead.porch;
     }
 
+    dressPorch(s,estate,height,t,opts.reduced);
     const bridgeSite = s.itinerary?.find((v) => v.kind === "ford");
     if (bridgeSite && (s.bridge || task?.kind === "ford")) {
       const water = get("stream", "ford", bridgeSite, estate.seed % 10);
@@ -612,7 +646,7 @@ export function createWorld(canvas, game, studio, clock) {
       o.scale.setScalar(id === "rot" ? 0.68 : id === "press" ? 0.76 : 1);
       eventLight.position.set(vv.x, 1.5, vv.z);
       eventLight.intensity = 5 + Math.cos(4 * t);
-      mark(task.x, task.z, 1.2 + 0.1 * Math.sin(4 * t), 0xffce74, 0.12);
+      eventLight.intensity+=.7*Math.sin(t*2);
     }
     if (s.fire) {
       const a = eventAnchor(s.itinerary.find((o) => o.kind === "frost"));
@@ -747,7 +781,7 @@ export function createWorld(canvas, game, studio, clock) {
       tmp.scale.setScalar(
         (1 - pt.ageTicks / pt.lifetimeTicks) * (effect?.size ?? 0.108),
       );
-      if (pt.emitterId === "build" || pt.emitterId === "cut")
+      if (["build","cut","clear","wood","gate","fence"].includes(pt.emitterId))
         tmp.scale.x *= 2.3;
       if (pt.emitterId === "splash") tmp.scale.y *= 2;
       tmp.rotation.set(t, pt.position[0], t * 2);
@@ -809,7 +843,15 @@ export function createWorld(canvas, game, studio, clock) {
             item.previousAlpha = alpha;
           }
         }
-        const transform = item.mat;
+        let transform=item.mat;
+        if(item.bent!=null){
+          const age=(t-item.bent)/.51;
+          if(age>=1||age<0||opts.reduced||isTitle)delete item.bent;
+          else{
+            transform=item.mat.clone();
+            transform.elements[12]+=.115*Math.sin(4*Math.PI*age)*(1-age);
+          }
+        }
         if (item.slot !== count || item.last !== transform) {
           item.slot = count;
           item.last = transform;
@@ -900,7 +942,6 @@ export function createWorld(canvas, game, studio, clock) {
       if (!vault) {
         vault = cavern(softMap);
         vault.scene.add(actorLayer);
-  actorLayer.add(lamp);
       }
       const reset = transition || changedRoute || resized;
       const entered = vault.draw(s, dt, opts, w, h, reset, signal.zoom, t);
@@ -919,7 +960,6 @@ export function createWorld(canvas, game, studio, clock) {
     }
     if (vault) {
       scene.add(actorLayer);
-  actorLayer.add(lamp);
       vault.dispose();
       vault = null;
       for (const f of fallen) remove(f.model);

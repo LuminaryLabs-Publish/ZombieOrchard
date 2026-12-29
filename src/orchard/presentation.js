@@ -1,3 +1,4 @@
+import {pack} from "./cohesion.js";
 // Portable motion, camera, weather and contact recipes. No DOM or GPU objects.
 function op(name, inputs, output, recipe) {
   return {
@@ -63,6 +64,8 @@ export const presentationOperations = [
       splash: [5, weather.rainColor, 0.06],
       bolt: [2, 0xffc35c, 1.05],
     };
+    for(const [id,{pieces,color,height}] of Object.entries(pack.work))
+      recipes[id]=[pieces,parseInt(color.slice(1),16),height];
     return Object.fromEntries(
       Object.entries(recipes).map(([id, [count, color, height]]) => {
         const contact = ["step", "splash"].includes(id),
@@ -78,7 +81,7 @@ export const presentationOperations = [
               ...brief.burst.emitters[0],
               id,
               count,
-              lifetimeTicks: fast ? 8 : 18,
+              lifetimeTicks: fast ? 8 : pack.work[id]?Math.round(pack.work[id].duration*30):18,
               velocity: {
                 min: [-w, fast ? 0.2 : 1, -w],
                 max: [w, fast ? 1.25 : 3, w],

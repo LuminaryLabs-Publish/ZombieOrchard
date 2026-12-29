@@ -1,3 +1,4 @@
+import {clockHint} from "../orchard/descent.js";
 import {cell,at,addr} from "../orchard/frontier.js";
 import {complete,record} from "../orchard/homestead.js";
 
@@ -28,7 +29,7 @@ export function rangeMap(game,s){
  const q=kit.get(s,a,b),c=record(s,q);
  return '<section class="range-map"><h3>Beyond the gates · '+a+', '+b+'</h3><svg viewBox="0 0 410 275" text-anchor="middle" role="img" aria-label="Survey of nearby plots">'+body+
   '<path fill="#a52618" stroke="white" stroke-width="1.6" transform="translate('+(205+(p.x-q.x)*2.22)+' '+(137.5+(p.z-q.z)*1.45)+')" d="M0 -8L7 5L0 2L-7 5Z"/></svg><p>'+routeBack(s).text+'</p><p>'+
-  (c?.found?"Mine at the north end. Use your clock once per day. ":"")+
+  (s.clock?"Clock · "+clockHint(s)+". ":c?.found?"Mine discovered. Look for the Clock in the Market. ":"")+
   (c?.owned?"Plant apple saplings or build defenses. Check broken runs after nightfall.":"Clear the red stumps. Build four sides with at least one gate. Rotate to choose a side.")+
   '</p><p>'+Object.values(s.range.cells).filter(r=>r.owned).length+' claimed · '+Object.values(s.range.cells).filter(r=>r.found).length+' mines found</p></section>'
 }

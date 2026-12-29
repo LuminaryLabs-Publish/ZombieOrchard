@@ -59,8 +59,8 @@ export function valleyMap(game, btn, select = true) {
                   : rank > 1
                     ? "<b>" + ["", "", "II", "III"][rank] + "</b>"
                     : "");
-              if (!select)
-                return '<div class="' + styles + '">' + contents + "</div>";
+              if (!select||!rank&&id!==first)
+                return '<div class="'+styles+(!rank&&id!==first?" locked":"")+'" aria-label="'+title+" · "+state+'">'+contents+"</div>";
               return btn(
                 "route-" + id,
                 contents,

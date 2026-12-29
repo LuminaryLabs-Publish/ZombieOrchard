@@ -1,4 +1,5 @@
-import {cell,keyOf,at,distance,grade,rail,normals,sides,survey,stage} from "./frontier.js";
+import {pack} from "./cohesion.js";
+import {cell,rise,keyOf,at,distance,grade,rail,normals,sides,survey,stage} from "./frontier.js";
 import {constrainPlayer} from "./gates.js";
 
 export const plans=["fence","gate","turret","shed","barricade","sapling"];
@@ -15,17 +16,18 @@ export function passage(s){
  if(s.generator!==4)return;
  const v=s.dive?.porch??s.player;
  if(!remote(v))return;
- const p=survey(keyOf(s),cell(v.x),cell(v.z));
+ const p=survey(keyOf(s),cell(v.x),cell(v.z),s.landVersion??1);
  if(p.door&&distance(p.door,v)<2.6)return p
 }
 function check(v){if(!v)throw Error("Damaged frontier record")}
 export function checkLand(s){
+ check(s.landVersion===undefined||s.generator===4&&[1,2].includes(s.landVersion));
  if(s.range===undefined)return;
  const f=s.range;
  check(s.generator===4&&f.version===1&&Number.isSafeInteger(f.revision)&&f.revision>=0);
  for(const [id,r] of Object.entries(f.rails))check(/^[xz]-?\d+:-?\d+$/.test(id)&&["gate","fence"].includes(r));
  for(const [id,c] of Object.entries(f.cells)){
-   const [i,j]=id.split(",").map(Number),p=survey(keyOf(s),i,j);
+   const [i,j]=id.split(",").map(Number),p=survey(keyOf(s),i,j,s.landVersion??1);
    check(p.key===id&&!p.home&&Number.isInteger(c.cut)&&c.cut>=0&&c.cut<=7&&typeof c.owned==="boolean"&&(!c.owned||c.cut===7));
    check(Array.isArray(c.planted)&&c.planted.length<=32&&Number.isInteger(c.last)&&c.last>=0&&c.last<=s.day);
    for(const v of c.planted)check(Number.isFinite(v.x)&&Number.isFinite(v.z)&&at(v)===id&&Number.isInteger(v.harvest)&&v.harvest<=s.day);
@@ -86,7 +88,7 @@ export function work(s,input,ctx){
  }
  if(k.latched)return;
  const h=hint(s,k);
- if(!h)return;
+ if(!h){k.progress=0;k.lock=null;return}
  const {p,x,z,id,side}=h,tag=[id,x,z,p.key].join("/");
  const cost=k.cost(id);
  const reason=h.reason||Object.keys(cost).some(t=>s[t]<cost[t])&&"Missing supplies";
@@ -128,7 +130,22 @@ export function work(s,input,ctx){
    }
  }
  if(s.range)s.range.revision++;
- ctx.emit(id==="harvest"?"pick":"build",{x,z});note(s,message);k.dirty=true
+ const cue=pack.work[id]??pack.work.build;
+ // A long fence is struck at the post nearest the keeper.
+ let cx=x,cz=z;
+ if(side){
+   const [a,b]=normals[side.i],step=pack.land.post;
+   let along=step*Math.round(((s.player.x-x)*b+(s.player.z-z)*a)/step);
+   if(!along&&id==="gate")along=step;
+   cx+=b*along;cz+=a*along;
+ }
+ const y=(a,b)=>rise(p.seed,a,b);
+ const nx=y(cx-.5,cz)-y(cx+.5,cz),nz=y(cx,cz-.5)-y(cx,cz+.5),len=Math.hypot(nx,1,nz);
+ ctx.emit(id==="harvest"?"pick":"build",{x:cx,z:cz,kind:id,verb:id,
+   target:side?.id??tag,surface:id==="sapling"?"soil":id==="harvest"?"fruit":"wood",
+   contact:[cx,y(cx,cz)+cue.height,cz],normal:[nx/len,1/len,nz/len],
+   completion:[p.key,s.frame,s.range?.revision??0,id].join("/"),tick:s.frame});
+ note(s,message);k.dirty=true
 }
 
 export function roam(s,field,k,old){
@@ -150,7 +167,7 @@ export function roam(s,field,k,old){
    if(fence==="gate"&&along<p.gate)continue;
    if(Math.abs(a?(v.x-edge.x):(v.z-edge.z))<.42){Object.assign(v,old);return}
  }
- if(p.door&&v.z<p.door.z-.45&&v.z>p.door.z-3.8&&Math.abs(v.x-p.x)<3)Object.assign(v,old);
+ if(p.door&&v.z<p.door.z-.45&&v.z>p.door.z-3.8&&Math.abs(v.x-p.door.x)<3)Object.assign(v,old);
  for(const t of [...p.trees,...c?.planted||[]]){
    const d=distance(t,v);
    if(d<.55&&d>0){v.x=t.x+(v.x-t.x)*.55/d;v.z=t.z+(v.z-t.z)*.55/d}

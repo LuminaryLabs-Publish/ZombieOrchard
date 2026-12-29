@@ -94,9 +94,11 @@ with sync_playwright() as p:
   page.keyboard.press('Escape');route('interrupt');saved=state();frame();assert state()==saved
   click('settings');click('quality');click('back');click('save');click('title')
   boot();click('load-2');route('active-session');assert state()==saved
-  click('ledger');route('ledger');click('exchange');click('trade-axe');assert state()['tool']=='axe';click('back')
+  click('ledger');route('ledger');click('inventory');click('exchange');click('trade-axe');assert state()['tool']=='axe';click('back')
   for a in ['knowledge','inventory','roster','construction']:
-   click('ledger');route('ledger');click(a);route(a);before=state();frame();assert state()==before;click('back')
+   click('ledger');route('ledger');
+   if a in ['knowledge','roster']:click('inventory' if a=='knowledge' else 'construction')
+   click(a);route(a);before=state();frame();assert state()==before;click('back')
   click('dusk');frame(4);proof('night');assert len(state()['pests'])>=1
   e=state()['pests'][0]
   assert [e['x']>13,e['z']>9,e['x']< -13,e['z']< -9][state()['gate']]

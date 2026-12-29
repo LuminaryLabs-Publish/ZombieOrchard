@@ -185,7 +185,7 @@ export const pack = {
     }
   },
   "life": {
-    "basket": 6,
+    "basket": 5,
     "stock": 9,
     "fordBoards": 7,
     "tools": [

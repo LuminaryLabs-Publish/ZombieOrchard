@@ -60,3 +60,77 @@ for(let site=0;site<pack.quality.sites;site++){
  assert(canUseClock(q,"descend",game.product.watch));
 }
 console.log("Carried light, stable survey, three paused leaves, Clock target across 18 farms passed");
+import {joinery} from "../src/orchard/joinery.js";
+import {terrainGrid} from "../src/renderer/terrain-grid.js";
+import {rise,grade,approach} from "../src/orchard/frontier.js";
+const templates=new Set(),doors=new Set(),variants=new Set();
+let checked=0,posts=0;
+for(let site=0;site<18;site++){
+ const seed=keyOf({...s,voyage:{...s.voyage,site}});
+ const legacy=survey(seed,1,0,1);
+ assert.deepEqual(legacy.brush.map(b=>[b.x,b.z]),[[30,0],[36,5],[42,0]]);
+ assert.deepEqual(game.product.front.get({...s,voyage:{...s.voyage,site},landVersion:undefined},1,0),legacy);
+ for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   if(!i&&!j)continue;
+   const p=survey(seed,i,j);
+   assert.equal(p.revision,2);
+   templates.add(JSON.stringify(p.brush.map(b=>[b.x-p.x,b.z-p.z])));
+   variants.add(p.salt%pack.counts.pine);
+   for(const b of p.brush){
+     assert(Math.min(Math.abs(p.x-b.x),Math.abs(p.z-b.z))>p.road);
+     assert(!p.trees.some(t=>Math.hypot(t.x-b.x,t.z-b.z)<2));
+   }
+   if(p.door){
+     doors.add([p.door.x-p.x,p.door.z-p.z].join());
+     assert(!p.trees.some(t=>approach(p,t.x,t.z)<2.4));
+   }
+   const e=p.rails[1],q=survey(seed,i+1,j);
+   const preview=joinery(seed,e,"gate"),built=joinery(seed,q.rails[3],"gate");
+   for(const {args:[x,y,z,,height]} of preview.filter(c=>c.args[4]===pack.land.postHeight)){
+     assert(Math.abs(y-height/2+.14-rise(seed,x,z))<1e-6);
+     assert(built.some(({args:[a,b,c]})=>Math.hypot(x-a,y-b,z-c)<pack.quality.postTolerance));posts++;
+   }
+   checked++;
+ }
+}
+assert(templates.size>1400&&doors.size>=5&&variants.size>40);
+for(const [i,j] of [[1,0],[4,-2],[-4,5],[-2,0]]){
+ const a=terrainGrid(survey(788,i,j)),b=terrainGrid(survey(788,i+1,j));
+ for(let row=0;row<49;row++){
+   const u=row*49+48,v=row*49;
+   assert.equal(a.positions[u*3+1],b.positions[v*3+1]);
+   for(const name of ["normals","colors","soil"])
+     for(let k=0;k<3;k++)assert(Math.abs(a[name][u*3+k]-b[name][v*3+k])<.000001,name);
+ }
+}
+console.log(JSON.stringify({checked,posts,templates:templates.size,portals:doors.size,trees:variants.size}));
+// Move the texture window both ways while a strip is clearing.
+for(const sign of [1,-1]){
+ const q={generator:4,player:{x:17*sign,z:0}},field=retreat();
+ field.step(q,0,0,0);
+ q.player.x=20*sign;chart(q);field.step(q,sign,0,.05);
+ const before=Math.max(...field.bytes);
+ field.step(q,0,0,.05);assert(Math.max(...field.bytes)>before);
+ const saved=JSON.stringify(q.mist);
+ for(const x of [1,0,1,0])field.step(q,x*sign,0,1/30);
+ assert.equal(JSON.stringify(q.mist),saved);
+ field.step(q,sign,0,0,true);
+ assert.deepEqual(field.bytes,field.target);
+}
+import {farmLife} from "../src/orchard/farm-life.js";
+import {trade} from "../src/orchard/rules.js";
+for(const recruited of [false,true]){
+ const q=structuredClone(s);
+ q.voyage.roles=recruited?[4]:[];
+ q.rescued=0;q.apples=5;q.money=0;
+ const before=farmLife(q);
+ assert(!before.crew.includes("hammer"));
+ assert.equal(before.baskets,1);
+ assert(trade(q,"sell",{},game.product.estate,()=>{},game.product.watch));
+ assert.equal(q.money,recruited?24:18);
+ assert(!trade(q,"sell",{},game.product.estate,()=>{},game.product.watch));
+ assert.equal(farmLife(unpackPlot(packPlot(q))).fruit,0);
+ assert.equal(q.money,before.trade);
+ q.voyage.roles.push(q.rescued);
+ assert(farmLife(q).crew.includes("hammer"));
+}

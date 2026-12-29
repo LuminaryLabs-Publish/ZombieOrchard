@@ -1711,3 +1711,21 @@ meter:last-child::-webkit-meter-optimum-value {
  .book .ribbon button,.book .map-tabs button{font-size:.91rem}
  .book .tabs button svg{width:1.05em}
 }
+
+.options{display:flex;gap:6px;justify-content:space-between}
+.options button{flex:1;padding:.35em .1em;min-height:44px}
+.options button.selected{background:#4b542e;color:#f9eacf}
+.book .station.locked{opacity:.42;filter:grayscale(.7)}
+.book .tabs button,.panel button,#context button,.handbook button{min-height:44px;min-width:44px}
+.book .item span{min-width:0}
+.book .item b{max-width:42%}
+.book .page .feedback:empty{display:none}
+#context button[aria-disabled=true]{opacity:.7;text-decoration:line-through}
+@media(max-width:490px){
+ #context{width:96%;justify-content:center;gap:3px}
+ #context button{font-size:.85rem;padding:.28rem .38rem}
+ .book .tabs button span{display:inline}
+ .options button{font-size:.9rem}
+ .handbook{gap:3px}
+ .handbook .square{height:44px;width:44px}
+}

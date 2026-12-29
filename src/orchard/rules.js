@@ -1,3 +1,5 @@
+import {farmLife} from "./farm-life.js";
+import {pack} from "./cohesion.js";
 import { checkDescent, underground } from "./descent.js";
 import {at,cell} from "./frontier.js";
 import {chart,validateMist} from "./shroud.js";
@@ -73,7 +75,7 @@ export const catalog = {
     "Earn 16 coins and heal 15 at dawn.",
     { wood: 4, money: 8 },
   ],
-  sell: ["Sell 5 apples", "Trade a full basket for 18 coins.", { apples: 5 }],
+  sell: ["Sell "+pack.life.basket+" apples", "Trade a full basket.", { apples: pack.life.basket }],
   timber: ["Buy 5 wood", "Construction timber.", { money: 10 }],
   scrap: ["Buy 2 scrap", "For towers and forged tools.", { money: 12 }],
   hire: [
@@ -206,7 +208,7 @@ export function fresh(
   if (voyage) {
     Object.assign(s, {
       version: 3,
-      ...(field.land ? { generator: 4 } : {}),
+      ...(field.land ? { generator: 4,landVersion:pack.land.revision } : {}),
       ...(field.homestead ? { ward: 0, wardRest: 0, gathered: 0 } : {}),
       voyage,
       ticket,
@@ -543,7 +545,7 @@ export function trade(s, id, limits, field, emit, watch) {
     });
   else if (isMountainItem(id)) forge(s,id);
   else if (id === "ward") s.ward = watch.ward.nights;
-  else if (id === "sell") s.money += s.voyage?.roles.includes(4) ? 24 : 18;
+  else if (id === "sell") s.money += farmLife(s).trade;
   else if (id === "temper") s.tempered = true;
   else if (id === "freight") {
     s.wood += 6;
@@ -567,7 +569,7 @@ export function trade(s, id, limits, field, emit, watch) {
         ? name + " built"
         : name + " ✓",
   );
-  emit(id === "heal" ? "heal" : "trade", s.player);
+  emit(id === "heal" ? "heal" : "trade", {...s.player,verb:id,tick:s.frame});
   return true;
 }
 function pick(s, p, emit, radius) {
@@ -579,7 +581,9 @@ function pick(s, p, emit, radius) {
   s.money += a.gold ? 8 : 3;
   s.score += a.gold ? 40 : 10;
   s.pressure = Math.min(100, s.pressure + (a.gold ? 5 : 2));
-  emit(a.gold ? "gold" : "pick", a);
+  emit(a.gold ? "gold" : "pick", {...a,verb:"harvest",target:"apple/"+a.id,
+    collector:p===s.player?"keeper":p.id,surface:"fruit",tick:s.frame,completion:s.frame+"/apple/"+a.id,
+    branch:a.tree});
   return true;
 }
 const enemies = {
@@ -749,7 +753,7 @@ function dawn(s, field, emit, watch) {
   }
   notice(s, s.wardRest
     ? "Ward faded · Defend the farmhouse tonight"
-    : "Dawn · +" + woodGain + " wood · +" + pay + " coins");
+    : (s.voyage?farmLife(s).mark+" · Baskets filled":"Dawn")+" · +" + woodGain + " wood · +" + pay + " coins");
   emit("day", s.itinerary?.[s.day - 2] ?? s.heart);
 }
 

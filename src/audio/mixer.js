@@ -18,6 +18,8 @@ export function mixer(game) {
     pick: [610, 1140, 0.14],
     gold: [940, 1680, 0.3],
     build: [210, 50, 0.22],
+    clear:[282,61,.13], wood:[160,78,.11], sapling:[118,48,.19],
+    harvest:[338,108,.12], fence:[170,59,.18],gate:[326,94,.21],repair:[420,107,.14],
     trade: [720, 890, 0.1],
     hurt: [156, 45, 0.21],
     hit: [220, 63, 0.11],
@@ -87,7 +89,10 @@ export function mixer(game) {
     a.start();
     a.stop(now + length + 0.01);
   }
-  for (const k of Object.keys(cues)) game.listen(k, (ev) => sound(k, ev.x));
+  for(const k of Object.keys(cues))game.listen(k,ev=>{
+    const e=ev.payload??ev;
+    sound(k!=="gold"&&Object.hasOwn(cues,e.verb)?e.verb:k,e.x);
+  });
   function unlock() {
     if (!ready) {
       try {

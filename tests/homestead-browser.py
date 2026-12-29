@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         assert state()['ended']=='won'
         click('stay');frame()
         assert state()['day']==6 and state()['endless']
-        click('ledger');snap('map');click('exchange');click('trade-ward');click('back')
+        click('ledger');snap('map');click('inventory');click('exchange');click('trade-ward');click('back')
         assert state()['ward']==3
         click('dusk');frame(3);snap("watch")
         click("interrupt");click("save");click("title")

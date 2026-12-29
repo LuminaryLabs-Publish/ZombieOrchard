@@ -53,7 +53,7 @@ function terrain(p,clock,grid){
  for(const [key,buffer] of Object.entries({
    position:grid.positions,normal:grid.normals,uv:grid.uv,soil:grid.soil,color:grid.colors
  }))g.setAttribute(key,new T.BufferAttribute(buffer,key==="uv"?2:3));
- const m=new T.Mesh(g,soilMaterial(clock,p.spring?.6:.12));
+ const m=new T.Mesh(g,soilMaterial(clock,district(p.site).wet));
  m.position.set(p.x,0,p.z);m.receiveShadow=true;m.userData.own=true;
  m.renderOrder=10;
  m.updateMatrixWorld();
@@ -108,7 +108,12 @@ export function trailScene(scene,game,model,clock){
      else for(let j=-1;j<=1;j++)block(j?site.leaf:0x9b942f,x+j*.09,scale*.4,z,.047,scale,.045,rng()*4,j*.53)
    }
    for(const t of p.brush){
-    if(c?.cut&(1<<t.id))continue;
+    if(c?.cut&(1<<t.id)){
+      shape(log,pack.craft.timber,t.x,.079,t.z,.34,.21,.33);
+      shape(log,pack.craft.wax,t.x,.194,t.z,.253,.023,.25);
+      for(let j=0;j<4;j++)block(pack.craft.wax,t.x+Math.cos(j*2)*.44,.035,t.z+Math.sin(j*2)*.49,.116,.064,.046,j);
+      continue;
+    }
     for(let i=0;i<7;i++)shape(log,i%2?0x593c29:0x432823,t.x+rng()*.6-.3,.39,t.z+rng()*.5-.25,.19,.7+rng()*.5,.18,i,(rng()-.5)*1.5);
     for(let j=0;j<4;j++)shape(rock,0xd55024,t.x+.33,.48+j*.12,t.z+j*.09,.19,.085,.2);
     block(0xdaa66a,t.x-.45,.76,t.z,.09,1.6,.1);
@@ -138,6 +143,11 @@ export function trailScene(scene,game,model,clock){
     block(wood,p.x-2,1.6,p.z-2,.13,3.25,.13);
     block(0xa9341f,p.x-1.46,2.73,p.z-2,1.1,.74,.09);
     block(0xf6bc49,p.x-1.56,2.74,p.z-2,.29,.29,.11,0,.78)
+   }
+   for(const a of c?.planted||[]){
+     shape(log,pack.craft.timber,a.x,.01,a.z,.62,.095,.62);
+     block(wood,a.x+.38,.52,a.z,.06,1.1,.06);
+     block(pack.craft.wax,a.x+.34,.82,a.z,.23,.08,.072);
    }
    for(const a of c?.planted||[])if(a.harvest<s.day)for(let k=0;k<3;k++)
      shape(rock,0xd62c16,a.x+Math.cos(k*2)*.68,1+k*.18,a.z+Math.sin(k*2)*.68,.17,.18,.17);
@@ -180,7 +190,7 @@ export function trailScene(scene,game,model,clock){
       if(!a&&!b)continue;
       const x=Math.abs(a*36-p.x),z=Math.abs(b*36-p.z),pad=release.warmMetres;
       if(x>=48+pad||z>=40+pad)continue;
-      const q=kit.get(s,a,b),id=q.key;
+      const q={...kit.get(s,a,b),site:s.voyage?.site},id=q.key;
       const known=!!s.mist?.plots[id];
       const distance=Math.hypot(Math.max(0,x-18),Math.max(0,z-18));
       if(!known&&distance>=q.sight.bank+7+pad)continue;

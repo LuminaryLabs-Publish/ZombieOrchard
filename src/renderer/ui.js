@@ -1,3 +1,4 @@
+import {farmLife} from "../orchard/farm-life.js";
 import {pack} from "../orchard/cohesion.js";
 import {bindBook} from "./binding.js";
 import {explored} from "../orchard/shroud.js";
@@ -141,7 +142,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
   if (porch) {
     if (!s.endless) return s.practice ? "" : "Farmhouse · Stay after night five";
     return s.heart.hp < 100
-      ? "Ledger → Farm · Repair the house"
+      ? "Work → Repair the house"
       : "Hold this porch at dusk";
   }
   const near = house.forage.findIndex((b) => Math.hypot(b.x - p.x, b.z - p.z) < 8);
@@ -150,7 +151,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
       ? "Gathered · Back at dawn"
       : "Basket ahead · " + basketLabel(near);
   if (s.endless && secs > 20 && canBuyWard(s) && s.money >= watch.ward.price)
-    return "Ledger → Market · Buy a ward";
+    return "Satchel → Market · Buy a ward";
   if (
     (s.endless || (s.day === 1 && s.picked && s.tool !== "branch")) &&
     secs > 18 && (s.gathered ?? 0) !== (1 << house.forage.length) - 1
@@ -178,7 +179,8 @@ export function createUI(game, world, mix) {
     pages = roster.pages,
     maps = pursuer(root, roster);
   paper(root, roster.sheet);
-  let folded = false, trails=false,more=false,
+  const touch=()=>matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0&&innerWidth<700;
+  let folded = false, trails=false,more=false,adjust="",
     priorStock = "",
     stockUntil = 0,
     mapFrame = -1,
@@ -344,7 +346,10 @@ export function createUI(game, world, mix) {
         '<label>Volume <input type="range" id="volume" min="0" max="100" value="' +
           Math.round(opts.volume * 100) +
           '"></label>' +
+          '<div class="options">'+[["play","Play"],["sight","Display"],["next","Next farm"]].map(([id,label])=>
+            btn("options-"+id,label,"",adjust===id?"selected":"plain",'aria-expanded="'+(adjust===id)+'"')).join("")+"</div>"+
           Object.entries(toggleNames)
+            .filter(([k])=>({play:["assist","auto","latch","music"],sight:["miniMap","zoom","grain","contrast","reduced"],next:["intro"],"":["music","contrast","reduced"]})[adjust].includes(k))
             .map(([k, v]) =>
               btn(
                 "toggle-" + k,
@@ -363,7 +368,7 @@ export function createUI(game, world, mix) {
             "",
             "toggle",
           ) +
-          '<small>Next orchard</small><div class="row">' +
+          (adjust==="next"?'<div class="row">' +
           ["gentle", "standard", "blight"]
             .map((m) =>
               btn("level-" + m, m, "", m === opts.difficulty ? "selected" : ""),
@@ -379,7 +384,7 @@ export function createUI(game, world, mix) {
               : "Keeper " + (game.valley.hero + 1),
           ) +
           btn("skin-next", "›", "", "", 'aria-label="Next keeper"') +
-          "</div>" +
+          "</div>":"") +
           back(),
       );
     if (r === "interrupt")
@@ -453,12 +458,12 @@ export function createUI(game, world, mix) {
             " <b>At the forge</b> Spend ore on your blade or the porch and relics on your towers in the Market. Each has three levels. Survive the night to wind the clock again.</p>" : "") +
           "<p>" +
           icon("map") +
-          " <b>Find your way</b> Press L for the map. Open a tab to pause. Escape closes the ledger.</p>" +
+          " <b>Find your way</b> Open the ledger to pause and check the map. Work holds plans and crew. Find the market in Satchel.</p>" +
           "<p>" +
           icon("apple") +
           " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Light the lantern to part fog faster. Sprint with Shift or the run control. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
           icon("build") +
-          " <b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
+          " <b>Prepare</b> Trade five apples for coins. Choose Work, walk with the preview, then hold to place it. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
           icon("heart") +
           " <b>Survive</b> Defend the " +
           (s.endless ? "north farmhouse" : "glowing heart for five nights") +
@@ -488,7 +493,7 @@ export function createUI(game, world, mix) {
           ? wardText(s) + ". Clear the waves to reach dawn."
           : s.generator === 4 && s.phase === "night"
             ? "Wards are sold by daylight. Come back at dawn."
-            : "Sell fruit, buy supplies and upgrade your weapon.",
+            : "Five apples fetch "+farmLife(s).trade+" coins · "+farmLife(s).baskets+" full baskets on hand.",
         roster:
           s.hands.length +
           " / 3 pickers hired. " +
@@ -516,7 +521,7 @@ export function createUI(game, world, mix) {
               (repair ? "Repair the farmhouse" : label) +
               (upgrade ? " · " + s[upgrade] + "/3" : "") +
               "<em>" +
-              (repair ? "Recover 30 farmhouse health." : desc) +
+              (repair ? "Recover 30 farmhouse health." : id==="sell"?"A full basket pays "+farmLife(s).trade+" coins.":desc) +
               "</em></span><b>" +
               (owned
                 ? "Owned"
@@ -679,6 +684,7 @@ export function createUI(game, world, mix) {
         const page =
           root.querySelector(".page") || root.querySelector(".panel");
         if (prev === r && page) page.scrollTop = scroll;
+        if (page)page.querySelector("button:focus")?.scrollIntoView({block:"nearest"});
       }
       prev = r;
       dirty = false;
@@ -808,7 +814,11 @@ export function createUI(game, world, mix) {
           'aria-keyshortcuts="' + shortcut + extra + '"');
       if(front.latched||!h||h.reason||p.moving||p.hurt)latch=false;
       const context = h&&(front.work||!action)?
-        (front.work?btn("rotate","↻ R","","task"):"")+btn("hold-hold",(opts.latch?"F · ":"Hold F · ")+(h.side?sides[h.rot]+" ":"")+h.id,"","task")+ (front.work?btn("cancel","×","","task"):"")
+        (front.work?btn("rotate",touch()?"↻ Turn":"↻ R","","task",'aria-label="Rotate"'):"")+
+        btn("hold-hold",(touch()?(opts.latch?"Tap":"Hold"):(opts.latch?"F":"Hold F"))+" · "+
+          (h.side?sides[h.rot]+" ":"")+({turret:"tower",barricade:"wall",sapling:"plant"}[h.id]??h.id),"","task",
+          'aria-disabled="'+!!h.reason+'"')+
+        (front.work?btn("cancel","×","","task",'aria-label="Cancel placement"'):"")
        : action === "descend"
         ? task("descend", "Enter mountain", "clock", "F")
         : action
@@ -827,7 +837,7 @@ export function createUI(game, world, mix) {
       const fieldHint=district?(s.phase==="night"||s.left<home.seconds+5?"Return · "+home.text:
         plot.door&&Math.hypot(p.x-plot.door.x,p.z-plot.door.z)<2.6?(action?"Enter the mine":!s.clock?"Clock · Market after Night 5":"Clock rewinds at dawn"):
         ((district.owned?(complete(s,plot)?"Claimed":"Breach · Repair fence"):district.cut===7?"B · Fence plot with one gate":"Clear stumps "+[1,2,4].filter(n=>district.cut&n).length+"/3")+" · Home "+Math.ceil(Math.hypot(p.x,p.z))+"m")):"";
-      el("prompt").textContent = h?.reason || (front.work?"Walk · Rotate · Hold to place":"") || (hazard || s.note
+      el("prompt").textContent = h?.reason || (front.work?"Walk to position":"") || (hazard || s.note
         ? hazard || s.message
         : fieldHint || cue || (day
           ? s.day === 1 && s.voyage?.site > 0 && secs >= 48 && !s.picked
@@ -835,14 +845,14 @@ export function createUI(game, world, mix) {
             : s.day === 1 && s.picked < 1 && secs >= 10
               ? opts.auto
                 ? "Walk toward red apples"
-                : "Hold E or tap the apple near fruit"
+                : "Use the apple control near fruit"
               : s.day === 1 &&
                   s.tool === "branch" &&
                   !s.built.length &&
                   s.money >= 28 &&
                   s.scrap &&
                   secs > 10
-                ? "Ledger → Market · Buy an axe"
+                ? "Satchel → Market · Buy an axe"
                 : open && secs > 7
                   ? near
                     ? o.kind === "rescue"
@@ -928,7 +938,9 @@ export function createUI(game, world, mix) {
     dirty = true;
     latch=false;
     if(k!=="more"&&k!=="trade")more=false;
-    if(k==="more"){more=!more}
+    if(k==="settings")adjust="";
+    if(k==="options"){adjust=adjust===arg?"":arg}
+    else if(k==="more"){more=!more}
     else if (k === "fold") {
       trails=arg==="range";folded = arg === "valley";
     } else if (

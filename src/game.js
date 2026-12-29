@@ -325,9 +325,13 @@ export async function createOrchardGame({
       actor: where.id,
       kind: where.kind,
       yaw: where.yaw,
+      ...(where.verb?{verb:where.verb,target:where.target,surface:where.surface,
+        contact:where.contact,normal:where.normal,tick:where.tick,completion:where.completion,
+        collector:where.collector,branch:where.branch}:{}),
     };
     n.interaction.publishEvents([event], "keeper");
     const effect =
+      product.effects[event.verb]&&type!=="gold"?event.verb:
       product.effects[event.kind] && type === "build" ? event.kind : type;
     const response = product.effects[effect];
     if (fx && !settings.reduced && response) {

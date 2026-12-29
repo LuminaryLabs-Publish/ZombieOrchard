@@ -45,7 +45,7 @@ export function retreat() {
   let oldI,oldJ,oldRevision,previous,rolling=false;
   function step(s,i,j,dt,reduced=false,reset=false) {
     const f=s.mist,revision=f?.revision??0;
-    const fresh=reset||oldI===undefined||!!(previous&&previous!==f);
+    const fresh=reset||oldI===undefined||!!(previous&&previous!==f&&revision<=oldRevision);
     const dx=(i-oldI)*18,dz=(j-oldJ)*18;
     const changed=fresh||dx||dz||oldRevision!==revision;
     if(changed){
@@ -67,7 +67,7 @@ export function retreat() {
       oldI=i;oldJ=j;oldRevision=revision;previous=f;
     }
     if(!changed&&!rolling)return false;
-    const rate=reduced?255:255*Math.max(0,dt)/(s.lantern?pack.light.carried:pack.light.seconds);
+    const rate=reduced?255:255*Math.min(.1,Math.max(0,dt))/(s.lantern?pack.light.carried:pack.light.seconds);
     rolling=false;
     for(let k=0;k<bytes.length;k++){
       eased[k]=Math.min(target[k],eased[k]+rate);
@@ -81,7 +81,7 @@ export function retreat() {
 
 // One small texture follows the keeper. Only exploration changes its contents.
 // Exact datum planes for home are independent of the 2 m memory resolution.
-export function rollingShroud(scene,clock,lighting,recipe){
+export function rollingShroud(scene,clock,lighting,recipe,wind=[1,0]){
   const field=retreat(),bytes=field.bytes,map=new T.DataTexture(bytes,54,54,T.RedFormat);
   map.minFilter=map.magFilter=T.LinearFilter;
   const keeper=new T.Vector2(),offset=new T.Vector2(),drift=new T.Vector2();
@@ -90,7 +90,7 @@ export function rollingShroud(scene,clock,lighting,recipe){
     stencilWrite:true,stencilFunc:T.EqualStencilFunc,stencilRef:0,
     uniforms:{
       ...lighting.uniforms,
-      lightRadius:{value:0},through:{value:new T.Vector2(pack.light.dayThrough,pack.light.nightThrough)},
+      breeze:{value:new T.Vector2(...wind)},lightRadius:{value:0},through:{value:new T.Vector2(pack.light.dayThrough,pack.light.nightThrough)},
       arrival:{value:1},historyMap:{value:map},keeper:{value:keeper},
       offset:{value:offset},drift:{value:drift},time:clock,
       fence:{value:new T.Vector2(farm.railX,farm.railZ)},
@@ -108,7 +108,7 @@ export function rollingShroud(scene,clock,lighting,recipe){
       ${mistShader}
       varying vec2 ground;
       uniform float arrival,time,lightRadius;
-      uniform vec2 through;
+      uniform vec2 through,breeze;
       uniform sampler2D historyMap;
       uniform vec2 keeper,offset,drift,fence,widths;
       uniform vec4 yard;
@@ -141,7 +141,7 @@ export function rollingShroud(scene,clock,lighting,recipe){
         }
         vec2 ray=ground-keeper;
         float d=length(ray);
-        vec2 q=ground+drift;
+        vec2 q=ground+drift-breeze*time*.23;
         float t=time*.31;
         vec2 curl=vec2(noise(q*.34+vec2(-t,t*.39)),noise(q*.29+vec2(.63*t,-t)));
         float roll=noise(q*.65+curl*1.72-vec2(t,.2*t)-ray/max(d,1.)*.8);
@@ -176,7 +176,7 @@ export function rollingShroud(scene,clock,lighting,recipe){
     curtain.position.set(x,height,z);
     keeper.set(x-i*36,z-j*36);
     offset.set(i*36,j*36);
-    drift.set((i*36)%4096,(j*36)%4096);
+    drift.set(i*36,j*36);
     if(field.step(s,i,j,dt,reduced,reset||hidden))map.needsUpdate=true;
     hidden=false;
   };
