@@ -1,5 +1,6 @@
 import * as T from "../vendor/three.js";
 import { groundHeight, drainage } from "../orchard/land.js";
+import {patchWindow} from "./visibility.js";
 
 // Both the low ground banks and the frontier use the current scene lights.
 // Independent of the exploration mask, so even a bright ward lights the
@@ -45,7 +46,7 @@ export const mistShader=`
 
 // Coherent noise is advected along the farm wind. Terrain and opaque geometry
 // depth-test each bank separately, so mist stays behind people and structures.
-export function veil(scene, climate, clock, lighting) {
+export function veil(scene, climate, clock, lighting, release) {
   const breeze = { value: new T.Vector2(...climate.wind) };
   const observer = { value: new T.Vector2() };
   const opacity = { value: 0 };
@@ -135,8 +136,9 @@ export function veil(scene, climate, clock, lighting) {
   grain.renderOrder = 500;
   grain.frustumCulled = false;
   scene.add(grain);
-  let last;
-  return (estate, p, n, rain, snow, opts, signal, title) => {
+  let last, select;
+  const grid = geometry.index;
+  return (estate, p, n, rain, snow, opts, signal, title, view) => {
     if (estate !== last) {
       last = estate;
       const a = geometry.attributes.position;
@@ -154,7 +156,12 @@ export function veil(scene, climate, clock, lighting) {
         );
       }
       a.needsUpdate = damp.needsUpdate = true;
+      if (select) geometry.dispose();
+      geometry.setIndex(grid);
+      // The three banks share one footprint. Include the top layer at 0.73 m.
+      select = patchWindow(banks[0], release.patchMetres, .73);
     }
+    select(view, true);
     observer.value.set(p.x, p.z);
     opacity.value = title
       ? 0.18

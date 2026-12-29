@@ -199,3 +199,22 @@ SAMPLES=120 python tests/pacing.py
 ```
 
 Use HARDWARE=1 for a native GPU timing run. A software renderer is useful for correctness checks. Real desktop and phone frame delivery requires separate measurements. Inspection hashes describe the rendered geometry. Lighting, cloth and movement need the additional browser checks above.
+
+## Measuring frame delivery
+
+[Play with the frame meter](https://luminarylabs-publish.github.io/ZombieOrchard/?fps=1) on the device you want to check. The regular URL does no timing queries. The optional meter counts frames up to a completed WebGL fence every two seconds. It shows the current scene, completed frame rate, target, and the 95th percentile interval between draws. An interval includes stalls. Fences measure completed GPU work, which may precede display presentation. Opening, play, dungeon, pause and resize boundaries clear the sampling window. No timing data leaves the device.
+
+Detailed and Light both use the device target from [the release recipe](src/orchard/realism-release.nexus). Small coarse-pointer displays use 30 FPS, other displays use 60. First Light keeps its authored pixel ratio. During play, sustained slow frames can reduce excess pixel density before scaling back up. Screen bounds limit ground, grass and fog triangles. Shadow casters retain a separate margin. Nearby trail grids are prepared in a module worker with the same immediate path for cold loads and unsupported browsers.
+
+Run from the repository root after building. The browser tests use disposable profiles with music off. Set CHROMIUM if Playwright needs a custom executable.
+
+```sh
+npm run build
+node tests/render-budget.mjs
+python tests/terrain-worker.py
+export EVIDENCE="$(mktemp -d)"
+MODE=touch SEED=4021 FRAME_METER=1 python tests/first-light-browser.py
+HARDWARE=1 PROFILES=desktop SAMPLES=240 WIDTH=1920 HEIGHT=1080 python tests/frame-budget.py
+```
+
+For matched comparisons use an independent EVIDENCE directory for each run and set DIST to each build. The three profiles are desktop, phone and light. Both narrow layouts are emulations. Check the GPU reported in budget.json before interpreting the rates. Each raw row records interval in ms, rendered frame delta, calls, main-pass triangles and pixel ratio. FPS includes the final drain of queued graphics work. The p50, p95, p99 and over-50-ms counts describe callback intervals. Compare the saved positions and resolutions as well as the rates because adaptive scaling and real-time movement can diverge. Fixed-step opening and fog captures verify appearance and controls only.

@@ -1,5 +1,34 @@
 import * as T from "../vendor/three.js";
 
+// The Nexus recipe binds the same packed image to several standard PBR
+// inputs. Sample once per distinct texture/UV set, including wetness. The
+// six-entry timber finish table has its own UV channel and stays separate.
+const chunks = T.ShaderChunk;
+const localLights = chunks.lights_fragment_begin.replace(
+  /(pointLight = pointLights\[ i \];[\s\S]*?)(RE_Direct\( directLight,)/,
+  "$1if ( directLight.visible ) $2",
+);
+export function orchardSurface(shader, material) {
+  const packed = material.roughnessMap === material.aoMap;
+  let fragment = shader.fragmentShader
+    .replace("#include <lights_fragment_begin>", localLights);
+  if (material.metalnessMap === material.roughnessMap) {
+    const sample = packed ? "orchardORM" : "orchardFinish";
+    const fetch = packed ? "" : "vec4 orchardFinish=texture2D(roughnessMap,vRoughnessMapUv);";
+    fragment = fragment
+      .replace("#include <roughnessmap_fragment>", chunks.roughnessmap_fragment)
+      .replace("#include <metalnessmap_fragment>", chunks.metalnessmap_fragment)
+      .replace(/texture2D\(\s*roughnessMap,\s*vRoughnessMapUv\s*\)/g, sample)
+      .replace(/texture2D\(\s*metalnessMap,\s*vMetalnessMapUv\s*\)/g, sample)
+      .replace("#include <color_fragment>", "#include <color_fragment>\n"+fetch+"\n");
+  }
+  shader.fragmentShader = fragment
+    .replace("#include <aomap_fragment>", chunks.aomap_fragment)
+    .replace(/texture2D\(\s*aoMap,\s*vAoMapUv\s*\)/g, "orchardORM")
+    .replace("#include <color_fragment>",
+      "#include <color_fragment>\nvec4 orchardORM=texture2D(aoMap,vAoMapUv);\n");
+}
+
 // Height, dye and the three physical response channels share one repeatable
 // surface. A raised warp crosses the weft on alternating picks. Sampling in
 // bind space keeps every fibre attached to a moving sleeve.

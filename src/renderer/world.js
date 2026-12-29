@@ -4,6 +4,7 @@ import {setGarmentWeather} from "../art/actorSurface.js";
 import {dawnCamera,chaff} from "./dawn.js";
 import {preserveSilhouette, rollingShroud} from "./shroud.js";
 import {trailScene} from "./frontier.js";
+import {patchWindow, splitPasses, counts, partition} from "./visibility.js";
 import {rise,keyOf,stage} from "../orchard/frontier.js";
 import { cavern, makePorchClock } from "./cavern.js";
 import { eventAnchor, groundHeight } from "../orchard/land.js";
@@ -60,9 +61,10 @@ export function createWorld(canvas, game, studio, clock) {
     menuCam = new T.PerspectiveCamera(37, 1, 0.08, 155),
     cam = new T.OrthographicCamera(-16, 16, 12, -12, 0.1, 150);
   const mist = mistLighting(product.light.fog),
-    atmosphere = veil(scene, product.climate, clock, mist),
+    atmosphere = veil(scene, product.climate, clock, mist, product.light.release),
     follow = travelCamera(product.focus),
     budget = resolutionBudget(product.light.release);
+  const coarse = globalThis.matchMedia?.("(pointer: coarse)");
   let signal = { zoom: 1, grain: 0 },
     sample = null,
     lastRoute = "",
@@ -72,6 +74,8 @@ export function createWorld(canvas, game, studio, clock) {
   let vault, porchClock;
   const height = (x, z) => sample?.dive ? 0 : sample?.generator===4&&Math.max(Math.abs(x),Math.abs(z))>18 ? rise(keyOf(sample),x,z):groundHeight(estate, x, z, sample);
   const horizon = sky(night, clock);
+  // Let opaque depth reject expensive sky and soil fragments under the barn.
+  horizon.renderOrder = 20;
   scene.add(horizon);
   scene.fog = new T.FogExp2(0xffba77, 0.037);
   const hemi = new T.HemisphereLight(0xfff1d0, 0xff9a64, 1.48),
@@ -103,7 +107,9 @@ export function createWorld(canvas, game, studio, clock) {
     glows = [],
     trees = [],
     chunks = [],
+    patches = [],
     clip = new T.Frustum(),
+    view = new T.Frustum(),
     cameraTransform = new T.Matrix4(),
     props = new T.Group(),
     softMap = soft();
@@ -155,6 +161,12 @@ export function createWorld(canvas, game, studio, clock) {
       obj.rotation.y = p.yaw;
       obj.scale.setScalar(p.scale);
       obj.updateMatrixWorld(true);
+      if (p.kind === "ground" || p.kind === "grass") obj.traverse(m => {
+        const attributes = m.geometry?.attributes;
+        if (!attributes?.soil && !attributes?.sway) return;
+        if (attributes.soil) m.renderOrder = 10;
+        patches.push(patchWindow(m, product.light.release.patchMetres));
+      });
       if (p.kind === "barn" && estate.homestead) {
         obj.traverse(preserveSilhouette);
         for(const sign of [-1,1]){
@@ -215,7 +227,8 @@ export function createWorld(canvas, game, studio, clock) {
           trees.push(item);
         }
       }
-      chunks.push({ m, list });
+      splitPasses(m);
+      chunks.push({ m, list, order: [] });
       props.add(m);
     }
   }
@@ -271,16 +284,18 @@ export function createWorld(canvas, game, studio, clock) {
       apple.updateMatrixWorld(true);
       const parts = apple.children.map((c) => {
         const mesh = new T.InstancedMesh(c.geometry, c.material, capacity());
+        splitPasses(mesh);
         mesh.castShadow = true;
         mesh.frustumCulled = false;
         actorLayer.add(mesh);
         return { mesh, local: c.matrix.clone() };
       });
-      return { parts, count: 0 };
+      return { parts, count: 0, casters: 0 };
     });
   let baskets = makeBaskets();
   const fruitMatrix = new T.Matrix4();
   const fruitBounds = new T.Sphere(new T.Vector3(), 1.64);
+  const bodyBounds = new T.Sphere(new T.Vector3(), 4.5);
   const glints = new T.Points(
     new T.BufferGeometry(),
     new T.PointsMaterial({
@@ -361,6 +376,7 @@ export function createWorld(canvas, game, studio, clock) {
       if (o.isSprite || o.material?.userData?.orchardLocal) o.material?.dispose();
     });
     props.clear();
+    patches.length = 0;
     doors.length = chunks.length = trees.length = glows.length = houseLamps.length = 0;
     for (const b of baskets)
       for (const { mesh } of b.parts) {
@@ -468,6 +484,12 @@ export function createWorld(canvas, game, studio, clock) {
       return o;
     }
     function body(key, kind, v, index) {
+      if (v !== p && !s.dive) {
+        // Include the whole posed figure, tools and off-screen caster band.
+        // Combat, warning markers and movement still run in the Nexus tick.
+        bodyBounds.center.set(v.x, height(v.x,v.z)+1.3, v.z);
+        if (!clip.intersectsSphere(bodyBounds)) return;
+      }
       const o = get(key, kind, v, index);
       if(o.userData.detail!==band){
         const g=o.getObjectByName("actor-surface").geometry;
@@ -602,12 +624,11 @@ export function createWorld(canvas, game, studio, clock) {
       tmp.rotation.set(0, clock.value * 1.25 * far + a.id, 0);
       tmp.scale.setScalar(mix(.39,1,far));
       tmp.updateMatrix();
+      const direct = view.intersectsSphere(fruitBounds);
+      const slot = direct ? basket.count++ : capacity() - 1 - basket.casters++;
       for (const part of basket.parts)
-        part.mesh.setMatrixAt(
-          basket.count,
-          fruitMatrix.multiplyMatrices(tmp.matrix, part.local),
-        );
-      basket.count++;
+        part.mesh.setMatrixAt(slot,fruitMatrix.multiplyMatrices(tmp.matrix, part.local));
+      if (!direct) continue;
       glints.geometry.attributes.position.setXYZ(
         glintCount,
         a.x,
@@ -627,10 +648,15 @@ export function createWorld(canvas, game, studio, clock) {
       a.needsUpdate = true;
     for (const basket of baskets) {
       for (const { mesh } of basket.parts) {
-        mesh.count = basket.count;
+        const total = basket.count + basket.casters;
+        if (basket.casters) mesh.instanceMatrix.array.copyWithin(
+          basket.count * 16, (capacity() - basket.casters) * 16,
+        );
+        counts(mesh, basket.count, total);
         mesh.instanceMatrix.needsUpdate = true;
       }
       basket.count = 0;
+      basket.casters = 0;
     }
     for (const b of s.built)
       get(
@@ -742,26 +768,19 @@ export function createWorld(canvas, game, studio, clock) {
         camera.matrixWorldInverse,
       ),
     );
+    view.copy(clip);
     if (quality === "high")
-      for (const plane of clip.planes) plane.constant += 4.5;
+      for (const plane of clip.planes) plane.constant += product.light.release.casterMetres;
+  }
+  function clearTitle({p}) {
+    return p.kind !== "tree" || p.z >= 0 || p.z <= -12 || Math.abs(p.x) >= 6;
   }
   function selectScenery(isTitle) {
-    for (const { m, list } of chunks) {
+    for (const { m, list, order } of chunks) {
+      const drawn = partition(list, order, clip, view, isTitle ? clearTitle : undefined);
       let count = 0,
         changed = false;
-      for (const item of list) {
-        const p = item.p;
-        if (
-          !clip.intersectsSphere(item.sphere) ||
-          (isTitle &&
-            p.kind === "tree" &&
-            p.z < 0 &&
-            p.z > -12 &&
-            Math.abs(p.x) < 6)
-        ) {
-          item.slot = -1;
-          continue;
-        }
+      for (const item of order) {
         if (m.userData.canopy) {
           const alpha = isTitle ? 0 : item.fade;
           if (item.slot !== count || item.previousAlpha !== alpha) {
@@ -779,8 +798,7 @@ export function createWorld(canvas, game, studio, clock) {
         }
         count++;
       }
-      m.visible = count > 0;
-      m.count = count;
+      counts(m, drawn, count);
       if (changed) m.instanceMatrix.needsUpdate = true;
     }
   }
@@ -826,8 +844,10 @@ export function createWorld(canvas, game, studio, clock) {
         Math.abs(p.x) > 16 ||
         Math.abs(p.z) > 12,
     });
-    const ratio=Math.min(devicePixelRatio,product.quality[opts.quality])*
-      budget(dt,opts.quality==="low",!open&&!isTitle&&game.route==="active-session",resized||transition);
+    const dpr=Math.min(devicePixelRatio,product.quality[opts.quality]);
+    const mobile=!!coarse?.matches && Math.min(w,h)<=1024;
+    const ratio=dpr*budget(dt,opts.quality==="low",
+      !open&&!isTitle&&game.route==="active-session",resized||transition,mobile,dpr);
     if(!resized&&renderer.getPixelRatio()!==ratio){
       renderer.setPixelRatio(ratio);
       game.host({width:W,height:H,ratio});
@@ -839,13 +859,6 @@ export function createWorld(canvas, game, studio, clock) {
       renderer.setPixelRatio(ratio);
       renderer.setSize(W, H, false);
       renderer.shadowMap.enabled = quality === "high";
-      props.traverse((o) => {
-        if (o.geometry?.userData?.leanCount)
-          o.geometry.setDrawRange(
-            0,
-            quality === "high" ? Infinity : o.geometry.userData.leanCount,
-          );
-      });
       game.host({ width: W, height: H, ratio: renderer.getPixelRatio() });
       menuCam.aspect = aspect;
       menuCam.updateProjectionMatrix();
@@ -1022,7 +1035,6 @@ export function createWorld(canvas, game, studio, clock) {
       );
       cam.lookAt(focus);
     }
-    frontier(s,isTitle,estate);
     shroud(run,!isTitle,isTitle?0:height(p.x,p.z),beat?.fog??1);
     if(!isTitle&&estate.homestead){
       sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
@@ -1045,7 +1057,6 @@ export function createWorld(canvas, game, studio, clock) {
       dust.material.size*=1-.76*f;
     }
     mist.update(n,sun,torch,beacon,rain,snow);
-    atmosphere(estate,p,n,rain,snow,opts,signal.grain,isTitle);
     const active = isTitle ? menuCam : beat ?
       frame(open,beat,cam,focus,aspect,height(p.x,p.z)) : cam;
     if(!isTitle){
@@ -1053,6 +1064,9 @@ export function createWorld(canvas, game, studio, clock) {
       band=detailBand(band,pixels,product.light.lod);
     }
     updateFrustum(active);
+    for (const select of patches) select(view, quality === "high");
+    frontier(s,isTitle,estate,clip,view);
+    atmosphere(estate,p,n,rain,snow,opts,signal.grain,isTitle,view);
     if (!isTitle) updateRun(s, dt, transition || changedRoute || resized);
     if(open&&warmed!==open){
       // Vertex buffers, shader permutations and survey texture are resident

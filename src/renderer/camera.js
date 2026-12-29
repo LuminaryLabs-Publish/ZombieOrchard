@@ -74,18 +74,24 @@ export function travelCamera(profile) {
 // A slow frame during a menu or cold shader compilation cannot reduce
 // detail. Require sustained pressure and restore resolution more slowly.
 export function resolutionBudget(limits){
-  let scale=1,slow=0,fast=0;
-  return (dt,low,active,reset=false)=>{
-    if(reset){scale=1;slow=fast=0;}
+  let scale=1,slow=0,fast=0,hold=0;
+  return (dt,low,active,reset=false,mobile=low,dpr=1)=>{
+    if(reset){scale=1;slow=fast=hold=0;}
     if(!active||!dt)return scale;
-    const cost=dt*(low?limits.mobile:limits.desktop);
-    slow=cost>1.36 ? slow+(cost>3?3:1) : Math.max(0,slow-1);
-    fast=cost<1.06 ? fast+1 : 0;
+    // Target the device independently of the chosen art tier. On Retina
+    // displays shed supersampling before going below one pixel per CSS pixel.
+    const cost=dt*(mobile?limits.mobile:limits.desktop);
+    const floor=low ? .68 : Math.min(.86,1/dpr);
+    if(hold>0){hold--;return scale;}
+    slow=cost>1.12 ? slow+(cost>1.85?3:1) : Math.max(0,slow-1);
+    fast=cost<1.05 ? fast+1 : 0;
     if(slow>=12){
-      scale=Math.max(low ? .68 : .86,scale-.08);
+      scale=Math.max(floor,scale-(cost>1.85?.12:.06));
+      hold=4;
       fast=slow=0;
     }else if(fast>=128){
       scale=Math.min(1,scale+.04);
+      hold=8;
       fast=slow=0;
     }
     return scale;

@@ -4,7 +4,10 @@
   "recipe": {
     "models": 1510,
     "desktop": 60,
-    "mobile": 30
+    "mobile": 30,
+    "patchMetres": 3,
+    "warmMetres": 5,
+    "casterMetres": 4.5
   },
   "inputs": {
     "plan": "object",

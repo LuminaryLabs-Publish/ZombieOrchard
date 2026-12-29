@@ -6,9 +6,12 @@ export function mix(seed, v = 0) {
   u = Math.imul(u ^ (u >>> 15), 0x846ca68b);
   return (u ^ (u >>> 16)) >>> 0;
 }
+// Shared with the grid worker without importing a second engine runtime.
+export function random(seed) {
+  return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+}
 function stream(s, k) {
-  let n = mix(s, k);
-  return () => (n = (Math.imul(1664525, n) + 1013904223) >>> 0) / 4294967296;
+  return random(mix(s,k));
 }
 const choose = (r, n) => Math.floor(r() * n);
 export function shuffle(a, r) {

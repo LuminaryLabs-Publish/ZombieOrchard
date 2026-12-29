@@ -59,7 +59,7 @@ function wovenBump() {
   return t;
 }
 const grain = wovenBump();
-import {weave} from "./thread.js";
+import {weave,orchardSurface} from "./thread.js";
 const garmentWet={value:0};
 export function setGarmentWeather(value){
   garmentWet.value=Math.min(1,Math.max(0,value));
@@ -133,6 +133,7 @@ function garment(hit,plan) {
           "float metalnessFactor=seamFinish.y*(1.-oxide);"+
            (plan?"metalnessFactor*=texture2D(metalnessMap,vMetalnessMapUv).b;":""),
         );
+    if(plan)orchardSurface(shader,m);
   };
   return m;
 }

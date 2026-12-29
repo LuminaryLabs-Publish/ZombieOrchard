@@ -19,6 +19,9 @@ async function boot() {
     world = createWorld(canvas, game, studio, clock);
   const audio = mixer(game),
     ui = createUI(game, world, audio);
+  const meter = new URLSearchParams(location.search).get("fps") === "1"
+    ? (await import("./renderer/frame-meter.js")).frameMeter(canvas, game)
+    : null;
   let last = performance.now(),
     dirty = true,
     rendered = "";
@@ -35,16 +38,21 @@ async function boot() {
     const pausedShot=game.opening && (!document.hasFocus()||document.hidden);
     if(!document.hidden && !pausedShot)game.step(dt, ui.controls());
     audio.update(dt);
+    let drawn = false;
     if (
       dirty ||
       game.route === "active-session" ||
       game.route === "entry" ||
       game.route !== rendered
     ) {
-      if(!pausedShot||dirty||game.route!==rendered)world.draw(pausedShot?0:dt);
+      if(!pausedShot||dirty||game.route!==rendered){
+        world.draw(pausedShot?0:dt);
+        drawn=true;
+      }
       rendered = game.route;
       dirty = false;
     }
+    meter?.(drawn && !pausedShot);
     ui.redraw();
     requestAnimationFrame(draw);
   }

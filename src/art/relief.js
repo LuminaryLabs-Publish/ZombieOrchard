@@ -1,5 +1,5 @@
 import * as T from "../vendor/three.js";
-import {weave} from "./thread.js";
+import {weave, orchardSurface} from "./thread.js";
 import {costume} from "./actorSurface.js";
 
 // All material bindings are local to a workshop. Preserve existing bark,
@@ -21,7 +21,7 @@ export function treatment(plan,clock){
     m.metalnessMap??=tile.metalnessMap;
     m.userData.relief=type;
     const key=source.customProgramCacheKey();
-    m.customProgramCacheKey=()=>key+"/relief-v1";
+    m.customProgramCacheKey=()=>key+"/relief-v2";
     m.onBeforeCompile=(shader,renderer)=>{
       source.onBeforeCompile(shader,renderer);
       shader.uniforms.wetRelief=clock.wet;
@@ -31,6 +31,7 @@ export function treatment(plan,clock){
          diffuseColor.rgb*=1.-film*.16;
          roughnessFactor=clamp(roughnessFactor*(1.-film*${plan.surface.wet}),.14,1.);
          #include <lights_physical_fragment>`);
+      orchardSurface(shader,m);
     };
     set.set(type,m);
     return m;

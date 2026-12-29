@@ -1,48 +1,85 @@
 import * as T from "../vendor/three.js";
-import {cell,at,rise,grade,stage,keyOf,normals} from "../orchard/frontier.js";
+import {cell,rise,keyOf,normals} from "../orchard/frontier.js";
 import {soilMaterial} from "../art/landscape.js";
-import {random} from "../orchard/factory.js";
+import {random} from "../orchard/estate.js";
+import {terrainGrid} from "./terrain-grid.js";
+import {instanceWindow, patchWindow} from "./visibility.js";
 
-function terrain(p,clock){
- const n=48,g=new T.PlaneGeometry(36,36,n,n).rotateX(-Math.PI/2);
- const v=g.attributes.position,colors=[],soil=[],norm=g.attributes.normal;
- const rng=random(p.salt), shade=new T.Color(),grass=new T.Color(0x546138),stone=new T.Color(0x73665b), earth=new T.Color(0x876240);
- const h=(x,z)=>rise(p.seed,x,z);
- for(let i=0;i<v.count;i++){
-  const a=v.getX(i),b=v.getZ(i),x=p.x+a,z=p.z+b,y=h(x,z);
-  const track=Math.min(Math.abs(a+.55*Math.sin(.38*z)),Math.abs(b+.52*Math.sin(.36*x))),land=grade(p.seed,x,z);
-  const edge=T.MathUtils.smoothstep(Math.max(Math.abs(a),Math.abs(b)),13,18);
-  const bare=T.MathUtils.smoothstep(T.MathUtils.lerp(p.road,1.35,edge)+.45*Math.sin(x+z)-track,-.6,.85);
-  const mulch=p.trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4);
-  shade.set(p.tint).lerp(grass,Math.max(edge,1-T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z)),18,27))).lerp(stone,Math.min(.92,land*1.35)).lerp(earth,Math.max(bare,mulch?.48:0))
-   .multiplyScalar((mulch?.52:.82)+.12*Math.sin(.55*x+.45*z)+T.MathUtils.lerp(rng(),.5,edge)*.17);
-  colors.push(...shade.toArray());
-  soil.push(bare*Math.exp(-((track-.72)**2)*9),bare,p.spring?Math.max(0,.7-y):0);
-  v.setY(i,y);
-  const dx=h(x-.25,z)-h(x+.25,z),dz=h(x,z-.25)-h(x,z+.25),d=Math.hypot(dx,.5,dz);
-  norm.setXYZ(i,dx/d,.5/d,dz/d)
- }
- g.setAttribute("soil",new T.Float32BufferAttribute(soil,3));
- g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+// Warm only the approach to the visible ring. Keep the immediate path for a
+// teleport, a cold resume or a browser without module workers. Never wait on
+// a worker to fill visible land. A stale reply cannot overwrite another farm.
+export function terrainQueue(create) {
+  let worker, serial = 0, disabled = false;
+  const pending = new Map();
+  function stop() {
+    disabled = true;
+    worker?.terminate();
+    pending.clear();
+  }
+  return {
+    warm(plot) {
+      if (disabled || pending.has(plot.key)) return;
+      try {
+        if (!worker) {
+          worker = create();
+          worker.onerror = e => { e.preventDefault(); stop(); };
+          worker.onmessage = ({data}) => {
+            const slot = pending.get(data.key);
+            if (slot?.id === data.id) slot.grid = data.grid;
+          };
+        }
+        const id = ++serial;
+        pending.set(plot.key,{id});
+        worker.postMessage({id,plot});
+      } catch { stop(); }
+    },
+    take(plot) {
+      const entry = pending.get(plot.key);
+      pending.delete(plot.key);
+      return entry?.grid ?? terrainGrid(plot);
+    },
+    retain(keys) {
+      for (const key of pending.keys()) if (!keys.has(key)) pending.delete(key);
+    },
+    clear() { pending.clear(); }
+  };
+}
+
+function terrain(p,clock,grid){
+ const g=new T.BufferGeometry();
+ g.setIndex(new T.BufferAttribute(grid.index,1));
+ for(const [key,buffer] of Object.entries({
+   position:grid.positions,normal:grid.normals,uv:grid.uv,soil:grid.soil,color:grid.colors
+ }))g.setAttribute(key,new T.BufferAttribute(buffer,key==="uv"?2:3));
  const m=new T.Mesh(g,soilMaterial(clock,p.spring?.6:.12));
- m.position.set(p.x,0,p.z);m.receiveShadow=true;m.userData.own=true;return m
+ m.position.set(p.x,0,p.z);m.receiveShadow=true;m.userData.own=true;
+ m.renderOrder=10;
+ m.updateMatrixWorld();
+ return m
 }
 export function trailScene(scene,game,model,clock){
+ const release=game.product.light.release;
+ const queue=terrainQueue(()=>new Worker(new URL("./terrain-worker.js",import.meta.url),{type:"module"}));
  const kit=game.product.front,tiles=new Map(),tmp=new T.Object3D(),box=new T.BoxGeometry(),log=new T.CylinderGeometry(.78,1,1,9),rock=new T.DodecahedronGeometry(1,0);
- const mat=new T.MeshStandardMaterial({roughness:.92}),lit=new T.MeshBasicMaterial(),ghost=new T.MeshBasicMaterial({color:0x78ffed,depthWrite:false,transparent:true,opacity:.48});
+ const mat=new T.MeshStandardMaterial({roughness:.92}),ghost=new T.MeshBasicMaterial({color:0x78ffed,depthWrite:false,transparent:true,opacity:.48});
  const group=new T.Group();scene.add(group);
  const batch=(parent,geo,material,instances,cast=true)=>{
    const mesh=new T.InstancedMesh(geo,material,instances.length);
    instances.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);if(color)mesh.setColorAt(i,new T.Color(color))});
    mesh.castShadow=cast;mesh.receiveShadow=true;parent.add(mesh);
+   parent.userData.instances.push(instanceWindow(mesh,instances));
  };
  function place(x,y,z,w,h,d,angle=0,roll=0){
    tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(0,angle,roll);tmp.updateMatrix();return tmp.matrix.clone()
  }
- function build(p,s){
+ function build(p,s,base){
    const group=new T.Group(),c=s.range?.cells[p.key],shapes=new Map();
    const h=(x,z)=>rise(p.seed,x,z),rng=random(p.salt),wood=0x805030;
-   group.add(terrain(p,clock));
+   group.userData.instances=[];
+   const land=base || terrain(p,clock,queue.take(p));
+   group.add(land);
+   group.userData.land=land;
+   land.userData.select??=patchWindow(land,release.patchMetres);
    function shape(geo,color,x,y,z,w,b,d,a=0,r=0){
      if(!shapes.has(geo))shapes.set(geo,[]);
      shapes.get(geo).push([place(x,h(x,z)+y,z,w,b,d,a,r),color])
@@ -122,36 +159,55 @@ export function trailScene(scene,game,model,clock){
    group.remove(o);
    o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.userData.own){m.geometry.dispose();m.material.dispose()}})
  }
- return (s,title,estate)=>{
+ return (s,title,estate,clip,view)=>{
+   if(last!==estate){
+     for(const o of tiles.values())drop(o);
+     if(preview)drop(preview);
+     preview=null;tiles.clear();queue.clear();last=estate;tag="";warmed=null;
+   }
    group.visible=!!estate.homestead&&!title;
    if(!group.visible)return;
    const p=s.player,i=cell(p.x),j=cell(p.z),active=new Set();
-   const region=keyOf(s)+"/"+i+"/"+j;
+   const seed=keyOf(s),region=seed+"/"+i+"/"+j;
    if(warmed!==region){
      warmed=region;
      for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)kit.get(s,i+x,j+z)
    }
-   const stamp=keyOf(s)+":"+s.range?.revision;
-   if(last!==estate){for(const o of tiles.values())drop(o);tiles.clear();last=estate;tag=""}
+   const stamp=s.day+"/"+(s.range?.revision??0);
    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
       const a=i+dx,b=j+dz;
-      if(!a&&!b||Math.abs(a*36-p.x)>50||Math.abs(b*36-p.z)>42)continue;
+      if(!a&&!b)continue;
+      const x=Math.abs(a*36-p.x),z=Math.abs(b*36-p.z),pad=release.warmMetres;
+      if(x>=48+pad||z>=40+pad)continue;
       const q=kit.get(s,a,b),id=q.key;
+      const known=!!s.mist?.plots[id];
+      const distance=Math.hypot(Math.max(0,x-18),Math.max(0,z-18));
+      if(!known&&distance>=q.sight.bank+7+pad)continue;
       active.add(id);
       let o=tiles.get(id);
-      const revision=s.day+"/"+stamp.split(":")[0]+JSON.stringify(s.range?.cells[q.key])+q.rails.map(e=>s.range?.rails[e.id]||"").join("/");
-      if(!o||o.name!==revision){
-        if(o)drop(o);
-        o=build(q,s);o.name=revision;tiles.set(id,o);group.add(o)
+      if(x>=48||z>=40||(!known&&distance>=q.sight.bank+7)){
+        if(o)o.visible=false;
+        else queue.warm(q);
+        continue;
       }
-      // Leave a full crown and a rolling bank beyond the sight limit.
-      // Keep adjacent terrain resident for the next crossing.
-      const known=!!s.mist?.plots[id];
-      const dxEdge=Math.max(0,Math.abs(q.x-p.x)-18);
-      const dzEdge=Math.max(0,Math.abs(q.z-p.z)-18);
-      o.visible=Math.abs(q.x-p.x)<48&&Math.abs(q.z-p.z)<40&&
-        (known||Math.hypot(dxEdge,dzEdge)<q.sight.bank+7);
+      // Buildings and crops change on edits or dawn. Preserve the terrain
+      // and its GPU buffers when brush, rail or harvest state changes.
+      if(!o||o.userData.stamp!==stamp){
+        const c=s.range?.cells[id];
+        const revision=JSON.stringify([c?.cut,c?.owned,c?.planted?.map(t=>[t.x,t.z,t.harvest<s.day]),
+          ...q.rails.map(e=>s.range?.rails[e.id])]);
+        if(!o||o.name!==revision){
+          const land=o?.userData.land;
+          if(o){o.remove(land);drop(o)}
+          o=build(q,s,land);o.name=revision;tiles.set(id,o);group.add(o);
+        }
+        o.userData.stamp=stamp;
+      }
+      o.visible=true;
+      o.userData.land.userData.select(view,true);
+      for(const select of o.userData.instances)select(clip,view);
    }
+   queue.retain(active);
    for(const [id,o] of tiles)if(!active.has(id)){drop(o);tiles.delete(id)}
    const action=game.preview();
    const key=kit.work?.id||"";

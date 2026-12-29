@@ -28,7 +28,8 @@ with sync_playwright() as pw:
   window.step=()=>{window.ms=(window.ms||performance.now())+250;window.next(ms)}
   crypto.getRandomValues=arr=>arr.fill("""+str(seed)+""")
   localStorage.setItem('orchard.preferences',JSON.stringify("""+json.dumps(options)+"""))""")
-  page.goto(f'http://127.0.0.1:{host.server_port}/dist/')
+  meter = os.getenv('FRAME_METER') == '1'
+  page.goto(f'http://127.0.0.1:{host.server_port}/dist/' + ('?fps=1' if meter else ''))
   page.wait_for_function('!!window.GameHost || !document.getElementById("error-panel").hidden',polling=150,timeout=90000)
   def button(key):
    r=page.locator('[data-act="'+key+'"]').bounding_box()
@@ -39,6 +40,16 @@ with sync_playwright() as pw:
    row=page.evaluate('''()=>{let s=GameHost.getState(),{calls,triangles,shot,travel}=GameHost.stats()
     return {calls,triangles,shot,at:s.opening?.elapsed??null,z:travel.z,y:travel.y,frame:s['active-session'].frame}}''')
    print(t,row)
+   if meter:
+    label = page.locator('#frame-meter')
+    assert label.is_visible()
+    text = label.inner_text()
+    assert text.startswith('First Light' if row['shot'] else 'Day'),text
+    if 'fps' in text:
+     assert '/30 fps' in text and 'p95' in text,text
+     print(text,flush=True)
+   else:
+    assert not page.locator('#frame-meter').count()
    page.screenshot(path=str(out/(mode+'-%02d.jpg'%t)),quality=92,timeout=120000)
    report.append(row)
   assert page.evaluate(s+'.seed')==seed

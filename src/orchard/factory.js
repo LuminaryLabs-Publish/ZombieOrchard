@@ -1,11 +1,8 @@
 import { standard, ACTIVE } from "./watch.js";
 import { farmStages, buildFarm } from "./assembly.js";
-import { decorate } from "./estate.js";
+import { decorate, random } from "./estate.js";
 import * as N from "../vendor/nexus.js";
-export function random(seed) {
-  return () =>
-    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-}
+export { random };
 const forms = {
   id: "orchard.forms",
   version: "1",

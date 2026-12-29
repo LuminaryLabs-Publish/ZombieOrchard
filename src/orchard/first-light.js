@@ -43,7 +43,11 @@ function make(i, plan, recipe) {
       require(Object.keys(r.lookup).length===18,"surface coverage");break;
     case "lod": require(r.close>r.mid && r.margin>0 && r.margin<.5,"hysteresis");break;
     case "composition": require(r.farms===18 && plan.actors && plan.materials && plan.lod,"estate profiles");break;
-    case "release": require(r.models===1510 && r.desktop>=r.mobile && plan.composition,"release inventory");break;
+    case "release":
+      require(r.models===1510 && r.desktop>=r.mobile && plan.composition,"release inventory");
+      require(r.patchMetres>=1 && r.patchMetres<=9 && r.warmMetres>0 &&
+        r.warmMetres<=18 && r.casterMetres>=4.5,"visibility budgets");
+      break;
   }
   return {...plan,[name]:r};
 }
