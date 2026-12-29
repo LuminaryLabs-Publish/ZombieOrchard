@@ -60,12 +60,19 @@ function wovenBump() {
 }
 const grain = wovenBump();
 import {weave} from "./thread.js";
-const suits=new Map();
+const garmentWet={value:0};
+export function setGarmentWeather(value){
+  garmentWet.value=Math.min(1,Math.max(0,value));
+}
+const suits=new Map(), bindings=new WeakMap();
 export function costume(plan,hit){
   if(!plan)return hit?wounded:skinMaterial;
+  let pair=bindings.get(plan);
+  if(!pair){pair=[];bindings.set(plan,pair);}
+  if(pair[+hit])return pair[+hit];
   const key=JSON.stringify([plan.surface,plan.cloth,hit]);
   if(!suits.has(key))suits.set(key,garment(hit,plan));
-  return suits.get(key);
+  return pair[+hit]=suits.get(key);
 }
 function garment(hit,plan) {
   const m = new T.MeshStandardMaterial({
@@ -81,6 +88,7 @@ function garment(hit,plan) {
     m.name="Brushed cotton / leather / skin";
   }
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.garmentWet=garmentWet;
     shader.vertexShader =
       "attribute vec3 finishData; varying vec3 seamFinish; varying vec3 fibreBind;\n" +
       shader.vertexShader.replace(
@@ -88,7 +96,7 @@ function garment(hit,plan) {
         "#include <begin_vertex>\n seamFinish=finishData; fibreBind=position;",
       );
     shader.fragmentShader =
-      "varying vec3 seamFinish; varying vec3 fibreBind;\n" +
+      "uniform float garmentWet; varying vec3 seamFinish; varying vec3 fibreBind;\n" +
       shader.fragmentShader
         .replace(
           "#include <color_fragment>",
@@ -101,6 +109,8 @@ function garment(hit,plan) {
         float fold=smoothstep(.64,.87,seamFinish.x);
         float wear=clamp(wash*(.37+fold*.45),0.,1.);
         float mud=1.-smoothstep(.065,.38,fibreBind.y+.22*(grain-.5)+.06*(ticket.b-.5));
+        float damp=garmentWet*mix(.3,1.,fold)*(.67+.33*wash);
+        diffuseColor.rgb*=1.-.26*damp;
         float clothWeave=1.-.52*wear + .25*(ticket.g-.5);
         diffuseColor.rgb *= mix(1.,clothWeave,.32+.68*fold);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.063,.038,.02),mud*(.18+.48*wash));
@@ -115,7 +125,7 @@ function garment(hit,plan) {
         )
         .replace(
           "#include <roughnessmap_fragment>",
-          "float roughnessFactor=clamp(seamFinish.x+.2*(fibre-.755)+.09*wear-.15*mud,.13,1.);"+
+          "float roughnessFactor=clamp(seamFinish.x+.2*(fibre-.755)+.09*wear-.15*mud-.24*damp,.13,1.);"+
            (plan?"roughnessFactor*=texture2D(roughnessMap,vRoughnessMapUv).g;":""),
         )
         .replace(

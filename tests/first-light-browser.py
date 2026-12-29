@@ -49,7 +49,14 @@ with sync_playwright() as pw:
    for tick in range(1,41):
     page.evaluate('step()')
     if tick in [1,6,10,14,20,25,31,36,39,40]:frame(tick)
-    if tick<40:assert page.evaluate(s+".frame")==0
+    if tick<40:
+     assert page.evaluate(s+".frame")==0
+     shot=page.evaluate("GameHost.stats().shot")
+     assert shot and shot["doors"]==2 and shot["warm"]
+     if tick==25:assert shot["touch"]>.99
+     if tick==12:assert shot["angle"]>1
+    if tick==37:page.keyboard.down("e")
+    if tick==40:page.keyboard.up("e")
     if mode=="skip" and tick==3:
      page.touchscreen.tap(*button('skip'));page.evaluate('step()');break
   frame(41)
@@ -58,7 +65,7 @@ with sync_playwright() as pw:
   if auto:
    page.keyboard.down('s');page.evaluate('step()');page.keyboard.up('s')
   else:
-   print(page.locator('#prompt').inner_text())
+   assert 'tap' in page.locator('#prompt').inner_text()
    page.touchscreen.tap(*button('hold-collect'));page.evaluate('step()')
   frame(42)
   assert page.evaluate(s+".picked")>=1

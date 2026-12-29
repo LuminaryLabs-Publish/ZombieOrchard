@@ -83,6 +83,7 @@ function sculpt(p, plan) {
     arm(s, p, ids, a);
     leg(s, p, ids, a);
   }
+  const base=s.tri.length;
   if(plan){
     // Raised thread, buttons, the stitched hat binding and the boot welt
     // share the same skin and vertex finish palette as the cloth.
@@ -116,8 +117,11 @@ function sculpt(p, plan) {
     bones[ids.elbow1].add(hand);
     if(bones.length!==plan.body.bones)throw Error("keeper-body / rig size");
     root.userData.suit={surface:plan.surface,cloth:plan.cloth};
+    root.userData.strideScale=plan.actors?.[kind]??1;
+    root.userData.work=plan.work;
   }
   const skin = s.finish("actor-surface");
+  if(plan)skin.geometry.userData.base=base;
   root.add(skin);
   skin.add(hips);
   skin.bind(new T.Skeleton(bones));
@@ -219,7 +223,7 @@ export function pose(
     (1 + 0.013 * sin(cut * 2.17 + set));
   const pace = runner ? 14 : brute ? 6.4 : king ? 7 : enemy ? 7.8 : 11;
   const byDistance = Number.isFinite(distance);
-  const period = runner ? 2.18 : enemy ? 1.22 : 2.54;
+  const period = (runner ? 2.18 : enemy ? 1.22 : 2.54)*(root.userData.strideScale??1);
   const stride =
     (Math.max(0, distance ?? 0) / (period * scale) +
       (enemy ? (variant * 0.347) % 1 : 0)) %
@@ -231,9 +235,14 @@ export function pose(
     run = clamp((speed - 4.9) / 3.7) * weight;
   const step = weight * sin(cycle),
     phase = weight * cos(cycle);
-  const useHand = sin(PI * clamp(actionT)) * (1 - clamp(attack));
+  const work=root.userData.work;
+  const contact=work?.[action==="harvest"?"pick":action]??.5;
+  const progress=clamp(actionT);
+  const useHand=sin(PI*.5*(progress<=contact?progress/contact:
+    1+(progress-contact)/(1-contact)))*(1-clamp(attack));
   const reachDown = action === "harvest" ? useHand : 0;
-  const hammer = action === "repair" ? useHand : 0;
+  const hammer = ["repair","build","clear"].includes(action) ? useHand : 0;
+  const carry=action==="carry" ? work?.carry??0 : 0;
   const water = action === "wade" ? weight : 0;
   const breathe = sin(time * 3.04 + variant * 1.73),
     flinch = clamp(hurt),
@@ -360,7 +369,7 @@ export function pose(
       const reach = runner ? -0.97 : king ? -0.26 : brute ? -0.39 : -0.788;
       arm.rotation.set(
         reach + a * (0.167 + 0.48 * step) + 0.057 * breathe - 0.65 * swing,
-        -a * 0.203,
+        -a * 0.203 - a * flinch * (work?.recoil??0),
         a * (0.136 + 0.15 * swing),
       );
       elbow.rotation.x =
@@ -369,7 +378,7 @@ export function pose(
         0.14 * twist;
     } else if (a === -1) {
       arm.rotation.set(
-        -0.352 + 0.163 * step - 1.13 * swing,
+        -0.352 + 0.163 * step - 1.13 * swing - carry*2,
         -0.061 + 0.104 * swing,
         -0.188 + 0.083 * swing,
       );

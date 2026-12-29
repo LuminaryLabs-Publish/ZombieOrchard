@@ -5,7 +5,19 @@
     "keeper": 51,
     "barn": 5,
     "seed": 9182,
-    "scope": "pair"
+    "scope": "valley",
+    "pilot": {
+      "keeper": "ec23da62",
+      "barn": "60e405c3",
+      "views": 14,
+      "frames": 601,
+      "manual": true,
+      "auto": true
+    },
+    "relit": {
+      "keeper": "ec23da62",
+      "barn": "d2ea60cb"
+    }
   },
   "inputs": {
     "plan": "object",

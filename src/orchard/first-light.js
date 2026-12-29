@@ -2,7 +2,7 @@ import {unveilYard} from "./shroud.js";
 
 // Each editable scene is a recorded Sequence with the upstream plan and its
 // own recipe as declared inputs. The plan contains no renderer handles.
-export const stages = ["opening-site","material-library","keeper-body","keeper-clothing","barn-workshop","keeper-motion","work-actions","yard-light","opening-shroud","opening-camera","opening-preload","first-light","opening-handoff","model-inspection","opening-approval"];
+export const stages = ["opening-site","material-library","keeper-body","keeper-clothing","barn-workshop","keeper-motion","work-actions","yard-light","opening-shroud","opening-camera","opening-preload","first-light","opening-handoff","model-inspection","opening-approval","valley-actors","valley-surfaces","detail-levels","valley-composition","realism-release"];
 const fields = ["site","surface","body","cloth","door","motion","work","yard","fog",
  "lens","warmup","cut","transfer","review","approval","actors","materials","lod","composition","release"];
 function make(i, plan, recipe) {
@@ -28,7 +28,18 @@ function make(i, plan, recipe) {
     case "cut": require(r.duration>Math.max(plan.lens.rise,plan.fog.fade[1],plan.door.close[1],...r.cues.map(c=>c[0])),"unfinished beat");break;
     case "transfer": require(r.exit.includes("skip")&&r.exit.includes("resume"),"exit missing");break;
     case "review": require(new Set(r.views).size===7,"missing camera");break;
-    case "approval": require(plan.review && plan.cut && r.keeper<60 && r.barn<60,"pilot"); break;
+    case "approval":
+      require(plan.review && plan.cut && r.keeper<60 && r.barn<60,"pilot");
+      if(r.scope==="valley")require(r.pilot?.views===2*plan.review.views.length &&
+        r.pilot.frames>=plan.cut.duration*60 && r.pilot.manual && r.pilot.auto,"opening evidence");
+      break;
+    case "actors": require(plan.approval.scope==="valley" && Object.keys(r).length===6,"actor profiles");break;
+    case "materials":
+      r.lookup=Object.fromEntries(Object.entries(r).flatMap(([key,ids])=>ids.map(id=>[id,key])));
+      require(Object.keys(r.lookup).length===18,"surface coverage");break;
+    case "lod": require(r.close>r.mid && r.margin>0 && r.margin<.5,"hysteresis");break;
+    case "composition": require(r.farms===18 && plan.actors && plan.materials && plan.lod,"estate profiles");break;
+    case "release": require(r.models===1510 && r.desktop>=r.mobile && plan.composition,"release inventory");break;
   }
   return {...plan,[name]:r};
 }
@@ -61,6 +72,21 @@ export function placeKeeper(s,estate,plan) {
     throw Error("opening-site / obstructed sill");
   Object.assign(s.player,{x,z,yaw:0});
   Object.assign(apple,{x,z:z+site.apple});
+  // Keep the first choice voluntary. Rotate any competing windfall around
+  // its own trunk without consuming another random number or changing yield.
+  for(const f of s.fruit){
+    if(f===apple)continue;
+    const tree=estate.trees[f.tree],radius=Math.hypot(f.x-tree.x,f.z-tree.z);
+    const room=(u,v)=>Math.min(Math.hypot(u-x,v-z),Math.hypot(u-x,v-apple.z));
+    if(room(f.x,f.z)>1.65)continue;
+    let best=room(f.x,f.z);
+    for(let i=0;i<16;i++){
+      const angle=i*Math.PI/8;
+      const u=tree.x+radius*Math.sin(angle),v=tree.z+radius*Math.cos(angle);
+      if(Math.abs(v)>13.75||Math.abs(u)>17||room(u,v)<=best)continue;
+      f.x=u;f.z=v;best=room(u,v);
+    }
+  }
   unveilYard(s,porch,plan.fog);
   return {elapsed:0,porch,threshold:barn.z+barn.scale*plan.door.sill, duration:plan.cut.duration};
 }

@@ -1179,8 +1179,9 @@ export function meadow(estate, index, clock) {
       z = normals.getZ(i) * 0.38;
     normals.setXYZ(i, x, sqrt(1 - x * x - z * z), z);
   }
-  const m = new T.MeshLambertMaterial({
+  const m = new T.MeshStandardMaterial({
     vertexColors: true,
+    roughness:.86,
     side: T.DoubleSide,
   });
   m.name = "Woodland floor · " + species;

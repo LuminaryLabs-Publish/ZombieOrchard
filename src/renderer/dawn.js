@@ -28,3 +28,43 @@ export function dawnCamera(plan){
     return camera;
   };
 }
+
+// A single small point buffer catches the doorway light. Its phase is a
+// function of shot time, so skipping, losing focus or pausing cannot emit
+// deferred bursts into play. The final grains settle before control returns.
+export function chaff(scene,plan,map,wind){
+  const count=plan.yard.dust;
+  const geometry=new T.BufferGeometry();
+  const points=new T.BufferAttribute(new Float32Array(3*count),3);
+  geometry.setAttribute("position",points);
+  const mat=new T.PointsMaterial({color:0xffcc75,transparent:true,map,
+    blending:T.AdditiveBlending,depthWrite:false,size:.054,opacity:0});
+  const cloud=new T.Points(geometry,mat);
+  cloud.frustumCulled=false;
+  cloud.visible=false;
+  scene.add(cloud);
+  const beats=plan.cut.cues.filter(c=>c[1]==="step").map(c=>c[0]);
+  return (open,beat)=>{
+    cloud.visible=!!open&&open.elapsed>1.55&&!beat.rest;
+    if(!cloud.visible)return;
+    const t=open.elapsed;
+    mat.opacity=.55*ramp(t,1.55,3)*(1-ramp(t,5.2,7.05));
+    for(let i=0;i<count;i++){
+      const id=i*13.764,a=id+t*.7;
+      let x,y,z;
+      if(i<count/2){
+        const age=Math.max(0,t-beats[i%beats.length]);
+        const life=Math.min(1,age/.63);
+        x=(.18+age*.3)*Math.sin(id);
+        z=beat.player.z-.52*age+.16*Math.cos(id);
+        y=age>0&&life<1?.013+Math.sin(life*Math.PI)*(.042+.04*Math.sin(id)):-1;
+      }else{
+        x=1.32*Math.sin(id)+.18*Math.cos(a)+wind[0]*.09*t;
+        y=1.26+1.04*Math.cos(id*1.45)+.17*Math.sin(a);
+        z=open.porch.z+1.6+.69*Math.sin(a*.8)+wind[1]*.09*t;
+      }
+      points.setXYZ(i,x+open.porch.x,y,z);
+    }
+    points.needsUpdate=true;
+  };
+}

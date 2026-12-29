@@ -36,6 +36,27 @@ export function mixer(game) {
   };
   function sound(key, x = 0) {
     if (!ac || !bus || !game.settings.volume) return;
+    if(key==="cloth"||key==="latch"||key==="hinge"||key==="step"){
+      // A short filtered noise transient for canvas, worn iron and boot soles.
+      const seconds=cues[key][2],time=ac.currentTime;
+      const data=ac.createBuffer(1,Math.ceil(ac.sampleRate*seconds),ac.sampleRate);
+      const samples=data.getChannelData(0);
+      let seed=427;
+      for(let i=0;i<samples.length;i++){
+        seed=Math.imul(seed,1664525)+1013904223|0;
+        const time=i/ac.sampleRate;
+        samples[i]=(seed/2147483648)*Math.exp(-4*time/seconds)*
+          (key==="hinge"?.5+.45*Math.sin(101*time+6*Math.sin(17*time)):1);
+      }
+      const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),level=ac.createGain();
+      filter.type="bandpass";
+      filter.frequency.value={step:132,cloth:2370,hinge:455,latch:1430}[key];
+      filter.Q.value=key==="hinge"?7:.83;
+      level.gain.value={step:.21,cloth:.035,hinge:.18,latch:.25}[key];
+      src.buffer=data;src.connect(filter).connect(level).connect(bus);
+      src.start(time);
+      if(key!=="step")return;
+    }
     const [from, to, length] = cues[key],
       a = ac.createOscillator(),
       g = ac.createGain(),

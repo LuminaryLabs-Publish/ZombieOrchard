@@ -85,7 +85,7 @@ with sync_playwright() as p:
  else:
   boot();route('entry');proof('title')
   click('settings');route('preferences');click('toggle-contrast');click('toggle-contrast');click('back')
-  click('instant');route('active-session');frame();click('interrupt');click('title');click('instant');route('active-session');proof('day')
+  click('instant');route('active-session');frame();click('skip');frame();click('interrupt');click('title');click('instant');route('active-session');proof('day')
   assert page.evaluate('GameHost.capabilities().includes("runtime-sequence-kit")')
   page.keyboard.down('s');frame();page.keyboard.up('s');assert state()['picked']>0;frame()
   page.keyboard.down('d');frame(2);page.keyboard.up('d')

@@ -31,7 +31,7 @@ with sync_playwright() as p:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(120000)
-        page.add_init_script("localStorage.setItem('orchard.preferences',JSON.stringify({quality:'low'}))")
+        page.add_init_script("localStorage.setItem('orchard.preferences',JSON.stringify({quality:'low',intro:false,music:false}))")
         page.goto(f"http://127.0.0.1:{host.server_port}/")
         page.wait_for_function("!!window.GameHost", polling=150)
         renderer = page.evaluate("""()=>{

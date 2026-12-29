@@ -1,0 +1,30 @@
+{
+  "id": "orchard-detail-levels",
+  "version": "1",
+  "recipe": {
+    "close": 210,
+    "mid": 65,
+    "margin": 0.14
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-detail-levels",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

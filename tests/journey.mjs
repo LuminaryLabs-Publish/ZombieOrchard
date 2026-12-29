@@ -10,7 +10,8 @@ const storage = {
   setItem: (k, x) => slots.set(k, String(x)),
   removeItem: (k) => slots.delete(k),
 };
-const boot = () => createOrchardGame({ storage, fx: false });
+const firstLight=process.env.ORCHARD_INTRO==="1";
+const boot = () => createOrchardGame({ storage, fx: false, firstLight });
 const record = (key, x) => {
   if (process.env.ORCHARD_FIXTURES)
     writeFileSync(
@@ -46,7 +47,18 @@ for (let j = 0; j < 35 && stats.won < 19; j++) {
   stats.attempts++;
   if (!stats.slots.includes(plot)) stats.slots.push(plot);
   act("start", { plot, seed, mode: "gentle", autoSeed: true });
+  if(g.opening){
+    for(let tick=0;tick<40;tick++)g.step(.25);
+    assert.equal(g.view().frame,0);
+    assert(!g.opening);
+  }
   let s = g.view();
+  if(firstLight){
+    assert.equal(s.player.z,g.product.estate.homestead.porch.z+g.product.light.site.offset);
+    // Leave the gate, take the windfall and reach the heart by the road.
+    for(let tick=0;tick<120 && s.player.z<-1.4;tick++)g.step(1/30,{z:1});
+    assert(s.picked>=1 && s.player.z>=-1.4);
+  }
   assert.equal(s.voyage.site, target(v));
   if (stats.won === 18) assert(s.voyage.year >= 2);
   buy("axe");

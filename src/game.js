@@ -61,7 +61,7 @@ export async function createOrchardGame({
   verify = false,
   fx = true,
   studio = null,
-  firstLight = !!studio,
+  firstLight = false,
 } = {}) {
   let bufferedAttack = false,
     bufferedPick = false;
@@ -298,7 +298,7 @@ export async function createOrchardGame({
     assist: true,
     volume: 0.65,
     music: true,
-    reduced: false,
+    reduced: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false,
     intro: true,
     quality: "high",
     contrast: false,
@@ -582,9 +582,9 @@ export async function createOrchardGame({
         ),
         "active-session",
       );
-      if(firstLight && !retry) {
+      if(firstLight && field.homestead) {
         const mark=placeKeeper(state(),field,light);
-        if(mark && settings.intro && !settings.reduced)opening=mark;
+        if(mark && !retry && settings.intro && !settings.reduced)opening=mark;
       }
       save();
       return true;

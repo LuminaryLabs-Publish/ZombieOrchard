@@ -1,0 +1,30 @@
+{
+  "id": "orchard-realism-release",
+  "version": "1",
+  "recipe": {
+    "models": 1510,
+    "desktop": 60,
+    "mobile": 30
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-realism-release",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

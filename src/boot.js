@@ -14,7 +14,7 @@ async function boot() {
   } catch {}
   const clock = { value: 0, wet: { value: 0 } },
     studio = workshop(clock);
-  const game = await createOrchardGame({ storage, studio });
+  const game = await createOrchardGame({ storage, studio, firstLight:true });
   const canvas = document.getElementById("world"),
     world = createWorld(canvas, game, studio, clock);
   const audio = mixer(game),

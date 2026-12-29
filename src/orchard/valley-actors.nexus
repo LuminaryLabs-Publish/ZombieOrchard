@@ -1,0 +1,33 @@
+{
+  "id": "orchard-valley-actors",
+  "version": "1",
+  "recipe": {
+    "keeper": 1,
+    "hand": 0.97,
+    "runner": 1.23,
+    "walker": 0.92,
+    "king": 1.1,
+    "brute": 1.13
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-valley-actors",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

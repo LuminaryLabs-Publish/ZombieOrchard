@@ -1,0 +1,51 @@
+{
+  "id": "orchard-valley-surfaces",
+  "version": "1",
+  "recipe": {
+    "timber": [
+      "barn",
+      "crate",
+      "barricade",
+      "fence",
+      "shed",
+      "turret",
+      "lantern",
+      "heart",
+      "ford"
+    ],
+    "botanic": [
+      "tree",
+      "pine",
+      "grass",
+      "pumpkin",
+      "apple"
+    ],
+    "mineral": [
+      "hill",
+      "ground",
+      "stone",
+      "bolt"
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-valley-surfaces",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

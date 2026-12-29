@@ -1,3 +1,4 @@
+import { treatment } from "./relief.js";
 import { parameters, surfaces } from "./surfaces.js";
 import { Box3, Vector3 } from "../vendor/three.js";
 import { figure } from "./figures.js";
@@ -42,7 +43,7 @@ export function measure(root) {
 // recipe under Nexus Sequence, without retaining a whole catalog in GPU memory.
 export function workshop(clock, { audit = false } = {}) {
   clock.wet ??= { value: 0 };
-  let data, keys, light;
+  let data, keys, light, finish;
   const cache = new Map(),
     edits = new Map();
   let finishes;
@@ -56,6 +57,7 @@ export function workshop(clock, { audit = false } = {}) {
         : family === "scenery"
           ? scenery(id, index, enabled?{...controls,light}:controls)
           : fieldModel(id, index, data, clock);
+    if(enabled&&finish)finish(root,id,index,family);
     root.scale.set(controls.width, controls.height, controls.width);
     if (controls.exposure !== 1) {
       // Never modify a material shared by another recipe.
@@ -113,11 +115,13 @@ export function workshop(clock, { audit = false } = {}) {
             : recipe;
         }
       }
+      if(light?.release && Object.keys(manifest).length!==light.release.models)
+        throw Error("realism-release / count changed");
       return { manifest };
     },
   };
   return {
-    configure(plan){light=plan},
+    configure(plan){light=plan;finish=plan.materials?treatment(plan,clock):null},
     operation,
     operations: [surfaces, operation],
     // Edits affect a single local preview. Never invalidate a gameplay receipt

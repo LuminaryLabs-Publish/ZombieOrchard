@@ -27,6 +27,8 @@ with sync_playwright() as pw:
    r=page.locator('[data-act="'+key+'"]').bounding_box()
    return r['x']+r['width']/2,r['y']+r['height']/2
   page.mouse.click(*button('instant'));page.evaluate('step()')
+  if page.evaluate("!!GameHost.getState().opening"):
+   page.keyboard.press("Escape");page.evaluate("step()")
   page.screenshot(path=str(out/('opening-'+str(w)+'.png')),timeout=120000)
   s="GameHost.getState()['active-session']"
   assert page.evaluate(s+".picked")==0

@@ -1,5 +1,6 @@
 import {blocking} from "../orchard/first-light.js";
-import {dawnCamera} from "./dawn.js";
+import {setGarmentWeather} from "../art/actorSurface.js";
+import {dawnCamera,chaff} from "./dawn.js";
 import {rollingShroud} from "./shroud.js";
 import {trailScene} from "./frontier.js";
 import {rise,keyOf,stage} from "../orchard/frontier.js";
@@ -129,6 +130,7 @@ export function createWorld(canvas, game, studio, clock) {
   const shroud=rollingShroud(scene,game.product.front,clock);
   const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [],doors=[],frame=dawnCamera(product.light);
+  const dustInLight=chaff(scene,product.light,softMap,product.climate.wind);
   let beat=null,warmed=null;
   function dress() {
     const batches = new Map();
@@ -439,6 +441,7 @@ export function createWorld(canvas, game, studio, clock) {
       ...s.built,
       ...s.fruit,
     ]) {
+      if(v===s.player&&beat&&!beat.visible)continue;
       tmp.position.set(v.x, height(v.x, v.z) + 0.024, v.z);
       tmp.rotation.set(-Math.PI / 2, 0, 0);
       tmp.scale.setScalar(v.tree != null ? 1.27 : v.max ? 2.1 : 1.72);
@@ -488,11 +491,20 @@ export function createWorld(canvas, game, studio, clock) {
         moved ? 1 : 0,
         1 - Math.exp(-product.strides.blendRate * dt),
       );
-      const task =
-        v === p && t < until ? action : footing(s, v) < 1 ? "wade" : "";
+      const front=game.product.front;
+      const held=v===p && !s.dive && front.progress>0;
+      const work=held?game.preview()?.id:"";
+      const task=held ? work==="harvest"?"harvest":
+          (work==="clear"||work==="wood"?"clear":"build")
+        : v===p&&t<until ? action
+        : footing(s,v)<1 ? "wade"
+        : (v===p&&front.work)||(kind==="hand"&&v.cool>0&&s.phase==="day") ? "carry" : "";
       if(v===p){
         o.visible=!beat||beat.visible;
-        if(beat)o.position.y+=beat.step;
+        if(beat){
+          o.position.y+=beat.step;
+          o.rotation.y+=.24*beat.touch;
+        }
       }
       pose(o, {
         time: t,
@@ -502,12 +514,12 @@ export function createWorld(canvas, game, studio, clock) {
         blend: walk.blend,
         ground: height,
         action: task,
-        actionT:
-          task && task !== "wade"
+        actionT: held ? front.progress :
+          task && task !== "wade" && task!=="carry"
             ? clamp(1 - (until - t) / product.strides[task], 0, 1)
             : 0,
         moving: moved || walk.blend > 0.03,
-        attack: (v.swing || 0) / 0.33,
+        attack: held ? 0 : (v.swing || 0) / 0.33,
         hurt: Math.min(1, (v.hurt || 0) * 4),
         tool: v === p ? s.tool : "branch",
         dead: 0,
@@ -805,7 +817,8 @@ export function createWorld(canvas, game, studio, clock) {
     // elapsed play time even with environmental motion switched off.
     if (below) {
       if (game.route === "active-session") t += dt;
-    } else if (!opts.reduced) t += dt;
+    } else if (open) t=open.elapsed;
+    else if (!opts.reduced) t += dt;
     else if (game.route === "active-session") t = s.frame / 30;
     clock.value = opts.reduced ? 0 : t;
     frames++;
@@ -899,6 +912,7 @@ export function createWorld(canvas, game, studio, clock) {
     const snow = weather === "frost";
     clock.wet.value = rain ? 0.95 : snow ? 0.65 : 0.22 + n * 0.22;
     setFarmAtmosphere(clock.value, clock.wet.value);
+    setGarmentWeather(clock.wet.value);
     atmosphere(estate, p, n, rain, snow, opts, signal.grain, isTitle);
     shower.visible = (rain || snow) && !opts.reduced;
     // Preserve world-locked precipitation and windfall out to each trail.
@@ -1020,6 +1034,7 @@ export function createWorld(canvas, game, studio, clock) {
       sun.position.fromArray(product.sun.position).multiplyScalar(1.78).add(sun.target.position);
       dust.position.set(p.x,0,p.z);shower.position.set(p.x,0,p.z);
     }
+    dustInLight(open,beat);
     for(const {leaf,sign} of doors)leaf.rotation.y=sign*(beat?.leaf??0);
     if(beat){
       const light=product.light.yard, f=1-beat.rest;

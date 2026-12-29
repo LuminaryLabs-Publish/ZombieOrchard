@@ -182,6 +182,7 @@ export function createUI(game, world, mix) {
     lastFlags = "",
     lastWarning = "",
     lastContext = "";
+  const inhibited=new Set();
   let prev = "",
     underground = false,
     mode = "standard",
@@ -1058,7 +1059,10 @@ export function createUI(game, world, mix) {
     KeyN: "dusk",
   };
   window.addEventListener("keydown", (e) => {
+    if(inhibited.has(e.code)&&e.repeat){e.preventDefault();return}
+    inhibited.delete(e.code);
     if(game.opening){
+      inhibited.add(e.code);
       if(["Escape","Space","Enter"].includes(e.code)){
         e.preventDefault();
         if(!e.repeat)dispatch("skip");
@@ -1121,7 +1125,7 @@ export function createUI(game, world, mix) {
     if (binds[e.code] && !e.repeat) dispatch(binds[e.code]);
     else keys.add(e.code);
   });
-  window.addEventListener("keyup", (e) => keys.delete(e.code));
+  window.addEventListener("keyup", (e) => {keys.delete(e.code);inhibited.delete(e.code)});
   function pause() {
     clear();
     if (game.route === "active-session") {
