@@ -1,0 +1,43 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-release-checks",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.quality",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "mine",
+    "book"
+  ],
+  "recipe": {
+    "sites": 18,
+    "views": 7,
+    "profiles": [
+      30,
+      60,
+      90
+    ],
+    "postTolerance": 0.05,
+    "maxChips": 6,
+    "desktop": 60,
+    "mobile": 30
+  }
+}

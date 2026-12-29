@@ -1,0 +1,38 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-keeper-light",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.light",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "land"
+  ],
+  "recipe": {
+    "seconds": 0.76,
+    "carried": 0.34,
+    "dayThrough": 0.27,
+    "nightThrough": 0.018,
+    "range": 9.4,
+    "feet": 1.8,
+    "heart": 1.25
+  }
+}

@@ -113,7 +113,7 @@ function garment(hit,plan) {
         diffuseColor.rgb*=1.-.26*damp;
         float clothWeave=1.-.52*wear + .25*(ticket.g-.5);
         diffuseColor.rgb *= mix(1.,clothWeave,.32+.68*fold);
-        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.063,.038,.02),mud*(.18+.48*wash));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.063,.038,.02),mud*(.14+.37*wash+.31*garmentWet));
         diffuseColor.rgb += vec3(.024,.021,.016)*smoothstep(.71,.89,ticket.b)*smoothstep(.4,.7,grain);
         diffuseColor.rgb *= (1.0 + (fibre-.755)*mix(.2,.88,smoothstep(.6,.88,seamFinish.x)));
         // Orange oxidation settles in recesses, and backlit skin stays warm.

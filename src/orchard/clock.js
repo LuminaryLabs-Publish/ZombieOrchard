@@ -43,7 +43,7 @@ export const clockOperations = [
 export const isMountainItem = id => id === "clock" || Object.hasOwn(improvements, id);
 export function mountainOffer(id, watch) {
   return id === "clock"
-    ? ["Mountain Clock", "Keep it on this plot. Enter at the north porch once each day. Daylight stops underground.", {money: watch.clock.price}]
+    ? ["Mountain Clock", "Keep it on this plot. One daylight trip from a mine. Use the porch until you discover one. Daylight stops underground.", {money: watch.clock.price}]
     : watch.forge[id];
 }
 export function mountainStock(s) {

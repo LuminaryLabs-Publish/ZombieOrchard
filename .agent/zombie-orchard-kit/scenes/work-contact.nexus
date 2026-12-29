@@ -1,0 +1,85 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-work-contact",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.work",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "land"
+  ],
+  "recipe": {
+    "harvest": [
+      "fruit",
+      6,
+      0.82,
+      0.31
+    ],
+    "clear": [
+      "wax",
+      6,
+      0.36,
+      0.43
+    ],
+    "plant": [
+      "moss",
+      4,
+      0.12,
+      0.3
+    ],
+    "sapling": [
+      "moss",
+      4,
+      0.12,
+      0.3
+    ],
+    "wood": [
+      "wax",
+      5,
+      0.42,
+      0.38
+    ],
+    "repair": [
+      "timber",
+      4,
+      0.91,
+      0.46
+    ],
+    "gate": [
+      "wax",
+      5,
+      0.89,
+      0.38
+    ],
+    "rail": [
+      "wax",
+      5,
+      0.89,
+      0.38
+    ],
+    "build": [
+      "iron",
+      4,
+      0.54,
+      0.36
+    ]
+  }
+}

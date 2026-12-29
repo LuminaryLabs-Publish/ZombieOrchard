@@ -231,7 +231,7 @@ function estateMap(estate, s, atlas) {
     </g></svg>`;
 }
 
-export function localMap(game, s, valley, btn) {
+export function localMap(game, s, valley, btn, frontier="") {
   const map = game.product.ledger.atlas,
     house = game.product.estate.homestead,
     task = opportunity(s),
@@ -243,9 +243,11 @@ export function localMap(game, s, valley, btn) {
     .join(gates.length > 2 ? ", " : " & ");
   const nav =
     '<div class="map-tabs">' +
-    btn("fold-farm", "Orchard", "", "", 'aria-pressed="' + !valley + '"') +
+    btn("fold-farm", "Orchard", "", "", 'aria-pressed="' + (!valley&&!frontier) + '"') +
+    (s.range?btn("fold-range","Trails","","",'aria-pressed="'+!!frontier+'"'):"") +
     btn("fold-valley", "Valley", "", "", 'aria-pressed="' + valley + '"') +
     "</div>";
+  if (frontier)return nav+frontier;
   if (valley)
     return (
       nav +

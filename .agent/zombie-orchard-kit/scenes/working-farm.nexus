@@ -1,0 +1,51 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-working-farm",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.life",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "work",
+    "habitat"
+  ],
+  "recipe": {
+    "basket": 6,
+    "stock": 9,
+    "fordBoards": 7,
+    "tools": [
+      "hammer",
+      "saw",
+      "graft",
+      "cross",
+      "scales",
+      "bow"
+    ],
+    "marks": [
+      "Applewood",
+      "High water",
+      "Bramble",
+      "Press",
+      "Frost",
+      "Slate"
+    ]
+  }
+}

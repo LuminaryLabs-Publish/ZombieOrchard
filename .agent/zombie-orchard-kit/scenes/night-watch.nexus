@@ -1,0 +1,38 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-night-watch",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.watch",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "light",
+    "life"
+  ],
+  "recipe": {
+    "warning": 8,
+    "teeth": 3,
+    "exposed": "#fc6436",
+    "sealed": "#92dfb8",
+    "last": "#ffd178",
+    "pulse": 2.7
+  }
+}

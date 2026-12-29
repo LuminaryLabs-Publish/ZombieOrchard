@@ -1,0 +1,42 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-orchard-families",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.craft",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [],
+  "recipe": {
+    "timber": "#885134",
+    "iron": "#403c38",
+    "heart": "#ffc246",
+    "fruit": "#d64026",
+    "wax": "#e5bc72",
+    "paper": "#ead5a3",
+    "ink": "#362619",
+    "stone": "#756752",
+    "moss": "#728143",
+    "wetTimber": "#574234",
+    "roughWood": 0.82,
+    "roughIron": 0.45,
+    "railHalf": 0.69
+  }
+}

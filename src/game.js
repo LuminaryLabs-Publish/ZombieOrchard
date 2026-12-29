@@ -637,6 +637,12 @@ export async function createOrchardGame({
       return true;
     }
     if (route !== "active-session") return false;
+    if(action==="lantern"&&s.generator===4&&!s.dive&&!s.ended){
+      s.lantern=!s.lantern;
+      s.note=1.6;s.message=s.lantern?"Lantern lit · Fog rolls back faster":"Lantern stowed";
+      save();
+      return true;
+    }
     if (["descend","extract","deeper"].includes(action)) {
       if (!currentPlot() || !useClock(s,action,ctx)) return false;
       history = null;

@@ -1,0 +1,37 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-mountain-passage",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.mine",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "craft",
+    "watch"
+  ],
+  "recipe": {
+    "teeth": 12,
+    "spacing": 0.5,
+    "ties": 6,
+    "approach": 3,
+    "scale": 0.48
+  }
+}

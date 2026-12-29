@@ -13,6 +13,8 @@
     "build": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html && cp -R src dist/src",
     "check:domains": "node tools/domain-check.mjs --dist",
     "vendor": "node tools/vendor.mjs",
-    "check:light": "node tests/first-light.mjs && node tests/light-library.mjs && node tests/first-light-starts.mjs 50000 && node tests/presentation.mjs && node tests/articulation.mjs"
+    "check:light": "node tests/first-light.mjs && node tests/light-library.mjs && node tests/first-light-starts.mjs 50000 && node tests/presentation.mjs && node tests/articulation.mjs",
+    "kit": "node .agent/zombie-orchard-kit/app.mjs",
+    "prebuild": "npm run kit -- verify"
   }
 }

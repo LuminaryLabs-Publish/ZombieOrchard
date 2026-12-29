@@ -1,0 +1,43 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-place-anchors",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.land",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "habitat"
+  ],
+  "recipe": {
+    "span": 36,
+    "post": 2,
+    "road": 1.65,
+    "clearance": 2.6,
+    "blend": 4,
+    "spur": 4.5,
+    "postHeight": 1.55,
+    "beam": [
+      0.37,
+      0.89
+    ],
+    "revision": 2
+  }
+}

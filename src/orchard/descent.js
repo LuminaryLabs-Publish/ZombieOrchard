@@ -1,3 +1,4 @@
+import {keyOf,survey} from "./frontier.js";
 import {passage} from "./homestead.js";
 import { buildFloor } from "./depths.js";
 import { requestFor } from "./clock.js";
@@ -81,12 +82,35 @@ function home(s, success, ctx) {
   ctx.emit(success ? "gold" : "hurt",s.player);
 }
 
+// The porch is a fallback only until a physical mine is discovered.
+export function clockTarget(s) {
+  const here=passage(s);
+  if(here)return {...here.door,name:here.title,inside:true};
+  let best=null,min=Infinity;
+  for(const [id,c] of Object.entries(s.range?.cells??{})){
+    if(!c.found)continue;
+    const [i,j]=id.split(",").map(Number);
+    const q=survey(keyOf(s),i,j,s.landVersion??1);
+    if(!q.door)continue;
+    const meters=dist(s.player,q.door);
+    if(meters<min){min=meters;best={...q.door,name:q.title}}
+  }
+  return best??{...s.heart,name:"North porch",fallback:true};
+}
+export function clockHint(s){
+  const q=clockTarget(s),dx=q.x-s.player.x,dz=q.z-s.player.z;
+  const dir=["→","↘","↓","↙","←","↖","↑","↗"][(Math.round(Math.atan2(dz,dx)*4/Math.PI)+8)%8];
+  return q.inside?"Enter "+q.name:q.name+" "+dir+" "+Math.ceil(dist(s.player,q))+" m";
+}
 export function canUseClock(s, action, watch) {
   const d = s.dive, clock = watch.clock;
   if (!s.clock || !s.endless || s.practice || s.phase !== "day" || s.ended ||
       s.day < clock.opens || s.left <= 0 || s.pests.length) return false;
-  if (action === "descend")
-    return !d && s.clockDay !== s.day && (!!passage(s)||(!Object.values(s.range?.cells??{}).some(c=>c.found)&&dist(s.player,s.heart)<=clock.radius));
+  if (action === "descend"){
+    if(d||s.clockDay===s.day)return false;
+    const target=clockTarget(s);
+    return !!(target.inside||target.fallback&&dist(s.player,target)<=clock.radius);
+  }
   if (!d || !d.cleared.includes(d.room)) return false;
   if (action === "extract") return d.room !== 0 || d.ticks >= 10;
   return action === "deeper" && d.room === d.floor.boss;

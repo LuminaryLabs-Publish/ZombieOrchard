@@ -14,6 +14,8 @@ import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
 import { framePlay, focusOn, travelCamera, resolutionBudget } from "./camera.js";
+import {pack,district} from "../orchard/cohesion.js";
+import {explored} from "../orchard/shroud.js";
 import * as T from "../vendor/three.js";
 import { pose } from "../art/figures.js";
 
@@ -102,6 +104,14 @@ export function createWorld(canvas, game, studio, clock) {
     torch = new T.PointLight(0xffba6b, 0, 7, 1.45);
   beacon.position.set(0, 2, 0);
   scene.add(beacon, torch);
+  const lamp=new T.Group();
+  for(const [r,y,h,lit] of [[.089,0,.18,true],[.111,-.109,.035],[.117,.11,.043],[.058,.153,.047]]){
+    const piece=new T.Mesh(new T.CylinderGeometry(r*.85,r,h,8),new T.MeshStandardMaterial({
+      color:lit?"#fff2ac":pack.craft.wax,metalness:lit?.05:.65,roughness:.37,
+      emissive:lit?"#ff9a32":"#000000",emissiveIntensity:1.9
+    }));
+    piece.position.y=y;lamp.add(piece);
+  }
   const actors = new Map(),
     rings = [],
     glows = [],
@@ -262,6 +272,7 @@ export function createWorld(canvas, game, studio, clock) {
   hound.rotation.y = 0.26;
   const actorLayer = new T.Group();
   scene.add(actorLayer);
+  actorLayer.add(lamp);
   const marks = new T.Group();
   actorLayer.add(marks);
   const shadows = new T.InstancedMesh(
@@ -548,6 +559,11 @@ export function createWorld(canvas, game, studio, clock) {
       return o;
     }
     body("keeper", "keeper", p, s.hero ?? 0);
+    lamp.visible=!!s.lantern&&!s.dive&&!beat;
+    if(lamp.visible){
+      lamp.position.set(p.x+.38*Math.cos(p.yaw),height(p.x,p.z)+.86,p.z-.38*Math.sin(p.yaw));
+      lamp.rotation.z=opts.reduced?0:Math.sin(t*(p.moving?9:3))*(p.moving?.22:.04);
+    }
     const task = s.dive ? null : opportunity(s);
     eventLight.intensity = 0;
     if (estate.homestead && !s.dive) {
@@ -570,7 +586,10 @@ export function createWorld(canvas, game, studio, clock) {
     if (bridgeSite && (s.bridge || task?.kind === "ford")) {
       const water = get("stream", "ford", bridgeSite, estate.seed % 10);
       water.rotation.y = bridgeSite.z !== 0 ? Math.PI * 0.5 : 0;
-      water.getObjectByName("deck.surface").visible = !!s.bridge;
+      const planks=water.getObjectByName("deck.surface");
+      planks.visible=!!s.bridge;
+      if(planks.userData.sill===undefined)planks.userData.sill=planks.position.y;
+      planks.position.y=planks.userData.sill+.135*district(s.voyage?.site).wet;
     }
     if (task && !task.done) {
       const id = task.kind,
@@ -668,6 +687,7 @@ export function createWorld(canvas, game, studio, clock) {
     for (const v of s.hands)
       body("h" + v.id, "hand", v, (estate.seed + v.id) % 80);
     for (const v of s.pests) {
+      if(!explored(s,v.x,v.z))continue;
       body(
         "e" + v.id,
         v.kind,
@@ -880,6 +900,7 @@ export function createWorld(canvas, game, studio, clock) {
       if (!vault) {
         vault = cavern(softMap);
         vault.scene.add(actorLayer);
+  actorLayer.add(lamp);
       }
       const reset = transition || changedRoute || resized;
       const entered = vault.draw(s, dt, opts, w, h, reset, signal.zoom, t);
@@ -898,6 +919,7 @@ export function createWorld(canvas, game, studio, clock) {
     }
     if (vault) {
       scene.add(actorLayer);
+  actorLayer.add(lamp);
       vault.dispose();
       vault = null;
       for (const f of fallen) remove(f.model);
@@ -918,7 +940,7 @@ export function createWorld(canvas, game, studio, clock) {
     const rain =
       weather === "ford" || (!isTitle && estate.biome === "river" && s.day > 1);
     const snow = weather === "frost";
-    clock.wet.value = rain ? 0.95 : snow ? 0.65 : 0.22 + n * 0.22;
+    clock.wet.value = rain ? 0.95 : snow ? 0.65 : Math.max(district(s.voyage?.site).wet*.74,.18+n*.22);
     setFarmAtmosphere(clock.value, clock.wet.value);
     setGarmentWeather(clock.wet.value);
     shower.visible = (rain || snow) && !opts.reduced;
@@ -978,6 +1000,7 @@ export function createWorld(canvas, game, studio, clock) {
     halo.material.color.set(s.ward > 0 ? 0x78f9de : lampColor);
     torch.color.set(0xffba6b);torch.distance=7;
     torch.intensity = isTitle ? 6 : (11 - 2.5 * atDoor) * n;
+    if(!isTitle&&s.lantern&&!beat){torch.distance=pack.light.range;torch.intensity+=4.7;}
     torch.position.set(p.x, 2.35 + 0.66 * atDoor, p.z + 0.5 + 1.04 * atDoor);
     halo.scale.setScalar(3.5 + Math.sin(t * 3) * 0.21);
     dust.position.set(
@@ -1035,7 +1058,7 @@ export function createWorld(canvas, game, studio, clock) {
       );
       cam.lookAt(focus);
     }
-    shroud(run,!isTitle,isTitle?0:height(p.x,p.z),beat?.fog??1);
+    shroud(run,!isTitle,isTitle?0:height(p.x,p.z),beat?.fog??1,dt,opts.reduced,transition);
     if(!isTitle&&estate.homestead){
       sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
       sun.position.fromArray(product.sun.position).multiplyScalar(1.78).add(sun.target.position);

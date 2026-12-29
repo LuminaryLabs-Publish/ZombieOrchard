@@ -1,3 +1,5 @@
+import {pack,district} from "../orchard/cohesion.js";
+import {joinery} from "../orchard/joinery.js";
 import * as T from "../vendor/three.js";
 import {cell,rise,keyOf,normals} from "../orchard/frontier.js";
 import {soilMaterial} from "../art/landscape.js";
@@ -61,7 +63,10 @@ export function trailScene(scene,game,model,clock){
  const release=game.product.light.release;
  const queue=terrainQueue(()=>new Worker(new URL("./terrain-worker.js",import.meta.url),{type:"module"}));
  const kit=game.product.front,tiles=new Map(),tmp=new T.Object3D(),box=new T.BoxGeometry(),log=new T.CylinderGeometry(.78,1,1,9),rock=new T.DodecahedronGeometry(1,0);
- const mat=new T.MeshStandardMaterial({roughness:.92}),ghost=new T.MeshBasicMaterial({color:0x78ffed,depthWrite:false,transparent:true,opacity:.48});
+ const mat=new T.MeshStandardMaterial({roughness:pack.craft.roughWood}),
+ iron=new T.MeshStandardMaterial({roughness:pack.craft.roughIron,metalness:.64}),
+ stone=new T.MeshStandardMaterial({roughness:.98}),
+ steel=box.clone(),ghost=new T.MeshBasicMaterial({color:0x78ffed,depthWrite:false,transparent:true,opacity:.48});
  const group=new T.Group();scene.add(group);
  const batch=(parent,geo,material,instances,cast=true)=>{
    const mesh=new T.InstancedMesh(geo,material,instances.length);
@@ -74,7 +79,7 @@ export function trailScene(scene,game,model,clock){
  }
  function build(p,s,base){
    const group=new T.Group(),c=s.range?.cells[p.key],shapes=new Map();
-   const h=(x,z)=>rise(p.seed,x,z),rng=random(p.salt),wood=0x805030;
+   const h=(x,z)=>rise(p.seed,x,z),rng=random(p.salt),site=district(s.voyage?.site),wood=p.spring?pack.craft.wetTimber:site.wood;
    group.userData.instances=[];
    const land=base || terrain(p,clock,queue.take(p));
    group.add(land);
@@ -89,7 +94,7 @@ export function trailScene(scene,game,model,clock){
    for(const kind of ["pine","tree"]){
      const points=all.filter(t=>t.kind===kind);
      if(!points.length)continue;
-     const tree=model(kind,p.salt%3);tree.updateMatrixWorld(true);
+     const tree=model(kind,(p.salt+17*(s.voyage?.site??0)+(p.spring?7:0))%pack.counts[kind]);tree.updateMatrixWorld(true);
      const matrices=points.map(t=>place(t.x,h(t.x,t.z)-.1,t.z,t.scale,t.scale,t.scale,rng()*6.28));
      tree.traverse(o=>{
        if(o.isMesh)batch(group,o.geometry,o.material,matrices.map(m=>[m.clone().multiply(o.matrixWorld)]))
@@ -99,8 +104,8 @@ export function trailScene(scene,game,model,clock){
      const x=p.x+rng()*35-17.5,z=p.z+rng()*35-17.5;
      if(Math.min(Math.abs(x-p.x),Math.abs(z-p.z))<2)continue;
      const scale=rng()*.26+.07;
-     if(i%6===0)shape(rock,0x847765,x,.01,z,scale*1.7,scale,scale,rng()*4);
-     else for(let j=-1;j<=1;j++)block(j?0x63712c:0x9b942f,x+j*.09,scale*.4,z,.047,scale,.045,rng()*4,j*.53)
+     if(i%6===0)shape(rock,site.stone,x,.01,z,scale*1.7,scale,scale,rng()*4);
+     else for(let j=-1;j<=1;j++)block(j?site.leaf:0x9b942f,x+j*.09,scale*.4,z,.047,scale,.045,rng()*4,j*.53)
    }
    for(const t of p.brush){
     if(c?.cut&(1<<t.id))continue;
@@ -113,7 +118,7 @@ export function trailScene(scene,game,model,clock){
      const {x,z}=p.door,y=h(x,z);
      for(let i=0;i<26;i++){
        const a=i*2.4,r=1.5+rng()*2,b=x+Math.sin(a)*r,d=z-1.6+Math.cos(a)*1.25;
-       shape(rock,[0x71614b,0x493e35,0x88765b][i%3],b,y-h(b,d)+.65,d,1.28,1.6+rng()*1.35,1.1,a,.2)
+       shape(rock,[site.stone,site.wet>.48?pack.craft.moss:0x493e35,site.stone,0x88765b][i%4],b,y-h(b,d)+.65,d,1.28,1.6+rng()*1.35,1.1,a,.2)
      }
      block(0x100d0b,x,1.21,z,2.65,2.9,.4);
      for(const k of [-1,1]){
@@ -121,10 +126,10 @@ export function trailScene(scene,game,model,clock){
        block(0x31261e,x+k*1.23,2.38,z+.32,.24,1.7,.32,0,-k*.69);
        block(0xffba4e,x+1.29*k,1.85,z+.54,.25,.45,.24);
        block(0x251a14,x+1.29*k,2.12,z+.54,.34,.12,.29);
-       block(0x3a3530,x+.69*k,.09,z+1.4,.11,.14,2.9);
+       shape(steel,pack.craft.iron,x+pack.mine.railHalf*k,.09,z+1.4,.11,.14,2.9);
      }
      block(wood,x,2.87,z+.3,3.65,.46,.45);
-     for(let j=0;j<6;j++)block(0x65452d,x,.035,z+j*.5,2.07,.1,.26);
+     for(let j=0;j<pack.mine.ties;j++)block(wood,x,.035,z+j*pack.mine.spacing,2.07,.1,.26);
      for(let j=0;j<12;j++)block(0xd5b777,x+.48*Math.cos(j*.524),2.9+.48*Math.sin(j*.524),z+.59,.12,.11,.08);
      block(0xf6da88,x,2.96,z+.64,.08,.58,.08,0,.35);
      const light=new T.PointLight(0xff952f,13,6);light.position.set(x,y+2,z+1.3);group.add(light)
@@ -141,17 +146,13 @@ export function trailScene(scene,game,model,clock){
      if(!item)continue;
      const [dx,dz]=normals[e.i];
      if((dx<0||dz<0)&&(p.i+dx!==0||p.j+dz!==0))continue;
-     for(let i=-18;i<=18;i+=2){
-       let x=e.x+i*dz,z=e.z+i*dx;
-       if(item==="gate"&&i===0)continue;
-       block(wood,x,.48,z,.22,1.55,.22);
-       if(i===18||item==="gate"&&i===-2)continue;
-       const dh=h(x+2*dz,z+2*dx)-h(x,z);
-       for(const level of [.42,.94])block(0xa37148,x+dz,level,z+dx,Math.hypot(2,dh)+.06,.14,.14,dx?-dx*Math.PI/2:dz<0?Math.PI:0,Math.atan2(dh,2))
+     for(const {material,args} of joinery(p.seed,e,item)){
+       const geo=material==="wood"?box:steel;
+       if(!shapes.has(geo))shapes.set(geo,[]);
+       shapes.get(geo).push([place(...args),material==="wood"?wood:pack.craft[material]]);
      }
-     if(item==="gate")for(let k of [-2,2])block(0xffc66d,e.x+dz*k,1.44,e.z+dx*k,.28,.41,.28)
    }
-   for(const [geo,items] of shapes)batch(group,geo,mat,items);
+   for(const [geo,items] of shapes)batch(group,geo,geo===steel?iron:geo===rock?stone:mat,items);
    return group
  }
  let warmed,preview,tag="",last;
@@ -211,30 +212,26 @@ export function trailScene(scene,game,model,clock){
    for(const [id,o] of tiles)if(!active.has(id)){drop(o);tiles.delete(id)}
    const action=game.preview();
    const key=kit.work?.id||"";
-   if(key!==tag){
+   const label=key+(action?.side?.id??"");
+   if(label!==tag){
      if(preview)drop(preview);
-     preview=null;tag=key;
+     preview=null;tag=label;
      if(key){
        if(action?.side){
-         preview=new T.Group();
-         function piece(x,y,w,h){
-           const m=new T.Mesh(box,ghost);m.position.set(x,y,0);m.scale.set(w,h,.16);preview.add(m)
-         }
-         for(let i=-18;i<=18;i+=2){
-           if(!i&&key==="gate")continue;
-           piece(i,0,.18,1.6);
-           if(i<18&&(i!==-2||key!=="gate"))for(const y of [-.28,.24])piece(i+1,y,2,.12)
-         }
+         const cuts=joinery(seed,action.side,key);
+         preview=new T.InstancedMesh(box,ghost,cuts.length);
+         cuts.forEach(({args},i)=>preview.setMatrixAt(i,place(...args)));
        }else preview=model(key==="sapling"?"tree":key,0);
        preview.traverse(o=>{if(o.isMesh)o.material=ghost});group.add(preview)
      }
    }
    if(preview&&action){
      const {x,z,side,yaw}=action;
-     preview.position.set(x,side?.62:0,z);
-     preview.position.y+=Math.max(Math.abs(x),Math.abs(z))>18?rise(keyOf(s),x,z):0;
-     preview.rotation.y=yaw;
-     if(side)preview.position.y+=.14;
+     if(!side){
+       preview.position.set(x,rise(seed,x,z),z);
+       preview.rotation.y=yaw;
+       preview.scale.setScalar((key==="sapling"?.78:1)*(action.reason?1+.018*Math.sin(clock.value*8):1));
+     }
      ghost.color.set(action.reason?0xf35334:0x68ffe7);ghost.opacity=.37+.39*kit.progress
    }
  }

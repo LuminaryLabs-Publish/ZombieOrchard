@@ -1,3 +1,5 @@
+import {pack} from "../orchard/cohesion.js";
+import {bindBook} from "./binding.js";
 import {explored} from "../orchard/shroud.js";
 import {routeBack,rangeMap,pocket} from "./range-map.js";
 import {plans,prices,record,complete} from "../orchard/homestead.js";
@@ -8,7 +10,7 @@ import { basketLabel, localMap, miniMap } from "./cartography.js";
 import { depthMap, pocketDepth } from "./dive-map.js";
 import { canBuyWard } from "../orchard/watch.js";
 import { improvements } from "../orchard/clock.js";
-import { canUseClock } from "../orchard/descent.js";
+import { canUseClock,clockHint } from "../orchard/descent.js";
 import { isOutside } from "../orchard/gates.js";
 import { departureNotes, journal } from "./journal.js";
 import {
@@ -28,6 +30,7 @@ import {
   clamp,
 } from "../orchard/rules.js";
 const paths = {
+  lantern: "M8 8V6Q12 -1 16 6V8M5 9H19L17 20H7L5 9M4 21H20M12 12V16",
   clock: "M9 2H15M12 2V5M20 13.5A8 8 0 1 1 4 13.5A8 8 0 1 1 20 13.5M12 9V14L15 16M18 7L20 5",
   stairs: "M2 5H7V10H12V15H17V20H22M15 4L21 10M21 4V10H15",
   ore: "M3 10L9 3L18 6L21 16L13 21L5 18ZM9 3L13 11L5 18M13 11L18 6M13 11L13 21",
@@ -131,7 +134,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
   }
   if (s.wardRest && secs > 25) return "Ward faded · Guard the farmhouse tonight";
   if (s.endless && secs > 15) {
-    if (s.clock && s.clockDay !== s.day) return "Clock ready · North porch";
+    if (s.clock && s.clockDay !== s.day) return "Clock · "+clockHint(s);
     if (!s.clock && s.money >= watch.clock.price) return "Market · Mountain Clock available";
   }
   if (s.day===1 && !s.picked && !s.practice)return "";
@@ -175,7 +178,7 @@ export function createUI(game, world, mix) {
     pages = roster.pages,
     maps = pursuer(root, roster);
   paper(root, roster.sheet);
-  let folded = false,
+  let folded = false, trails=false,more=false,
     priorStock = "",
     stockUntil = 0,
     mapFrame = -1,
@@ -224,27 +227,20 @@ export function createUI(game, world, mix) {
         '</header><article class="page" tabindex="0" aria-label="Underground map">' +
         depthMap(s) + "</article>" + margin + "</section>";
     const leaf = (body) => {
-      const menu = pages
-        .map(({ route, title, icon, key }) =>
-          btn(
-            route,
-            "<span>" + title + "</span><kbd>" + key + "</kbd>",
-            icon,
-            r === route ? "selected" : "",
-            'title="' +
-              title +
-              " (" +
-              key +
-              ')" aria-label="' +
-              title +
-              '" aria-keyshortcuts="' +
-              key +
-              '" aria-pressed="' +
-              (r === route) +
-              '"',
-          ),
-        )
-        .join("");
+      const leaves=pack.book.leaves;
+      const current=leaves.find(a=>a.includes(r));
+      const menu=leaves.map(([name,route,...rest])=>{
+        const {icon,key}=pages.find(p=>p.route===route);
+        return btn(route,"<span>"+name+"</span><kbd>"+key+"</kbd>",icon,
+          current[1]===route?"selected":"",'aria-label="'+name+'" aria-keyshortcuts="'+key+
+          '" aria-pressed="'+current.includes(route)+'"');
+      }).join("");
+      const sub=current.length>2?'<nav class="ribbon" aria-label="'+current[0]+'">'+
+        current.slice(1).map(route=>{
+          const p=pages.find(p=>p.route===route);
+          return btn(route,route==="inventory"?"Gear":route==="construction"?"Build":p.title,"",
+            route===r?"selected":"plain",'aria-pressed="'+(route===r)+'"');
+        }).join("")+"</nav>":"";
       return (
         '<section class="panel book"><header><h2>Orchard ledger</h2>' +
         btn("back", "Close", "close", "plain") +
@@ -252,14 +248,14 @@ export function createUI(game, world, mix) {
         menu +
         '</nav><article class="page" tabindex="0" aria-label="' +
         pages.find((p) => p.route === r).title +
-        '">' +
+        '">' + sub +
         body +
         "</article>" +
         margin +
         "</section>"
       );
     };
-    if (r === "ledger") return leaf((s.range&&!folded?rangeMap(game,s):"")+localMap(game, s, folded, btn));
+    if (r === "ledger") return leaf(localMap(game,s,folded,btn,trails&&s.range?rangeMap(game,s):""));
 
     if (r === "entry") {
       let saved = game.latest;
@@ -450,7 +446,7 @@ export function createUI(game, world, mix) {
         '<h3 class="section-title">Field guide</h3>' +
           (s.endless ? '<p>' + icon("clock") +
             " <b>Mountain Clock</b> Buy it once for " + game.product.watch.clock.price +
-            " coins in the Market. Stand by the north door by day and press F to enter. Time above stops. Your ward stays on the farm.</p><p>" +
+            " coins in the Market. Use the Clock by daylight at a discovered mine. Until then, the porch opens the way. Time above stops. Your ward stays on the farm.</p><p>" +
             icon("stairs") +
             " <b>Below the orchard</b> Fight to open doors. L shows the paths. Clear a room and extract with X to bank your finds, or defeat the king and take the stairs down with F. If you fall, you lose everything from this trip.</p><p>" +
             icon("ore") +
@@ -460,7 +456,7 @@ export function createUI(game, world, mix) {
           " <b>Find your way</b> Press L for the map. Open a tab to pause. Escape closes the ledger.</p>" +
           "<p>" +
           icon("apple") +
-          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Shift sprints. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
+          " <b>Harvest</b> Walk with WASD, arrows or the touch stick. Fog lifts as you walk. Explored ground stays visible. Light the lantern to part fog faster. Sprint with Shift or the run control. Gather fruit nearby or hold E. Gold pays more. Picking raises pressure and invites larger waves.</p><p>" +
           icon("build") +
           " <b>Prepare</b> Trade five apples for coins. Build at your feet in a clear spot. Pickers harvest by day and shoot at night. A shed gives extra healing and coins at dawn.</p><p>" +
           icon("heart") +
@@ -483,7 +479,7 @@ export function createUI(game, world, mix) {
     if (groups[r]) {
       const intro = {
         construction:
-          (s.generator===4?"Select, walk, R to rotate, hold F to build. Claim land by clearing three stumps and fencing all sides with a gate. ":"Place at your feet. ") +
+          (s.generator===4?"Pick a plan and walk to position it. Rotate, then hold to build. ":"Place at your feet. ") +
           s.built.length +
           " built · 10 per plot.",
         exchange: s.wardRest
@@ -501,7 +497,13 @@ export function createUI(game, world, mix) {
       }[r];
       const stock=available(s,r);
       if(r==="construction"&&s.generator===4)stock.unshift("fence","gate","sapling");
-      const shop = stock
+      const priority=r==="construction"&&at(s.player)!=="0,0"?
+        [...(s.range?.cells[at(s.player)]?.owned?["sapling","turret","barricade"]:["gate","fence","turret"])]:
+        r==="construction"?["turret","barricade","shed",...(s.heart.hp<100?["repair"]:[])]:
+        ["sell","ward","clock","axe","heal","hire"];
+      stock.sort((a,b)=>Number(priority.includes(b))-Number(priority.includes(a)));
+      const limit=Math.max(3,stock.filter(id=>priority.includes(id)).length);
+      const shop = stock.slice(0,more?stock.length:limit)
         .map((id) => {
           const [label, desc, cost] = prices[id]?[{gate:"Gate & rails",fence:"Fence run",sapling:"Apple sapling"}[id],id==="sapling"?"Fruit each dawn on claimed soil.":"One side of a wild plot.",prices[id]]:offer(id, game.product.watch),
             repair = s.endless && id === "repair",
@@ -521,7 +523,7 @@ export function createUI(game, world, mix) {
                 : id === "heal" && s.cider
                   ? "Free cider"
                   : Object.entries(cost)
-                      .map(([k, v]) => v + " " + (k === "money" ? "coins" : k === "relics" && v === 1 ? "relic" : k))
+                      .map(([k, v]) => v + " " + (k==="apples"&&v===1?"apple":k === "money" ? "coins" : k === "relics" && v === 1 ? "relic" : k))
                       .join(" · ")) +
               "</b>",
             id === "clock" ? "clock" : "",
@@ -549,7 +551,7 @@ export function createUI(game, world, mix) {
           "</div>" +
           (s.clock && (r === "exchange" || r === "inventory")
             ? '<div class="mine-stock">' + findRow(s.ore, s.relics) +
-              '<span>' + (s.clockDay === s.day || s.phase === "night" ? "Winds at dawn" : "Clock ready · North porch") +
+              '<span>' + (s.clockDay === s.day || s.phase === "night" ? "Winds at dawn" : "Clock · "+clockHint(s)) +
               "</span></div>"
             : "") +
           "<p>" +
@@ -560,7 +562,7 @@ export function createUI(game, world, mix) {
               "<br>Blade +" + s.blade + " · Porch +" + s.brace + " · Towers +" + s.rune + "</p>"
             : "") +
           gear +
-          shop +
+          shop + (stock.length>limit?btn("more",more?"Show less":"More · "+(stock.length-limit),"","plain"): "") +
           '<div class="feedback" role="status">' +
           (s.note
             ? s.message
@@ -583,6 +585,8 @@ export function createUI(game, world, mix) {
         "",
         'aria-label="' + (underground ? "Mountain" : "Orchard") + ' ledger" aria-keyshortcuts="L"',
       ) +
+      (!underground&&game.view().generator===4?btn("lantern","","lantern","square",
+        'aria-label="Carry lantern" title="Carry lantern (Q)" aria-pressed="'+!!game.view().lantern+'"'):"")+
       btn("interrupt", "", "pause", "square", 'aria-label="Pause"') +
       '</div></div><div id="prompt"></div><div id="context"></div><div id="stock" class="resources" hidden></div>' +
       (opts.miniMap
@@ -646,6 +650,7 @@ export function createUI(game, world, mix) {
       live = "";
       if (prev !== r || transition) clear();
       maps.open();
+      bindBook(root.querySelector(".book"),opts);
       if (active) {
         mapFrame = -1;
         lastFlags = lastWarning = lastContext = "";
@@ -700,6 +705,8 @@ export function createUI(game, world, mix) {
       o = !dive && opportunity(s),
       open = o && !o.done,
       near = open && Math.hypot(o.x - p.x, o.z - p.z) <= 2.6;
+    const lamp=root.querySelector('[data-act="lantern"]');
+    if(lamp&&lamp.getAttribute("aria-pressed")!==String(!!s.lantern))lamp.setAttribute("aria-pressed",String(!!s.lantern));
     const front=game.product.front,h=game.preview(),plot=s.generator===4&&!dive?front.get(s,cell(p.x),cell(p.z)):null;
     const district=plot&&!plot.home?record(s,plot):null;
     const key = [
@@ -920,16 +927,18 @@ export function createUI(game, world, mix) {
     mix.click();
     dirty = true;
     latch=false;
-    if (k === "fold") {
-      folded = arg === "valley";
+    if(k!=="more"&&k!=="trade")more=false;
+    if(k==="more"){more=!more}
+    else if (k === "fold") {
+      trails=arg==="range";folded = arg === "valley";
     } else if (
       pages.some((p) => p.route === k) &&
       pages.some((p) => p.route === game.route)
     ) {
-      if (k === "ledger" && game.route === "ledger") folded = false;
+      if(k==="ledger"){folded=false;trails=at(game.view().player)!=="0,0"}
       game.act("page", k);
     } else if (k === "ledger") {
-      folded = false;
+      folded=false;trails=at(game.view().player)!=="0,0";
       game.act("ledger");
     } else if (k === "instant") {
       plot = game.route === "outcome" && game.view().ended === "won"
@@ -1055,6 +1064,7 @@ export function createUI(game, world, mix) {
     });
   const binds = {
     ...Object.fromEntries(pages.map((p) => ["Key" + p.key, p.route])),
+    KeyQ:"lantern",
     KeyH: "heal",
     KeyP: "interrupt",
     KeyN: "dusk",

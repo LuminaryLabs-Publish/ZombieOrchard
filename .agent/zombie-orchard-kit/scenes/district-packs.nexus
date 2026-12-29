@@ -1,0 +1,61 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-district-packs",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.habitat",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "craft"
+  ],
+  "recipe": {
+    "old": [
+      "#887254",
+      "#849044",
+      0.17
+    ],
+    "river": [
+      "#647477",
+      "#547747",
+      0.74
+    ],
+    "hedge": [
+      "#71654d",
+      "#526b38",
+      0.47
+    ],
+    "mill": [
+      "#9c7358",
+      "#94923d",
+      0.29
+    ],
+    "terrace": [
+      "#8d836b",
+      "#909461",
+      0.21
+    ],
+    "quarry": [
+      "#5f6873",
+      "#757c5b",
+      0.12
+    ]
+  }
+}

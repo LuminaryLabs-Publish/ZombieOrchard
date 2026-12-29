@@ -42,6 +42,7 @@ export function explored(s,x,z){
  return !!(s.mist?.plots[i+","+j]?.[bit(z,j)]&(1<<bit(x,i)))
 }
 export function validateMist(s){
+ if(s.lantern!==undefined&&(s.generator!==4||typeof s.lantern!=="boolean"))throw Error("Invalid lamp");
  if(s.mist===undefined)return;
  const f=s.mist;
  if(s.generator!==4||f.version!==1||![f.x,f.z,f.revision].every(Number.isSafeInteger)||f.revision<0||

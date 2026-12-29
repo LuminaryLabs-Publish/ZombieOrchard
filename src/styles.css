@@ -1695,3 +1695,19 @@ meter:last-child::-webkit-meter-optimum-value {
   font-family:Georgia,serif; font-weight:600; pointer-events:auto;
 }
 .opening .skip:focus-visible,.opening .skip:hover { outline:2px solid #f6d897 }
+/* The semantic book stays flat for keyboard, touch and high contrast. */
+.book .sewn{display:flex;position:absolute;inset:5% auto 5% -7px;flex-direction:column;justify-content:space-between;pointer-events:none;width:25px;z-index:3;background:linear-gradient(90deg,#27180e22,#7b3f26 28%,#512e20 55%,#35190c 89%,transparent);border-radius:5px}
+.sewn canvas{width:36px;height:25px;filter:drop-shadow(1px 2px 1px #321900a0);transform:translateX(-4px)}
+.book .tabs button.selected{background:var(--binding,#4e6438);color:#fff5db}
+.book .ribbon{display:flex;justify-content:center;gap:5px}
+.book .ribbon button,.book .map-tabs button{min-height:44px;flex:1;padding:.25em .5em}
+.book .ribbon .selected{background:#52361d;color:#fff1cb}
+.handbook [data-act=lantern][aria-pressed=true]{color:#fff3b3;background:#764515;box-shadow:0 0 12px #ffb84299}
+@media(max-width:680px){
+ .sewn canvas{width:24px;height:17px}
+ .book .sewn{width:13px;left:-3px}
+ .book .tabs button span{display:inline;font-size:.88rem}
+ .book .tabs button{min-height:44px}
+ .book .ribbon button,.book .map-tabs button{font-size:.91rem}
+ .book .tabs button svg{width:1.05em}
+}

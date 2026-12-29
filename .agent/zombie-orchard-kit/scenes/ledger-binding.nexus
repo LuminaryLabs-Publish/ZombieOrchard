@@ -1,0 +1,55 @@
+{
+  "kind": "producer",
+  "id": "zombie-orchard-ledger-binding",
+  "version": "1",
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "outputs": {
+    "plan": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "kit.book",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "publish": {
+    "plan": "make.plan"
+  },
+  "needs": [
+    "craft",
+    "light"
+  ],
+  "recipe": {
+    "leaves": [
+      [
+        "Map",
+        "ledger"
+      ],
+      [
+        "Work",
+        "construction",
+        "roster"
+      ],
+      [
+        "Satchel",
+        "inventory",
+        "exchange",
+        "knowledge"
+      ]
+    ],
+    "ribbons": [
+      "#566844",
+      "#9c4931",
+      "#456369"
+    ],
+    "stitches": 7
+  }
+}
