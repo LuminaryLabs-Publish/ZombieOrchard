@@ -1,0 +1,54 @@
+{
+  "id": "orchard-first-light",
+  "version": "1",
+  "recipe": {
+    "duration": 10,
+    "cues": [
+      [
+        1.66,
+        "latch"
+      ],
+      [
+        2.05,
+        "hinge"
+      ],
+      [
+        3.33,
+        "step"
+      ],
+      [
+        3.96,
+        "step"
+      ],
+      [
+        4.54,
+        "step"
+      ],
+      [
+        5.83,
+        "cloth"
+      ]
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-first-light",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

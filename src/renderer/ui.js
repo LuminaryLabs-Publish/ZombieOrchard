@@ -134,6 +134,7 @@ function fieldCue(s, estate, secs, king, watch, action) {
     if (s.clock && s.clockDay !== s.day) return "Clock ready · North porch";
     if (!s.clock && s.money >= watch.clock.price) return "Market · Mountain Clock available";
   }
+  if (s.day===1 && !s.picked && !s.practice)return "";
   if (porch) {
     if (!s.endless) return s.practice ? "" : "Farmhouse · Stay after night five";
     return s.heart.hp < 100
@@ -159,6 +160,7 @@ const toggleNames = {
   auto: "Pick up nearby fruit",
   assist: "Auto-swing in reach",
   music: "Music",
+  intro: "First Light on next new farm",
   reduced: "Reduce motion",
   contrast: "High contrast",
   miniMap: "Show pocket map",
@@ -612,6 +614,16 @@ export function createUI(game, world, mix) {
   const el = (id) => document.getElementById(id);
   const stock = (s) => [s.money, s.apples, s.wood, s.scrap].join("|");
   function redraw() {
+    if(game.opening){
+      if(prev!=="opening"){
+        clear(); prev="opening"; notice.textContent="";
+        document.body.className="opening";
+        root.innerHTML='<div class="sunrise" aria-hidden="true"></div><button class="skip" data-act="skip">Skip intro</button>';
+        maps.open();
+      }
+      root.firstElementChild.style.opacity=Math.max(0,1-game.opening.elapsed/1.55);
+      return;
+    }
     const r = game.route,
       s = game.view(),
       active = r === "active-session";
@@ -1046,6 +1058,13 @@ export function createUI(game, world, mix) {
     KeyN: "dusk",
   };
   window.addEventListener("keydown", (e) => {
+    if(game.opening){
+      if(["Escape","Space","Enter"].includes(e.code)){
+        e.preventDefault();
+        if(!e.repeat)dispatch("skip");
+      }
+      return;
+    }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if(game.route==="active-session"&&game.product.front.work&&["Escape","KeyR"].includes(e.code)){
       e.preventDefault();if(!e.repeat)dispatch(e.code==="KeyR"?"rotate":"cancel");return

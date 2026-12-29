@@ -1,0 +1,35 @@
+{
+  "id": "orchard-material-library",
+  "version": "1",
+  "recipe": {
+    "size": 256,
+    "normal": 0.32,
+    "channels": [
+      "sRGB",
+      "normalGL",
+      "occlusion-roughness-metalness"
+    ],
+    "wet": 0.24
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-material-library",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

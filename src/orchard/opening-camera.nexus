@@ -1,0 +1,43 @@
+{
+  "id": "orchard-opening-camera",
+  "version": "1",
+  "recipe": {
+    "rise": 7.05,
+    "span": [
+      6.45,
+      4.42,
+      2.16
+    ],
+    "angles": [
+      0.22,
+      0.13,
+      0.24
+    ],
+    "azimuth": [
+      -0.44,
+      0.05,
+      0.4
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-opening-camera",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

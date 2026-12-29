@@ -1,0 +1,33 @@
+{
+  "id": "orchard-work-actions",
+  "version": "1",
+  "recipe": {
+    "pick": 0.32,
+    "build": 0.51,
+    "clear": 0.68,
+    "repair": 0.49,
+    "carry": 0.17,
+    "recoil": 0.23
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-work-actions",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

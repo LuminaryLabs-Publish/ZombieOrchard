@@ -1,0 +1,31 @@
+{
+  "id": "orchard-opening-approval",
+  "version": "1",
+  "recipe": {
+    "keeper": 51,
+    "barn": 5,
+    "seed": 9182,
+    "scope": "pair"
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-opening-approval",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

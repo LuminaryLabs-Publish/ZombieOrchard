@@ -59,7 +59,15 @@ function wovenBump() {
   return t;
 }
 const grain = wovenBump();
-function garment(hit) {
+import {weave} from "./thread.js";
+const suits=new Map();
+export function costume(plan,hit){
+  if(!plan)return hit?wounded:skinMaterial;
+  const key=JSON.stringify([plan.surface,plan.cloth,hit]);
+  if(!suits.has(key))suits.set(key,garment(hit,plan));
+  return suits.get(key);
+}
+function garment(hit,plan) {
   const m = new T.MeshStandardMaterial({
     vertexColors: true,
     bumpMap: grain,
@@ -67,6 +75,11 @@ function garment(hit) {
     emissive: hit ? 0x983213 : 0,
     emissiveIntensity: hit ? 1.36 : 0,
   });
+  if(plan){
+    Object.assign(m,weave(plan));
+    m.normalScale.setScalar(plan.surface.normal);
+    m.name="Brushed cotton / leather / skin";
+  }
   m.onBeforeCompile = (shader) => {
     shader.vertexShader =
       "attribute vec3 finishData; varying vec3 seamFinish; varying vec3 fibreBind;\n" +
@@ -102,11 +115,13 @@ function garment(hit) {
         )
         .replace(
           "#include <roughnessmap_fragment>",
-          "float roughnessFactor=clamp(seamFinish.x+.2*(fibre-.755)+.09*wear-.15*mud,.13,1.);",
+          "float roughnessFactor=clamp(seamFinish.x+.2*(fibre-.755)+.09*wear-.15*mud,.13,1.);"+
+           (plan?"roughnessFactor*=texture2D(roughnessMap,vRoughnessMapUv).g;":""),
         )
         .replace(
           "#include <metalnessmap_fragment>",
-          "float metalnessFactor=seamFinish.y*(1.-oxide);",
+          "float metalnessFactor=seamFinish.y*(1.-oxide);"+
+           (plan?"metalnessFactor*=texture2D(metalnessMap,vMetalnessMapUv).b;":""),
         );
   };
   return m;

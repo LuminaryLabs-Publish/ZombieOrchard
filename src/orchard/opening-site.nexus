@@ -1,0 +1,30 @@
+{
+  "id": "orchard-opening-site",
+  "version": "1",
+  "recipe": {
+    "offset": 2.48,
+    "apple": 1.45,
+    "half": 0.83
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-opening-site",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

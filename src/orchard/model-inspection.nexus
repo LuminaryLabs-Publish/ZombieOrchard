@@ -1,0 +1,37 @@
+{
+  "id": "orchard-model-inspection",
+  "version": "1",
+  "recipe": {
+    "views": [
+      "front",
+      "rear",
+      "left",
+      "right",
+      "top",
+      "under",
+      "three-quarter"
+    ],
+    "resolution": 1024
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-model-inspection",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

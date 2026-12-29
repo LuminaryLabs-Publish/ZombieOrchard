@@ -1,0 +1,34 @@
+{
+  "id": "orchard-opening-handoff",
+  "version": "1",
+  "recipe": {
+    "exit": [
+      "skip",
+      "finish",
+      "reduced",
+      "resume",
+      "direct"
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-opening-handoff",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

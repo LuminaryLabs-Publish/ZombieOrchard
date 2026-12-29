@@ -10,7 +10,7 @@ export function rollingShroud(scene,kit,clock){
  const keeper=new T.Vector2(),origin=new T.Vector2(),limits=new T.Vector2(),drift=new T.Vector2();
  const mat=new T.ShaderMaterial({
    transparent:true,depthWrite:false,depthTest:false,toneMapped:false,
-   uniforms:{historyMap:{value:map},keeper:{value:keeper},origin:{value:origin},
+   uniforms:{reveal:{value:1},historyMap:{value:map},keeper:{value:keeper},origin:{value:origin},
      limits:{value:limits},drift:{value:drift},time:clock},
    vertexShader:`
      varying vec2 ground;
@@ -21,6 +21,7 @@ export function rollingShroud(scene,kit,clock){
      }`,
    fragmentShader:`
      varying vec2 ground;
+     uniform float reveal;
      uniform sampler2D historyMap;
      uniform vec2 keeper,origin,limits,drift;
      uniform float time;
@@ -55,13 +56,14 @@ export function rollingShroud(scene,kit,clock){
        float rim=4.*edge*(1.-edge);
        vec3 ink=vec3(.009,.014,.023)+vec3(.009,.017,.021)*mist;
        vec3 vapor=vec3(.36,.45,.48)*(.24+mist*.86);
-       gl_FragColor=vec4(mix(ink,vapor,rim),smoothstep(.0,.87,opacity)*.945+.055*opacity);
+       gl_FragColor=vec4(mix(ink,vapor,rim),(smoothstep(.0,.87,opacity)*.945+.055*opacity)*reveal);
      }`
  });
  const curtain=new T.Mesh(new T.PlaneGeometry(240,240).rotateX(-Math.PI/2),mat);
  curtain.renderOrder=10000;curtain.frustumCulled=false;scene.add(curtain);
  let previous,stamp;
- return function update(s,visible,height){
+ return function update(s,visible,height,alpha=1){
+   mat.uniforms.reveal.value=alpha;
    curtain.visible=visible&&s.generator===4;
    if(!curtain.visible)return;
    const {x,z}=s.player,i=cell(x),j=cell(z),f=s.mist;

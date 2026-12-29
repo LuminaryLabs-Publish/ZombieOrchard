@@ -1,3 +1,5 @@
+import {blocking} from "../orchard/first-light.js";
+import {dawnCamera} from "./dawn.js";
 import {rollingShroud} from "./shroud.js";
 import {trailScene} from "./frontier.js";
 import {rise,keyOf,stage} from "../orchard/frontier.js";
@@ -126,7 +128,8 @@ export function createWorld(canvas, game, studio, clock) {
   scene.add(halo);
   const shroud=rollingShroud(scene,game.product.front,clock);
   const frontier=trailScene(scene,game,model,clock);
-  const houseLamps = [];
+  const houseLamps = [],doors=[],frame=dawnCamera(product.light);
+  let beat=null,warmed=null;
   function dress() {
     const batches = new Map();
     for (const p of [...estate.props, ...flankingPines(estate)]) {
@@ -147,6 +150,10 @@ export function createWorld(canvas, game, studio, clock) {
       obj.scale.setScalar(p.scale);
       obj.updateMatrixWorld(true);
       if (p.kind === "barn" && estate.homestead) {
+        for(const sign of [-1,1]){
+          const leaf=obj.getObjectByName("door"+sign);
+          if(leaf)doors.push({sign,leaf});
+        }
         for (const sign of [-1, 1]) {
           const glow = makeGlow(0xffb037, 2.8);
           glow.position.set(sign * 1.758, 2.27, 3.18).applyMatrix4(obj.matrixWorld);
@@ -358,7 +365,7 @@ export function createWorld(canvas, game, studio, clock) {
       if (o.isSprite || o.material?.userData?.orchardLocal) o.material?.dispose();
     });
     props.clear();
-    chunks.length = trees.length = glows.length = houseLamps.length = 0;
+    doors.length = chunks.length = trees.length = glows.length = houseLamps.length = 0;
     for (const b of baskets)
       for (const { mesh } of b.parts) {
         actorLayer.remove(mesh);
@@ -483,8 +490,13 @@ export function createWorld(canvas, game, studio, clock) {
       );
       const task =
         v === p && t < until ? action : footing(s, v) < 1 ? "wade" : "";
+      if(v===p){
+        o.visible=!beat||beat.visible;
+        if(beat)o.position.y+=beat.step;
+      }
       pose(o, {
         time: t,
+        touch: v===p && beat ? beat.touch : 0,
         distance: walk.distance,
         speed: dt && moved ? d / dt : 0,
         blend: walk.blend,
@@ -569,15 +581,15 @@ export function createWorld(canvas, game, studio, clock) {
       const opening = s.voyage && s.day === 1 && a.tree === 0 && !s.picked;
       const high =
         !opening && a.z < tree.z - 0.35 && Math.abs(a.x - tree.x) < 1.08;
+      const far=beat?.rest??1;
       tmp.position.set(
         a.x,
-        floor +
-          (high ? 1.34 : 0.23) +
-          0.07 * Math.sin(clock.value * 2 + a.id),
+        floor + mix(.085,(high ? 1.34 : 0.23) +
+          0.07 * Math.sin(clock.value * 2 + a.id),far),
         a.z,
       );
-      tmp.rotation.set(0, clock.value * 1.25 + a.id, 0);
-      tmp.scale.setScalar(1);
+      tmp.rotation.set(0, clock.value * 1.25 * far + a.id, 0);
+      tmp.scale.setScalar(mix(.39,1,far));
       tmp.updateMatrix();
       for (const part of basket.parts)
         part.mesh.setMatrixAt(
@@ -607,7 +619,7 @@ export function createWorld(canvas, game, studio, clock) {
     pickupRing.count = glintCount; pickupRing.visible=false;
     pickupRing.instanceMatrix.needsUpdate = true;
     if (pickupRing.instanceColor) pickupRing.instanceColor.needsUpdate = true;
-    glints.geometry.setDrawRange(0, glintCount);
+    glints.geometry.setDrawRange(0, beat&&beat.rest<.65?0:glintCount);
     for (const a of Object.values(glints.geometry.attributes))
       a.needsUpdate = true;
     for (const basket of baskets) {
@@ -774,7 +786,9 @@ export function createWorld(canvas, game, studio, clock) {
       estate = product.estate;
       refresh();
     }
-    const s = (sample = game.presentation()),
+    const run=game.presentation(),open=game.opening;
+    beat=open ? blocking(open,product.light,run):null;
+    const s = (sample = beat ? {...run,player:beat.player} : run),
       p = s.player,
       isTitle =
         ["entry", "run-setup", "session-select"].includes(game.route) ||
@@ -800,7 +814,7 @@ export function createWorld(canvas, game, studio, clock) {
       aspect = w / h,
       compact = w < game.compact;
     const resized = w !== W || h !== H || quality !== opts.quality;
-    signal = follow(p, dt, opts, {
+    signal = follow(run.player, dt, opts, {
       reset: transition || changedRoute || resized,
       play: game.route === "active-session",
       danger:
@@ -940,6 +954,7 @@ export function createWorld(canvas, game, studio, clock) {
     halo.position.set(home?.x ?? 0, home ? 2.98 : 1.8, home ? home.z + 0.28 : 0);
     halo.material.opacity = home ? 0.25 : 0.68;
     halo.material.color.set(s.ward > 0 ? 0x78f9de : lampColor);
+    torch.color.set(0xffba6b);torch.distance=7;
     torch.intensity = isTitle ? 6 : (11 - 2.5 * atDoor) * n;
     torch.position.set(p.x, 2.35 + 0.66 * atDoor, p.z + 0.5 + 1.04 * atDoor);
     halo.scale.setScalar(3.5 + Math.sin(t * 3) * 0.21);
@@ -983,7 +998,7 @@ export function createWorld(canvas, game, studio, clock) {
         });
     } else {
       const angle = (product.camera.elevation * Math.PI) / 180;
-      const [x, , z] = estate.homestead?[p.x,0,p.z]:focusOn(p, cam, estate.homestead);
+      const [x, , z] = estate.homestead?[run.player.x,0,run.player.z]:focusOn(p, cam, estate.homestead);
       focus.lerp(
         vec.set(x, height(p.x, p.z), z),
         transition || changedRoute || resized || opts.reduced
@@ -999,15 +1014,43 @@ export function createWorld(canvas, game, studio, clock) {
       cam.lookAt(focus);
     }
     frontier(s,isTitle,estate);
-    shroud(s,!isTitle,isTitle?0:height(p.x,p.z));
+    shroud(run,!isTitle,isTitle?0:height(p.x,p.z),beat?.fog??1);
     if(!isTitle&&estate.homestead){
       sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld();
       sun.position.fromArray(product.sun.position).multiplyScalar(1.78).add(sun.target.position);
       dust.position.set(p.x,0,p.z);shower.position.set(p.x,0,p.z);
     }
-    const active = isTitle ? menuCam : cam;
+    for(const {leaf,sign} of doors)leaf.rotation.y=sign*(beat?.leaf??0);
+    if(beat){
+      const light=product.light.yard, f=1-beat.rest;
+      torch.position.set(p.x+1.14,2.28,p.z+1.71);
+      torch.color.set(light.dawn);
+      torch.intensity+=light.lamp*f;
+      torch.distance=light.range;
+      halo.material.opacity*=1-f;
+      sun.intensity*=1-.42*f;
+      hemi.intensity*=1-.27*f;
+      scene.fog.density+=f*(.03+.084*(1-beat.progress));
+      scene.fog.color.lerp(tint.set(0x5a6260),f);
+      dust.material.size*=1-.76*f;
+    }
+    const active = isTitle ? menuCam : beat ?
+      frame(open,beat,cam,focus,aspect,height(p.x,p.z)) : cam;
     updateFrustum(active);
     if (!isTitle) updateRun(s, dt, transition || changedRoute || resized);
+    if(open&&warmed!==open){
+      // Vertex buffers, shader permutations and survey texture are resident
+      // before the blackout is lifted. Compile both frusta without ticking.
+      const keeper=actors.get("keeper"),show=keeper.visible;
+      keeper.visible=true;
+      updateFrustum(cam);
+      selectScenery(false);
+      renderer.compile(scene,cam);
+      renderer.compile(scene,active);
+      updateFrustum(active);
+      keeper.visible=show;
+      warmed=open;
+    }
     selectScenery(isTitle);
     horizon.position.copy(active.position);
     renderer.render(scene, active);
@@ -1026,6 +1069,9 @@ export function createWorld(canvas, game, studio, clock) {
     },
     stats: () => ({
       ...renderer.info.render,
+      shot:beat?{warm:warmed===game.opening,doors:doors.length,
+        angle:beat.leaf,touch:beat.touch,visible:beat.visible,rest:beat.rest,
+        lens:frame?product.light.lens.span:null}:null,
       travel: {
         ...signal,
         x: sample?.player.x,

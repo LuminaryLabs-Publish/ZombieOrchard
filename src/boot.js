@@ -32,7 +32,7 @@ async function boot() {
   function draw(now) {
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
-    game.step(dt, ui.controls());
+    if(!document.hidden && (!game.opening || document.hasFocus()))game.step(dt, ui.controls());
     audio.update(dt);
     if (
       dirty ||

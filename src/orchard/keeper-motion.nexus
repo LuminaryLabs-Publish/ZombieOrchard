@@ -1,0 +1,38 @@
+{
+  "id": "orchard-keeper-motion",
+  "version": "1",
+  "recipe": {
+    "out": [
+      2.41,
+      4.95
+    ],
+    "brim": [
+      5.02,
+      5.94,
+      6.41,
+      7.18
+    ],
+    "drop": 0.14
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-keeper-motion",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

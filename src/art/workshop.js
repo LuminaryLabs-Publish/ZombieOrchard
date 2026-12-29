@@ -42,17 +42,19 @@ export function measure(root) {
 // recipe under Nexus Sequence, without retaining a whole catalog in GPU memory.
 export function workshop(clock, { audit = false } = {}) {
   clock.wet ??= { value: 0 };
-  let data, keys;
+  let data, keys, light;
   const cache = new Map(),
     edits = new Map();
   let finishes;
   function make({ id, index, family }) {
     const controls = edits.get(id + index) ?? finishes[id].controls;
+    const enabled=light && (light.approval.scope==="valley" ||
+      (id==="keeper"||id==="barn") && index===light.approval[id]);
     const root =
       family === "actor"
-        ? figure(id, index)
+        ? figure(id, index, enabled?light:null)
         : family === "scenery"
-          ? scenery(id, index, controls)
+          ? scenery(id, index, enabled?{...controls,light}:controls)
           : fieldModel(id, index, data, clock);
     root.scale.set(controls.width, controls.height, controls.width);
     if (controls.exposure !== 1) {
@@ -88,7 +90,7 @@ export function workshop(clock, { audit = false } = {}) {
   const operation = {
     id: "orchard.sculpt",
     version: "1",
-    revision: "living-orchard-models-5",
+    revision: "first-light-6",
     pure: false,
     inputs: { collection: "object", finishes: "object" },
     outputs: { manifest: "object" },
@@ -115,6 +117,7 @@ export function workshop(clock, { audit = false } = {}) {
     },
   };
   return {
+    configure(plan){light=plan},
     operation,
     operations: [surfaces, operation],
     // Edits affect a single local preview. Never invalidate a gameplay receipt

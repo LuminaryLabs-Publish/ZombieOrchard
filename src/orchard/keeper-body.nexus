@@ -1,0 +1,34 @@
+{
+  "id": "orchard-keeper-body",
+  "version": "1",
+  "recipe": {
+    "bones": 13,
+    "reach": 0.342,
+    "brim": [
+      0.134,
+      0.175,
+      0.149
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-keeper-body",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

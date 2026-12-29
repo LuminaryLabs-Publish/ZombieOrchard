@@ -1,0 +1,31 @@
+{
+  "id": "orchard-yard-light",
+  "version": "1",
+  "recipe": {
+    "lamp": 5.6,
+    "range": 5.8,
+    "dawn": 16757336,
+    "dust": 52
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-yard-light",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

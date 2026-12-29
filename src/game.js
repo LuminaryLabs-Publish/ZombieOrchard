@@ -55,11 +55,13 @@ const source = async (file) => {
   if (!r.ok) throw Error("Missing " + file);
   return r.json();
 };
+import {lightOps, assembleLight, placeKeeper} from "./orchard/first-light.js";
 export async function createOrchardGame({
   storage = null,
   verify = false,
   fx = true,
   studio = null,
+  firstLight = !!studio,
 } = {}) {
   let bufferedAttack = false,
     bufferedPick = false;
@@ -95,7 +97,7 @@ export async function createOrchardGame({
       [sim],
       [
         ...watchOperations,
-        ...clockOperations,...landOps,
+        ...clockOperations,...landOps,...lightOps,
         ...ledgerOperations,
         ...presentationOperations,
         ...(studio ? (studio.operations ?? [studio.operation]) : []),
@@ -110,6 +112,16 @@ export async function createOrchardGame({
     source("presentation.nexus"),
     ...["farmhouse","clock","rewards","dungeon","chambers","encounters"].map(name=>source(name+".nexus")),
   ]);
+  const light=await assembleLight(n,source,verify);
+  studio?.configure?.(light);
+  let opening=null;
+  function release(reason){
+    if(!opening || !light.transfer.exit.includes(reason))return false;
+    opening=null;
+    history=null;acc=0;input={};bufferedAttack=bufferedPick=false;
+    if(reason==="finish"||reason==="skip")act("pref",{key:"intro",value:false});
+    return true;
+  }
   const product = await produce(e, doc, brief, verify),
     legacy = product.estate;
   for (const definition of [ledgerDoc, presentationDoc, watchDoc, threshold, clock, forge]) {
@@ -132,6 +144,7 @@ export async function createOrchardGame({
   product.verifyFloor = request => mine.produce(request,true);
   const front=await frontierKit(n,source,verify);
   product.front=front;
+  product.light=light;
   front.cost=id=>prices[id]??catalog[id]?.[2]??{};
   front.blocked=(s,v,id)=>Math.abs(v.x)>17||Math.abs(v.z)>13||Math.hypot(v.x,v.z)<2.35||
     field.trees.some(t=>distance(t,v)<1.6)||blocksRoute(field,v,s.built,id)?"Keep lanes and trees clear":"";
@@ -286,6 +299,7 @@ export async function createOrchardGame({
     volume: 0.65,
     music: true,
     reduced: false,
+    intro: true,
     quality: "high",
     contrast: false,
     miniMap: false,
@@ -332,6 +346,7 @@ export async function createOrchardGame({
     radii: n.physics.getDescriptors("collision").radii,
   };
   function replace(s, screen) {
+    opening=null;
     history = null;
     travelled = 0;
     Object.assign(front,{work:null,progress:0,latched:false,dirty:false});
@@ -409,6 +424,7 @@ export async function createOrchardGame({
     }
   }
   function act(action, arg) {
+    if(opening)return action==="skip"&&release("skip");
     bufferedAttack = bufferedPick = false;
     const s = state();
     if (s.dive && route !== "entry" &&
@@ -566,6 +582,10 @@ export async function createOrchardGame({
         ),
         "active-session",
       );
+      if(firstLight && !retry) {
+        const mark=placeKeeper(state(),field,light);
+        if(mark && settings.intro && !settings.reduced)opening=mark;
+      }
       save();
       return true;
     }
@@ -645,6 +665,11 @@ export async function createOrchardGame({
   }
   function tick(delta = STEP, controls = {}) {
     if (route !== "active-session" || !Number.isFinite(delta)) return;
+    if(opening){
+      opening.elapsed+=clamp(delta,0,.25);
+      if(opening.elapsed+1e-8>=opening.duration)release("finish");
+      return;
+    }
     bufferedAttack ||= !!controls.attack;
     bufferedPick ||= !!controls.collect;
     input = {
@@ -724,6 +749,7 @@ export async function createOrchardGame({
   function snapshot() {
     const s = state();
     return structuredClone({
+      opening,
       "interface-composition": { active: route },
       "active-session": s,
       valley: { ...valley, serial: undefined, recent: undefined },
@@ -746,6 +772,7 @@ export async function createOrchardGame({
   }
   return {
     act,
+    get opening(){return opening},
     step: tick,
     tick(dt, c) {
       tick(dt, c);

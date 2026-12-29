@@ -81,7 +81,7 @@ body {
     radial-gradient(ellipse at 14% 92%, #87531924, transparent 28%),
     radial-gradient(ellipse at 45% 44%, #fff1c9 2%, #f1d6a2 64%, #d9ac74);
 }
-body:not(.entry):not(.active-session) #ui-root {
+body:not(.opening):not(.entry):not(.active-session) #ui-root {
   background: #10160eb3;
 }
 button {
@@ -1682,3 +1682,16 @@ meter:last-child::-webkit-meter-optimum-value {
 #context [data-act="hold-hold"]{touch-action:none;background:linear-gradient(90deg,#a3c688 var(--done),#f4d8a3 var(--done));min-height:44px}
 #context .task{white-space:nowrap}
 .range-map{text-align:center;border-bottom:1px dashed #876138;padding-bottom:.5em;margin-bottom:1em}.range-map svg{max-height:36vh;width:100%;font: bold 12px Georgia}.range-map p{margin:.5em 0}
+
+.opening .sunrise {
+  position:fixed; inset:0; background:#12191c; pointer-events:none;
+}
+.opening .skip {
+  position:fixed; right:max(18px,env(safe-area-inset-right));
+  bottom:max(18px,env(safe-area-inset-bottom));
+  padding:.48rem 1.1rem; letter-spacing:.025em;
+  border:1px solid #f9d58e73; border-radius:3px;
+  background:#1b221cda; color:#ffedc4;
+  font-family:Georgia,serif; font-weight:600; pointer-events:auto;
+}
+.opening .skip:focus-visible,.opening .skip:hover { outline:2px solid #f6d897 }

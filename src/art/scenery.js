@@ -1968,6 +1968,8 @@ function cupola({ at, box, turn, beam, rod, face }) {
 }
 
 function barn(a, v) {
+  const swingSpec=a.controls.light?.door;
+  a.leaves=[];
   const style = v % 6,
     facade = Math.floor(v / 6);
   const { at, box, beam, rod, pick, range, face } = a;
@@ -1994,7 +1996,7 @@ function barn(a, v) {
   if (door === 1 || door === 4) {
     // Hayloft landing over the central door.
     for (const x of [-1.246, 1.246])
-      beam(bark, [x, 2.165, 2.803], [x, 3.214, 3.478], 0.127, 0.146);
+      beam(bark, [x, swingSpec?2.88:2.165, 2.803], [x, 3.214, 3.478], 0.127, 0.146);
     for (let k = -7; k <= 7; k++)
       box(light, k * 0.204, 3.209, 3.128, 0.194, 0.078, 0.841);
     for (const x of [-1.474, 1.474]) {
@@ -2126,11 +2128,32 @@ function barn(a, v) {
         for (const y of [0.481, 2.995])
           rod(iron, [x, y, 2.838], [x, y, 2.894], 0.033, 0.031, 5);
       }
-      box(0x722825, 0, 1.424, 2.832, 3.33, 2.85, 0.082);
-      box(0xffb23f, 0, 1.389, 2.879, 0.19, 2.764, 0.011, true);
+      const swing=swingSpec && !side;
+      box(swing?0x160f0d:0x722825, 0, 1.424, 2.832, 3.33, 2.85, 0.082);
+      if(swing){
+        // Deep umber interior with narrow chinks of light and jamb returns.
+        for(let j=-6;j<=6;j++){
+          box(j%2?0x26170f:0x1c110b,j*.222,1.4,2.875,.217,2.76,.006);
+          if(j%3===0)
+            box(0x6b4325,j*.222+.11,1.68,2.881,.009,1.51-.09*Math.abs(j),.004);
+        }
+        for(const sign of [-1,1]){
+          box(0x423023,sign*1.251,.71,2.897,.39,1.35,.028);
+          for(const h of [.19,.59,.98,1.34])
+            box(0x624323,sign*1.251,h,2.917,.41,.044,.028);
+        }
+        for(let j=-7;j<=7;j++)
+          a.plank(j%2?0x69452a:0x75573b,j*.205,.044,3.098,.201,.086,.43);
+        box(0x935d32,0,.028,3.36,3.32,.056,.14);
+        for(const sign of [-1,1]){
+          box(0x40240e,sign*1.58,1.38,2.889,.09,2.74,.064);
+          box(0x8c5023,sign*1.49,1.38,2.881,.032,2.71,.014);
+        }
+      }else box(0xffb23f, 0, 1.389, 2.879, 0.19, 2.764, 0.011, true);
       for (const s of [-1, 1]) {
         const x = s * 0.831;
         windowFrame(a, s * 2.774, 1.77, 2.773, 1.056, 0.905);
+        function panel({box,face,beam,rod}){
         for (let j = -3; j <= 3; j++) {
           const px = x + j * 0.221,
             h = range(0.342, 1.544);
@@ -2166,6 +2189,23 @@ function barn(a, v) {
         }
         box(iron, s * 0.223, 1.381, 3.031, 0.121, 0.309, 0.061);
         rod(brass, [s * 0.221, 1.29, 3.112], [s * 0.221, 1.466, 3.112], 0.046);
+        }
+        if(!swing)panel(a);
+        else{
+          const leaf=atelier(v*43+s,"barn");
+          panel(leaf);
+          for(const h of [.627,2.212]){
+            const pin=s*swingSpec.hinge;
+            leaf.rod(iron,[pin,h-.099,3.052],[pin,h+.101,3.052],.038,.038,9);
+            for(let j=0;j<3;j++)
+              leaf.rod(brass,[s*(1.34+j*.082),h,3.073],[s*(1.34+j*.082),h,3.088],.015,.015,6);
+          }
+          const mesh=leaf.finish("barn",v).children[0];
+          mesh.name="door"+s;
+          mesh.position.set(s*swingSpec.hinge,0,3.052);
+          mesh.geometry.translate(-mesh.position.x,0,-mesh.position.z);
+          a.leaves.push(mesh);
+        }
         beam(
           cream,
           [s * 3.507, 3.077, 2.803],
@@ -2455,6 +2495,7 @@ export function scenery(kind, variant = 0, controls = {}) {
   const a = atelier(Math.imul(index + 27, 3947), kind, controls);
   producers[kind](a, index);
   const group = a.finish(kind, index);
+  if(a.leaves?.length)group.add(...a.leaves);
   group.userData.recipe =
     kind === "tree"
       ? [treeForms[index % 10][0], treeAges[Math.floor(index / 10) % 10][0]]

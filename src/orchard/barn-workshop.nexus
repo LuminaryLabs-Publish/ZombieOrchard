@@ -1,0 +1,38 @@
+{
+  "id": "orchard-barn-workshop",
+  "version": "1",
+  "recipe": {
+    "hinge": 1.619,
+    "angle": 1.29,
+    "sill": 2.879,
+    "open": [
+      1.65,
+      2.85
+    ],
+    "close": [
+      5,
+      6.85
+    ]
+  },
+  "inputs": {
+    "plan": "object",
+    "recipe": "object"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "orchard.light-barn-workshop",
+      "version": "1",
+      "bind": {
+        "plan": "input.plan",
+        "recipe": "input.recipe"
+      }
+    }
+  ],
+  "outputs": {
+    "plan": "object"
+  },
+  "publish": {
+    "plan": "make.result"
+  }
+}

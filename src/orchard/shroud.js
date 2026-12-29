@@ -33,3 +33,18 @@ export function validateMist(s){
       rows.some(n=>!Number.isInteger(n)||n<0||n>=262144)))throw Error("Damaged survey history")
 }
 
+
+// Seed only the home apron. Never chart from the camera or a loaded slot.
+export function unveilYard(s,porch,{side,behind,path}){
+  chart(s);
+  const f=s.mist;
+  for(let v=Math.floor((porch.z-behind)/2)*2+1;v<=porch.z+path;v+=2){
+    const width=v>porch.z+2?5:side;
+    for(let u=1-width-(width%2);u<width;u+=2){
+      const x=u+porch.x,i=index(x),j=index(v);
+      const rows=f.plots[i+","+j]??=Array(18).fill(0);
+      rows[bit(v,j)]|=1<<bit(x,i);
+    }
+  }
+  f.revision++;
+}

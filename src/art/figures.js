@@ -1,5 +1,5 @@
 import * as T from "../vendor/three.js";
-import { Surface, skinMaterial, wounded } from "./actorSurface.js";
+import { Surface, costume } from "./actorSurface.js";
 import { pattern, coat, arm, leg } from "./actorWardrobe.js";
 import { face } from "./actorFaces.js";
 import { makeTool } from "./actorTools.js";
@@ -42,7 +42,7 @@ function tool(kind) {
   if (!tools.has(kind)) tools.set(kind, makeTool(kind));
   return tools.get(kind).clone();
 }
-function sculpt(p) {
+function sculpt(p, plan) {
   const root = new Actor();
   const { kind, variant, style, load, height: H, shoulder } = p;
   root.name = kind;
@@ -83,6 +83,40 @@ function sculpt(p) {
     arm(s, p, ids, a);
     leg(s, p, ids, a);
   }
+  if(plan){
+    // Raised thread, buttons, the stitched hat binding and the boot welt
+    // share the same skin and vertex finish palette as the cloth.
+    s.bind(ids.body);
+    const pitch=plan.cloth.stitch;
+    for(const sign of sides){
+      s.finishType="cloth";
+      for(let j=0;j<12;j++){
+        const y=1.103+j*pitch;
+        const z=.131+.014*Math.sin((y-1.12)*8);
+        s.cord(0xd3b687,[[sign*.021,y,z],[sign*.021,y+pitch*.61,z]],.0019,4);
+      }
+      s.bind(ids["ankle"+sign]);
+      s.finishType="hide";
+      const welt=Array.from({length:19},(_,k)=>{
+        const a=k*PI/9;
+        return [sign*.092+.073*sin(a),.048,.061+.156*cos(a)];
+      });
+      s.cord(0x634026,welt,.0042,5);
+      s.bind(ids.body);
+    }
+    s.finishType="iron";
+    for(let k=0;k<4;k++)
+      s.oval(0x986934,0,1.14+k*.063,.142,.009,.009,.005,0,7,4);
+    const socket=new T.Object3D();
+    socket.name="brim";
+    socket.position.fromArray(plan.body.brim);
+    bones[ids.head].add(socket);
+    const hand=new T.Object3D();hand.name="fingertips";
+    hand.position.y=-plan.body.reach;
+    bones[ids.elbow1].add(hand);
+    if(bones.length!==plan.body.bones)throw Error("keeper-body / rig size");
+    root.userData.suit={surface:plan.surface,cloth:plan.cloth};
+  }
   const skin = s.finish("actor-surface");
   root.add(skin);
   skin.add(hips);
@@ -115,15 +149,15 @@ function bind(root) {
   links.set(root, actor);
   return actor;
 }
-export function figure(kind, variant = 0) {
+export function figure(kind, variant = 0, plan=null) {
   if (!Object.hasOwn(actorCounts, kind))
     throw new RangeError("Unknown orchard actor " + kind);
   if (!Number.isInteger(variant) || variant < 0 || variant >= actorCounts[kind])
     throw new RangeError("Invalid " + kind + " design " + variant);
-  const key = kind + "-" + variant;
+  const key = kind + "-" + variant + (plan ? JSON.stringify([plan.surface,plan.cloth,plan.body]):"");
   if (!cache.has(key)) {
     if (cache.size >= 16) cache.delete(cache.keys().next().value);
-    cache.set(key, sculpt(pattern(kind, variant)));
+    cache.set(key, sculpt(pattern(kind, variant),plan));
   }
   return pose(cache.get(key).clone(true));
 }
@@ -149,6 +183,7 @@ export function pose(
   root,
   {
     time = 0,
+    touch = 0,
     moving = false,
     distance,
     speed = 0,
@@ -206,7 +241,7 @@ export function pose(
   const attackT = clamp(attack),
     swing = sin(PI * attackT) + hammer * 0.64,
     twist = swing * cos(PI * attackT);
-  mesh.material = flinch > 0.64 ? wounded : skinMaterial;
+  mesh.material = costume(root.userData.suit,flinch > 0.64);
   hips.scale.set(
     scale * (brute ? 1.41 : king ? 1.19 : runner ? 0.9 : 1),
     scale,
@@ -303,6 +338,8 @@ export function pose(
     -0.075 * step - 0.62 * twist + 0.099 * sin(time * 1.55 + variant),
     enemy ? 0.095 * cos(variant + time * 1.93) : 0.019 * step,
   );
+  head.rotation.x+=.18*touch;
+  head.rotation.y+=.19*touch;
   for (const leg of limbs) {
     const { a, thigh, shin, ankle, arm, elbow } = leg;
     const lift = byDistance
@@ -347,7 +384,23 @@ export function pose(
         0.061,
         0.144 + 0.15 * swing,
       );
-      elbow.rotation.x = -0.294 - 0.13 * step - 0.58 * run + 0.18 * reachDown;
+      elbow.rotation.set(-0.294 - 0.13 * step - 0.58 * run + 0.18 * reachDown,0,0);
+      if(touch && root.userData.suit){
+        // Solve the two-link reach in the moving torso frame.
+        const tip=root.getObjectByName("brim").position.clone()
+          .applyQuaternion(head.quaternion).add(head.position).sub(arm.position);
+        const up=-elbow.position.y,low=-root.getObjectByName("fingertips").position.y;
+        const length=Math.min(up+low-.0001,tip.length()),axis=tip.clone().normalize();
+        const along=(up*up-low*low+length*length)/(2*length);
+        const pole=new T.Vector3(.69,-.55,.9);
+        pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+        const hinge=axis.multiplyScalar(along).addScaledVector(pole,sqrt(max(0,up*up-along*along)));
+        const down=new T.Vector3(0,-1,0);
+        const fore=new T.Quaternion().setFromUnitVectors(down,tip.sub(hinge).normalize());
+        const upper=new T.Quaternion().setFromUnitVectors(down,hinge.normalize());
+        arm.quaternion.slerp(upper,touch);
+        elbow.quaternion.slerp(upper.invert().multiply(fore),touch);
+      }
     }
   }
   if (grip) {

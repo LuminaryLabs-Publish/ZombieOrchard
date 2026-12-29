@@ -30,6 +30,9 @@ export function mixer(game) {
     lost: [230, 52, 0.75],
     bolt: [565, 145, 0.12],
     click: [390, 520, 0.08],
+    latch: [246,61,.138],
+    hinge: [96,163,.48],
+    cloth: [62,31,.154],
   };
   function sound(key, x = 0) {
     if (!ac || !bus || !game.settings.volume) return;
@@ -80,7 +83,13 @@ export function mixer(game) {
       for (const track of tracks)
         if (track.paused) track.play().catch(() => {});
   }
+  let lastShot=0;
   function update(dt) {
+    const now=game.opening?.elapsed||0;
+    if(ready && !document.hidden)
+      for(const [at,id] of game.product.light.cut.cues)
+        if(lastShot<at&&now>=at)sound(id);
+    lastShot=now;
     if (!ready) return;
     const muted = document.hidden || !game.settings.music;
     bus.gain.value = game.settings.volume;
