@@ -4,6 +4,14 @@ Keep the golden heart alive for five nights, then choose whether to stay and def
 
 [Play on GitHub Pages](https://luminarylabs-publish.github.io/ZombieOrchard/)
 
+## First Light
+
+On a new farm the double doors open onto the actual planting. The keeper steps over the sill, tips the hat and looks down the lane. The camera rises to the normal play view. Press **Escape**, **Enter**, **Space** or **Skip intro** to take control. Walking toward the red apple works immediately. Turning away costs nothing.
+
+The ten seconds use presentation time. No day time, pressure, rewards or inventory are spent. Continue reopens the saved position. Reduced motion bypasses the shot. After watching or skipping, use **Settings → First Light on next new farm** to see it again on a fresh departure. Start a new plot only when you want a new run.
+
+The [production record](.agent/production/first-light/) includes the [pilot](.agent/production/first-light/first-light.jpg), [portrait check](.agent/production/first-light/portrait.jpg), [material comparison](.agent/production/first-light/lighting.jpg) and [inspection index](.agent/production/first-light/coverage.json).
+
 ## First harvest
 
 Press Play. Continue resumes the latest save. Use Settings for difficulty and appearance. Walk toward the red fruit. Golden apples pay more, but each harvest attracts attention. Buy the axe or build a tower before calling dusk. A cider shed pays at dawn. During a siege, intercept attackers at the heart, move out of red rings and take the fight to the armored king. The run ends if the keeper or the heart falls.
@@ -160,3 +168,34 @@ The harness uses saves reached through regular controls. It loads these into an 
 For a test of the first pickup alone, build the site, set EVIDENCE to an empty output folder and run `python tests/opening.py`. For a late-game browser check after generating the journey fixtures, set FOCUS to rescue, ford, rot, press, frost or ruin before running `python tests/browser.py`. The local profile must be disposable. The test harness creates its own isolated browser.
 
 [Valley production notes, counts and captures](.agent/production/valley/)
+
+## Reproducing First Light
+
+The browser passes `firstLight: true` to `createOrchardGame`. Older headless tests keep their original departure to compare historic saves. For the new departure, use `ORCHARD_INTRO=1` with the journey driver. The session layer in [game.js](src/game.js) owns time and saves. [The Sequence adapter](src/orchard/first-light.js) runs the twenty separate .nexus recipes. [The workshop](src/art/workshop.js) owns meshes and material bindings. Rendering code cannot grant a pickup, spend wood or complete work.
+
+Run these from the repository root with Node 24. Use an empty temporary directory for each set of saves.
+
+```sh
+npm run build
+npm test
+npm run check:light
+node tests/light-evidence.mjs
+npm run check:frontier
+export ORCHARD_FIXTURES="$(mktemp -d)"
+ORCHARD_INTRO=1 node tests/journey.mjs
+node tests/clock-valley.mjs
+```
+
+For browser QA install Python Playwright and set CHROMIUM to a WebGL2 Chromium executable. Run the existing build first. Use separate output directories so the first sample is retained.
+
+```sh
+export EVIDENCE="$(mktemp -d)"
+MODE=wide SEED=9182 python tests/first-light-browser.py
+MODE=touch SEED=4021 python tests/first-light-browser.py
+MODE=skip SEED=4021 python tests/first-light-browser.py
+MODE=reduced SEED=32660 python tests/first-light-browser.py
+python tests/light-lab.py
+SAMPLES=120 python tests/pacing.py
+```
+
+Use HARDWARE=1 for a native GPU timing run. A software renderer is useful for correctness checks. Real desktop and phone frame delivery requires separate measurements. Inspection hashes describe the rendered geometry. Lighting, cloth and movement need the additional browser checks above.

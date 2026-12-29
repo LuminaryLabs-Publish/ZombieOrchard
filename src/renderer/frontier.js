@@ -144,7 +144,13 @@ export function trailScene(scene,game,model,clock){
         if(o)drop(o);
         o=build(q,s);o.name=revision;tiles.set(id,o);group.add(o)
       }
-      o.visible=Math.abs(q.x-p.x)<48&&Math.abs(q.z-p.z)<40
+      // Leave a full crown and a rolling bank beyond the sight limit.
+      // Keep adjacent terrain resident for the next crossing.
+      const known=!!s.mist?.plots[id];
+      const dxEdge=Math.max(0,Math.abs(q.x-p.x)-18);
+      const dzEdge=Math.max(0,Math.abs(q.z-p.z)-18);
+      o.visible=Math.abs(q.x-p.x)<48&&Math.abs(q.z-p.z)<40&&
+        (known||Math.hypot(dxEdge,dzEdge)<q.sight.bank+7);
    }
    for(const [id,o] of tiles)if(!active.has(id)){drop(o);tiles.delete(id)}
    const action=game.preview();

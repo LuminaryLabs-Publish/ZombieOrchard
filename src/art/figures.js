@@ -84,6 +84,7 @@ function sculpt(p, plan) {
     leg(s, p, ids, a);
   }
   const base=s.tri.length;
+  let trimmed=base;
   if(plan){
     // Raised thread, buttons, the stitched hat binding and the boot welt
     // share the same skin and vertex finish palette as the cloth.
@@ -105,6 +106,7 @@ function sculpt(p, plan) {
       s.cord(0x634026,welt,.0042,5);
       s.bind(ids.body);
     }
+    trimmed=s.tri.length;
     s.finishType="iron";
     for(let k=0;k<4;k++)
       s.oval(0x986934,0,1.14+k*.063,.142,.009,.009,.005,0,7,4);
@@ -121,7 +123,7 @@ function sculpt(p, plan) {
     root.userData.work=plan.work;
   }
   const skin = s.finish("actor-surface");
-  if(plan)skin.geometry.userData.base=base;
+  if(plan)Object.assign(skin.geometry.userData,{base,trimmed});
   root.add(skin);
   skin.add(hips);
   skin.bind(new T.Skeleton(bones));

@@ -54,3 +54,15 @@ assert(g.act('event','use'));assert.equal(g.view().money,50);assert(!g.act('even
 assert(g.act('title'));assert(g.act('load',1));assert(g.view().bridge)
 assert.equal(groundHeight(g.product.estate,-4,0,g.view()),.178)
 console.log(JSON.stringify({checks,cameraBounds:126,legacyFord:true}))
+
+// Quality changes stay bounded and never react to menus or a single long load.
+const {resolutionBudget}=await import("../src/renderer/camera.js");
+for(const low of [false,true]){
+ const ratio=resolutionBudget(g.product.light.release);
+ assert.equal(ratio(.25,low,true),1);
+ for(let n=0;n<200;n++)assert.equal(ratio(.25,low,false),1);
+ for(let n=0;n<100;n++)ratio(.1,low,true);
+ assert.equal(ratio(0,low,true),low ? .68 : .86);
+ for(let n=0;n<1300;n++)ratio(1/90,low,true);
+ assert.equal(ratio(0,low,true),1);
+}

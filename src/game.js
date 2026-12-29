@@ -773,6 +773,7 @@ export async function createOrchardGame({
   return {
     act,
     get opening(){return opening},
+    bypassIntro(){return release(light.warmup.fallback)},
     step: tick,
     tick(dt, c) {
       tick(dt, c);

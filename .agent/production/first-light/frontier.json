@@ -1,0 +1,76 @@
+{
+  "browser": "158.0.8127.0",
+  "views": {
+    "gate": {
+      "day": 1,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": null,
+      "pests": 0,
+      "triangles": 228280,
+      "calls": 34
+    },
+    "claim": {
+      "day": 1,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": null,
+      "pests": 0,
+      "triangles": 130896,
+      "calls": 29
+    },
+    "build": {
+      "day": 1,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": null,
+      "pests": 0,
+      "triangles": 130896,
+      "calls": 29
+    },
+    "preview": {
+      "day": 1,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": null,
+      "pests": 0,
+      "triangles": 131672,
+      "calls": 30
+    },
+    "map": {
+      "day": 1,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": null,
+      "pests": 0,
+      "triangles": 131882,
+      "calls": 31
+    },
+    "cave": {
+      "day": 9,
+      "room": null,
+      "depth": null,
+      "hp": 100,
+      "ore": 0,
+      "pests": 0,
+      "triangles": 103834,
+      "calls": 24
+    },
+    "inside": {
+      "day": 9,
+      "room": 0,
+      "depth": 1,
+      "hp": 100,
+      "ore": 0,
+      "pests": 0,
+      "triangles": 85152,
+      "calls": 35
+    }
+  },
+  "errors": []
+}

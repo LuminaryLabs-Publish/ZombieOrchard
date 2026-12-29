@@ -64,8 +64,8 @@ export function rollingShroud(scene,kit,clock){
  let previous,stamp;
  return function update(s,visible,height,alpha=1){
    mat.uniforms.reveal.value=alpha;
-   curtain.visible=visible&&s.generator===4;
-   if(!curtain.visible)return;
+   curtain.visible=visible&&s.generator===4&&alpha>0;
+   if(!visible||s.generator!==4)return;
    const {x,z}=s.player,i=cell(x),j=cell(z),f=s.mist;
    const key=i+","+j+"/"+(f?.revision??0);
    curtain.position.set(x,height,z);keeper.set(x-i*36,z-j*36);

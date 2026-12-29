@@ -70,3 +70,24 @@ export function travelCamera(profile) {
     };
   };
 }
+
+// A slow frame during a menu or cold shader compilation cannot reduce
+// detail. Require sustained pressure and restore resolution more slowly.
+export function resolutionBudget(limits){
+  let scale=1,slow=0,fast=0;
+  return (dt,low,active,reset=false)=>{
+    if(reset){scale=1;slow=fast=0;}
+    if(!active||!dt)return scale;
+    const cost=dt*(low?limits.mobile:limits.desktop);
+    slow=cost>1.36 ? slow+(cost>3?3:1) : Math.max(0,slow-1);
+    fast=cost<1.06 ? fast+1 : 0;
+    if(slow>=12){
+      scale=Math.max(low ? .68 : .86,scale-.08);
+      fast=slow=0;
+    }else if(fast>=128){
+      scale=Math.min(1,scale+.04);
+      fast=slow=0;
+    }
+    return scale;
+  };
+}

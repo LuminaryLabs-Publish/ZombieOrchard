@@ -57,7 +57,7 @@ export function chaff(scene,plan,map,wind){
         const life=Math.min(1,age/.63);
         x=(.18+age*.3)*Math.sin(id);
         z=beat.player.z-.52*age+.16*Math.cos(id);
-        y=age>0&&life<1?.013+Math.sin(life*Math.PI)*(.042+.04*Math.sin(id)):-1;
+        y=age>0&&life<1 ? .013+Math.sin(life*Math.PI)*(.042+.04*Math.sin(id)):-1;
       }else{
         x=1.32*Math.sin(id)+.18*Math.cos(a)+wind[0]*.09*t;
         y=1.26+1.04*Math.cos(id*1.45)+.17*Math.sin(a);

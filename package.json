@@ -5,13 +5,14 @@
   "private": true,
   "scripts": {
     "dev": "python -m http.server 5173",
-    "test": "node tests/smoke.mjs && node tests/watch-release.mjs && node tests/approaches.mjs && node tests/integrity.mjs && node tests/valley.mjs && node tests/recovery.mjs && node tests/sight.mjs",
+    "test": "node tests/smoke.mjs && node tests/watch-release.mjs && node tests/approaches.mjs && node tests/integrity.mjs && node tests/valley.mjs && node tests/recovery.mjs && node tests/sight.mjs && node tests/first-light.mjs",
     "check:frontier": "node tests/regions.mjs 1 && node tests/regions.mjs 2 && node tests/frontier-seeds.mjs 50000 && FRONTIER_RUNS=1 node tests/depth-runs.mjs 6000 18",
     "check:depths": "node tests/depths.mjs 50000 18 && node tests/depth-runs.mjs 6000 18",
     "check:models": "node tests/farm.mjs && node tests/field.mjs && node tests/actors.mjs && node tests/models.mjs",
     "check:campaigns": "node tests/expeditions.mjs 500",
     "build": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html && cp -R src dist/src",
     "check:domains": "node tools/domain-check.mjs --dist",
-    "vendor": "node tools/vendor.mjs"
+    "vendor": "node tools/vendor.mjs",
+    "check:light": "node tests/first-light.mjs && node tests/light-library.mjs && node tests/first-light-starts.mjs 50000 && node tests/presentation.mjs && node tests/articulation.mjs"
   }
 }

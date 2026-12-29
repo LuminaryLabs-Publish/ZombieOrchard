@@ -1,3 +1,4 @@
+import {detailBand} from "../art/relief.js";
 import {blocking} from "../orchard/first-light.js";
 import {setGarmentWeather} from "../art/actorSurface.js";
 import {dawnCamera,chaff} from "./dawn.js";
@@ -11,7 +12,7 @@ import { veil, fadeLeaves } from "./atmosphere.js";
 import { setFarmAtmosphere } from "../art/scenery.js";
 import { opportunity } from "../orchard/valley.js";
 import { mix as seedMix } from "../orchard/estate.js";
-import { framePlay, focusOn, travelCamera } from "./camera.js";
+import { framePlay, focusOn, travelCamera, resolutionBudget } from "./camera.js";
 import * as T from "../vendor/three.js";
 import { pose } from "../art/figures.js";
 
@@ -45,7 +46,7 @@ export function createWorld(canvas, game, studio, clock) {
   if (estate.homestead) studio.reset(estate);
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: opts.quality==="high",
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -58,7 +59,8 @@ export function createWorld(canvas, game, studio, clock) {
     menuCam = new T.PerspectiveCamera(37, 1, 0.08, 155),
     cam = new T.OrthographicCamera(-16, 16, 12, -12, 0.1, 150);
   const atmosphere = veil(scene, product.climate, clock),
-    follow = travelCamera(product.focus);
+    follow = travelCamera(product.focus),
+    budget = resolutionBudget(product.light.release);
   let signal = { zoom: 1, grain: 0 },
     sample = null,
     lastRoute = "",
@@ -131,7 +133,7 @@ export function createWorld(canvas, game, studio, clock) {
   const frontier=trailScene(scene,game,model,clock);
   const houseLamps = [],doors=[],frame=dawnCamera(product.light);
   const dustInLight=chaff(scene,product.light,softMap,product.climate.wind);
-  let beat=null,warmed=null;
+  let beat=null,warmed=null,band=1,visibleFruit=0;
   function dress() {
     const batches = new Map();
     for (const p of [...estate.props, ...flankingPines(estate)]) {
@@ -273,19 +275,6 @@ export function createWorld(canvas, game, studio, clock) {
     });
   let baskets = makeBaskets();
   const fruitMatrix = new T.Matrix4();
-  // One two-sided draw for every visible pickup ring. Keep tutorial and combat
-  // telegraphs separate because their arcs, opacity and scale animate independently.
-  const pickupRing = new T.InstancedMesh(
-    new T.RingGeometry(0.91, 1, 48),
-    new T.MeshBasicMaterial({
-      transparent: true, opacity: 0.74, depthWrite: false,
-      side: T.DoubleSide, forceSinglePass: true,
-    }),
-    128,
-  );
-  pickupRing.count = 0;
-  pickupRing.frustumCulled = false;
-  actorLayer.add(pickupRing);
   const fruitBounds = new T.Sphere(new T.Vector3(), 1.64);
   const glints = new T.Points(
     new T.BufferGeometry(),
@@ -475,6 +464,11 @@ export function createWorld(canvas, game, studio, clock) {
     }
     function body(key, kind, v, index) {
       const o = get(key, kind, v, index);
+      if(o.userData.detail!==band){
+        const g=o.getObjectByName("actor-surface").geometry;
+        if(g.userData.base)g.setDrawRange(0,[g.userData.base,g.userData.trimmed,Infinity][band]);
+        o.userData.detail=band;
+      }
       const walk = (o.userData.stride ??= {
         x: v.x,
         z: v.z,
@@ -583,7 +577,7 @@ export function createWorld(canvas, game, studio, clock) {
 
     let glintCount = 0;
     for (const a of s.fruit) {
-      // Use this frame's camera. The sphere encloses the ring, elevated apple
+      // Use this frame's camera. The sphere encloses the elevated apple
       // and glint. High quality also admits the full shadow-caster margin.
       const floor = height(a.x, a.z);
       fruitBounds.center.set(a.x, floor + 0.84, a.z);
@@ -621,16 +615,8 @@ export function createWorld(canvas, game, studio, clock) {
         a.gold ? 0.87 : 0.26,
         a.gold ? 0.05 : 0.1,
       );
-      tmp.position.set(a.x, floor + 0.045, a.z);
-      tmp.rotation.set(-Math.PI / 2, 0, 0);
-      tmp.scale.setScalar(0.42);
-      tmp.updateMatrix();
-      pickupRing.setMatrixAt(glintCount - 1, tmp.matrix);
-      pickupRing.setColorAt(glintCount - 1, tint.set(a.gold ? 0xffec68 : 0xffbd91));
     }
-    pickupRing.count = glintCount; pickupRing.visible=false;
-    pickupRing.instanceMatrix.needsUpdate = true;
-    if (pickupRing.instanceColor) pickupRing.instanceColor.needsUpdate = true;
+    visibleFruit=glintCount;
     glints.geometry.setDrawRange(0, beat&&beat.rest<.65?0:glintCount);
     for (const a of Object.values(glints.geometry.attributes))
       a.needsUpdate = true;
@@ -835,13 +821,17 @@ export function createWorld(canvas, game, studio, clock) {
         Math.abs(p.x) > 16 ||
         Math.abs(p.z) > 12,
     });
+    const ratio=Math.min(devicePixelRatio,product.quality[opts.quality])*
+      budget(dt,opts.quality==="low",!open&&!isTitle&&game.route==="active-session",resized||transition);
+    if(!resized&&renderer.getPixelRatio()!==ratio){
+      renderer.setPixelRatio(ratio);
+      game.host({width:W,height:H,ratio});
+    }
     if (resized) {
       quality = opts.quality;
       W = w;
       H = h;
-      renderer.setPixelRatio(
-        Math.min(devicePixelRatio, product.quality[quality]),
-      );
+      renderer.setPixelRatio(ratio);
       renderer.setSize(W, H, false);
       renderer.shadowMap.enabled = quality === "high";
       props.traverse((o) => {
@@ -1051,6 +1041,10 @@ export function createWorld(canvas, game, studio, clock) {
     }
     const active = isTitle ? menuCam : beat ?
       frame(open,beat,cam,focus,aspect,height(p.x,p.z)) : cam;
+    if(!isTitle){
+      const pixels=H*renderer.getPixelRatio()*active.zoom/active.top;
+      band=detailBand(band,pixels,product.light.lod);
+    }
     updateFrustum(active);
     if (!isTitle) updateRun(s, dt, transition || changedRoute || resized);
     if(open&&warmed!==open){
@@ -1060,11 +1054,21 @@ export function createWorld(canvas, game, studio, clock) {
       keeper.visible=true;
       updateFrustum(cam);
       selectScenery(false);
-      renderer.compile(scene,cam);
-      renderer.compile(scene,active);
+      try{
+        for(const id of product.light.warmup.warm){
+          if(id==="play")renderer.compile(scene,cam);
+          if(id==="door")renderer.compile(scene,active);
+        }
+        warmed=open;
+      }catch(error){
+        // A failed optional camera must never strand a new save before play.
+        console.warn("First Light warm-up",error);
+        if(game.bypassIntro())return draw(0);
+        throw error;
+      }finally{
+        if(game.opening===open)keeper.visible=show;
+      }
       updateFrustum(active);
-      keeper.visible=show;
-      warmed=open;
     }
     selectScenery(isTitle);
     horizon.position.copy(active.position);
@@ -1084,6 +1088,8 @@ export function createWorld(canvas, game, studio, clock) {
     },
     stats: () => ({
       ...renderer.info.render,
+      detail:band,ratio:renderer.getPixelRatio(),
+      resources:{...renderer.info.memory},
       shot:beat?{warm:warmed===game.opening,doors:doors.length,
         angle:beat.leaf,touch:beat.touch,visible:beat.visible,rest:beat.rest,
         lens:frame?product.light.lens.span:null}:null,
@@ -1097,7 +1103,7 @@ export function createWorld(canvas, game, studio, clock) {
         clock: t,
         canopies: vault ? 0 : trees.filter((v) => v.fade > 0.1).length,
         particles: actorLayer.visible ? flash.count : 0,
-        visibleFruit: actorLayer.visible ? pickupRing.count : 0,
+        visibleFruit: actorLayer.visible ? visibleFruit : 0,
       },
       models: studio.size(),
       geometries: renderer.info.memory.geometries,

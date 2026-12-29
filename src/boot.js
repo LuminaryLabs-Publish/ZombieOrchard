@@ -32,7 +32,8 @@ async function boot() {
   function draw(now) {
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
-    if(!document.hidden && (!game.opening || document.hasFocus()))game.step(dt, ui.controls());
+    const pausedShot=game.opening && (!document.hasFocus()||document.hidden);
+    if(!document.hidden && !pausedShot)game.step(dt, ui.controls());
     audio.update(dt);
     if (
       dirty ||
@@ -40,7 +41,7 @@ async function boot() {
       game.route === "entry" ||
       game.route !== rendered
     ) {
-      world.draw(dt);
+      if(!pausedShot||dirty||game.route!==rendered)world.draw(pausedShot?0:dt);
       rendered = game.route;
       dirty = false;
     }

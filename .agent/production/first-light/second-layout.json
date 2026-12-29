@@ -1,0 +1,225 @@
+[
+  {
+    "calls": 34,
+    "triangles": 172740,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0,
+      "touch": 0,
+      "visible": false,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 0.25,
+    "z": -16.58762,
+    "y": 0.14,
+    "frame": 0
+  },
+  {
+    "calls": 32,
+    "triangles": 170368,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0,
+      "touch": 0,
+      "visible": false,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 1.5,
+    "z": -16.58762,
+    "y": 0.14,
+    "frame": 0
+  },
+  {
+    "calls": 35,
+    "triangles": 180384,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 1.0247960069444444,
+      "touch": 0,
+      "visible": true,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 2.5,
+    "z": -16.578765893390056,
+    "y": 0.13994495437965926,
+    "frame": 0
+  },
+  {
+    "calls": 32,
+    "triangles": 177732,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 1.29,
+      "touch": 0,
+      "visible": true,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 3.5,
+    "z": -15.638024412182684,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 30,
+    "triangles": 177196,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 1.29,
+      "touch": 0,
+      "visible": true,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 5,
+    "z": -14.180000000000001,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 29,
+    "triangles": 177194,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0.31905553471660103,
+      "touch": 1,
+      "visible": true,
+      "rest": 0,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 6.25,
+    "z": -14.180000000000001,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 34,
+    "triangles": 180294,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0,
+      "touch": 0,
+      "visible": true,
+      "rest": 0.14219564804580803,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 7.75,
+    "z": -14.180000000000001,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 46,
+    "triangles": 194120,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0,
+      "touch": 0,
+      "visible": true,
+      "rest": 0.733176225417399,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 9,
+    "z": -14.180000000000001,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 51,
+    "triangles": 201276,
+    "shot": {
+      "warm": true,
+      "doors": 2,
+      "angle": 0,
+      "touch": 0,
+      "visible": true,
+      "rest": 0.9796717288525116,
+      "lens": [
+        6.45,
+        4.42,
+        2.16
+      ]
+    },
+    "at": 9.75,
+    "z": -14.180000000000001,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 51,
+    "triangles": 202552,
+    "shot": null,
+    "at": null,
+    "z": -14.18,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 51,
+    "triangles": 202552,
+    "shot": null,
+    "at": null,
+    "z": -14.18,
+    "y": 0,
+    "frame": 0
+  },
+  {
+    "calls": 52,
+    "triangles": 201694,
+    "shot": null,
+    "at": null,
+    "z": -14.18,
+    "y": 0,
+    "frame": 7
+  },
+  {
+    "auto": false,
+    "seed": 4021,
+    "width": 390,
+    "picked": 1,
+    "errors": []
+  }
+]

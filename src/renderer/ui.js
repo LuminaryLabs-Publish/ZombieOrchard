@@ -621,6 +621,7 @@ export function createUI(game, world, mix) {
         document.body.className="opening";
         root.innerHTML='<div class="sunrise" aria-hidden="true"></div><button class="skip" data-act="skip">Skip intro</button>';
         maps.open();
+        root.querySelector(".skip").focus({preventScroll:true});
       }
       root.firstElementChild.style.opacity=Math.max(0,1-game.opening.elapsed/1.55);
       return;

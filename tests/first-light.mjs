@@ -78,3 +78,8 @@ for(const t of exits){
 }
 console.log(JSON.stringify({seed:9182,pair:[s.hero,barn.variant],scenes:stages.length,
  sampledFrames:601,tipGapMaxM:high,exits,auto:s.picked,manual:exits.length,restored:true}));
+rows.clear();
+const failed=await boot();
+assert(failed.act("start",{seed:9182})&&failed.opening);
+assert(failed.bypassIntro()&&!failed.bypassIntro());
+assert.deepEqual(failed.view(),original);

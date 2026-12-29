@@ -14,7 +14,7 @@ export function treatment(plan,clock){
     const tile=weave(plan,type), m=source.clone();
     m.map??=tile.map;
     m.normalMap??=tile.normalMap;
-    if(m.normalMap===tile.normalMap)m.normalScale.setScalar(type==="botanic"?.18:.3);
+    if(m.normalMap===tile.normalMap)m.normalScale.setScalar(type==="botanic" ? .18 : .3);
     m.aoMap=tile.aoMap;
     m.aoMapIntensity=.61;
     m.roughnessMap??=tile.roughnessMap;
