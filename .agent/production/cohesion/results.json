@@ -1,0 +1,791 @@
+{
+  "date": "2026-12-29",
+  "runtime": "f58a602d07bda11e77bc0f8c8e031d224df63d81",
+  "workflowFileGitBlob": "2532acdfb94fe786eae0b40da8927ec803a553a6",
+  "pages": {
+    "action": 52578544359,
+    "url": "https://luminarylabs-publish.github.io/ZombieOrchard/",
+    "matched": 125,
+    "excluded": [
+      "day.mp3",
+      "night.mp3"
+    ]
+  },
+  "engine": "c4820cd95900292ed1a704b8fbbc41e8580e0e51",
+  "build": {
+    "src": "sha256:db4324fcfdc86c91b672e683870b59c4ff73ac391bf8ea771b976bf6d38032c1",
+    "files": 124,
+    "comparedToDist": true
+  },
+  "composition": {
+    "registeredKits": 22,
+    "projectKits": 2
+  },
+  "reviews": [
+    {
+      "passNumber": 1,
+      "completed": "Prove the whole trip in Old Orchard",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 2,
+      "completed": "Make the family recognizable elsewhere",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 3,
+      "completed": "Join the farm to the hills",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 4,
+      "completed": "Make exploration feel physical",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 5,
+      "completed": "Give every question one home",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 6,
+      "completed": "Put weight into every action",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "7d5db11865f3fd53db556759db5423927c4c82379f212ff79e788e7568cbcc13"
+    },
+    {
+      "passNumber": 7,
+      "completed": "Let the working farm remember",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    },
+    {
+      "passNumber": 8,
+      "completed": "Make the night return legible",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    },
+    {
+      "passNumber": 9,
+      "completed": "Make the mountain belong to the valley",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    },
+    {
+      "passNumber": 10,
+      "completed": "Try to break the finished world",
+      "tests": [
+        "first-light",
+        "watch-release",
+        "cohesion"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    }
+  ],
+  "audits": [
+    {
+      "audit": "play",
+      "tests": [
+        "watch-release",
+        "cohesion",
+        "integrity",
+        "recovery"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    },
+    {
+      "audit": "continuity",
+      "tests": [
+        "journey",
+        "valley",
+        "approaches",
+        "first-light"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    },
+    {
+      "audit": "render",
+      "tests": [
+        "render-budget",
+        "presentation",
+        "articulation",
+        "sight",
+        "light-library"
+      ],
+      "pack": "bb5662bf3032e43f4e5b0549a3473814b8434743a9e1bc14579757882fe210a2"
+    }
+  ],
+  "openingStarts": {
+    "first": 0,
+    "n": 50000,
+    "farms": 18,
+    "naturalPairs": 3600
+  },
+  "frontier": {
+    "neighborhoods": 50000,
+    "edges": 199996,
+    "mines": 14420,
+    "repairs": 401114,
+    "flatTrees": 23.184653916211293,
+    "mountainTrees": 3.51061865189289
+  },
+  "seams": {
+    "checked": 1440,
+    "posts": 25920,
+    "templates": 1440,
+    "portals": 7,
+    "trees": 60
+  },
+  "hostSimulations": {
+    "sites": 18,
+    "runs": 6000,
+    "steps": 13488302,
+    "crossings": 35444,
+    "reloaded": 6000,
+    "secondFloors": 1006,
+    "bosses": 4752,
+    "extracted": 4742,
+    "deaths": 1258,
+    "forfeits": 1258,
+    "forged": 11140,
+    "defended": 4907,
+    "lost": 1093,
+    "stalls": 0,
+    "groups": {
+      "standard/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 319,
+        "lost": 23
+      },
+      "standard/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 326,
+        "lost": 16
+      },
+      "standard/descend": {
+        "extracted": 304,
+        "deaths": 38,
+        "defended": 307,
+        "lost": 35
+      },
+      "standard/retreat": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 309,
+        "lost": 33
+      },
+      "standard/unarmed": {
+        "extracted": 0,
+        "deaths": 342,
+        "defended": 108,
+        "lost": 234
+      },
+      "standard/sweep": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 317,
+        "lost": 25
+      },
+      "gentle/direct": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 310,
+        "lost": 32
+      },
+      "gentle/treasure": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 320,
+        "lost": 22
+      },
+      "gentle/descend": {
+        "extracted": 342,
+        "deaths": 0,
+        "defended": 314,
+        "lost": 28
+      },
+      "gentle/retreat": {
+        "extracted": 330,
+        "deaths": 0,
+        "defended": 308,
+        "lost": 22
+      },
+      "gentle/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "gentle/sweep": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 307,
+        "lost": 17
+      },
+      "blight/direct": {
+        "extracted": 320,
+        "deaths": 4,
+        "defended": 284,
+        "lost": 40
+      },
+      "blight/treasure": {
+        "extracted": 323,
+        "deaths": 1,
+        "defended": 290,
+        "lost": 34
+      },
+      "blight/descend": {
+        "extracted": 102,
+        "deaths": 222,
+        "defended": 295,
+        "lost": 29
+      },
+      "blight/retreat": {
+        "extracted": 324,
+        "deaths": 0,
+        "defended": 285,
+        "lost": 39
+      },
+      "blight/unarmed": {
+        "extracted": 0,
+        "deaths": 324,
+        "defended": 108,
+        "lost": 216
+      },
+      "blight/sweep": {
+        "extracted": 321,
+        "deaths": 3,
+        "defended": 292,
+        "lost": 32
+      }
+    }
+  },
+  "journey": {
+    "attempts": 19,
+    "won": 19,
+    "reloads": 19,
+    "nights": 95,
+    "events": {
+      "ruin": 12,
+      "rescue": 19,
+      "ford": 11,
+      "press": 7,
+      "frost": 11,
+      "rot": 5
+    },
+    "slots": [
+      1,
+      2,
+      3
+    ],
+    "mutations": true,
+    "restored": 18,
+    "year": 3,
+    "roles": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "facilities": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cultivars": [
+      1,
+      2,
+      3
+    ]
+  },
+  "inspection": {
+    "models": 1510,
+    "views": {
+      "full": 10570,
+      "lean": 560
+    },
+    "all": 11130
+  },
+  "browser": {
+    "renderer": "Chromium SwiftShader, controlled frames",
+    "physicalFrameRateMeasured": false,
+    "menuSamples": [
+      {
+        "width": 390,
+        "tag": "start",
+        "route": "entry",
+        "hit": 3,
+        "available": 3,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "settings",
+        "route": "preferences",
+        "hit": 9,
+        "available": 9,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "saves",
+        "route": "session-select",
+        "hit": 5,
+        "available": 5,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "new",
+        "route": "run-setup",
+        "hit": 8,
+        "available": 8,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "opening",
+        "route": "active-session",
+        "hit": 1,
+        "available": 1,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "hud",
+        "route": "active-session",
+        "hit": 8,
+        "available": 8,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "ledger",
+        "route": "ledger",
+        "hit": 6,
+        "available": 6,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "construction",
+        "route": "construction",
+        "hit": 10,
+        "available": 10,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "roster",
+        "route": "roster",
+        "hit": 7,
+        "available": 7,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "inventory",
+        "route": "inventory",
+        "hit": 9,
+        "available": 8,
+        "disabled": 1,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "exchange",
+        "route": "exchange",
+        "hit": 11,
+        "available": 9,
+        "disabled": 2,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "knowledge",
+        "route": "knowledge",
+        "hit": 7,
+        "available": 7,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "pause",
+        "route": "interrupt",
+        "hit": 5,
+        "available": 5,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 390,
+        "tag": "valley",
+        "route": "journal",
+        "hit": 6,
+        "available": 6,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "start",
+        "route": "entry",
+        "hit": 3,
+        "available": 3,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "settings",
+        "route": "preferences",
+        "hit": 9,
+        "available": 9,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "saves",
+        "route": "session-select",
+        "hit": 5,
+        "available": 5,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "new",
+        "route": "run-setup",
+        "hit": 8,
+        "available": 8,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "opening",
+        "route": "active-session",
+        "hit": 1,
+        "available": 1,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "hud",
+        "route": "active-session",
+        "hit": 4,
+        "available": 4,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "ledger",
+        "route": "ledger",
+        "hit": 6,
+        "available": 6,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "construction",
+        "route": "construction",
+        "hit": 10,
+        "available": 10,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "roster",
+        "route": "roster",
+        "hit": 7,
+        "available": 7,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "inventory",
+        "route": "inventory",
+        "hit": 9,
+        "available": 8,
+        "disabled": 1,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "exchange",
+        "route": "exchange",
+        "hit": 11,
+        "available": 9,
+        "disabled": 2,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "knowledge",
+        "route": "knowledge",
+        "hit": 7,
+        "available": 7,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "pause",
+        "route": "interrupt",
+        "hit": 5,
+        "available": 5,
+        "disabled": 0,
+        "small": []
+      },
+      {
+        "width": 1100,
+        "tag": "valley",
+        "route": "journal",
+        "hit": 6,
+        "available": 6,
+        "disabled": 0,
+        "small": []
+      }
+    ],
+    "knownCells": {
+      "day": [
+        0,
+        3,
+        28,
+        39,
+        41,
+        46,
+        48
+      ],
+      "carried": [
+        0,
+        3,
+        28,
+        39,
+        41,
+        46,
+        48
+      ],
+      "night": [
+        0,
+        3,
+        28,
+        39,
+        41,
+        46,
+        48
+      ]
+    },
+    "fog": {
+      "browser": "158.0.8127.0",
+      "views": {
+        "day": {
+          "x": 18.942369635119416,
+          "z": 0.0002554287428369282,
+          "phase": "day",
+          "frame": 118,
+          "revision": 0,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 51
+        },
+        "map": {
+          "x": 18.942369635119416,
+          "z": 0.0002554287428369282,
+          "phase": "day",
+          "frame": 118,
+          "revision": 0,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 51
+        },
+        "night": {
+          "x": 18.942369635119416,
+          "z": 0.0002554287428369282,
+          "phase": "night",
+          "frame": 125,
+          "revision": 0,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 51
+        },
+        "revisited": {
+          "x": 18.15236962707512,
+          "z": -1.5674222666416322e-11,
+          "phase": "day",
+          "frame": 218,
+          "revision": 11,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 54
+        },
+        "return-phone": {
+          "x": 18.15236962707512,
+          "z": -1.5674222666416322e-11,
+          "phase": "day",
+          "frame": 225,
+          "revision": 11,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 47
+        },
+        "home-phone": {
+          "x": 0,
+          "z": -14.18,
+          "phase": "day",
+          "frame": 7,
+          "revision": 0,
+          "seed": 9182,
+          "stencil": 8,
+          "calls": 49
+        }
+      },
+      "errors": []
+    },
+    "touch": {
+      "browser": "158.0.8127.0",
+      "views": {
+        "gate": {
+          "day": 1,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": null,
+          "pests": 0,
+          "triangles": 46187,
+          "calls": 23
+        },
+        "claim": {
+          "day": 1,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": null,
+          "pests": 0,
+          "triangles": 28100,
+          "calls": 17
+        },
+        "build": {
+          "day": 1,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": null,
+          "pests": 0,
+          "triangles": 28100,
+          "calls": 17
+        },
+        "preview": {
+          "day": 1,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": null,
+          "pests": 0,
+          "triangles": 28808,
+          "calls": 19
+        },
+        "map": {
+          "day": 1,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": null,
+          "pests": 0,
+          "triangles": 28348,
+          "calls": 21
+        },
+        "cave": {
+          "day": 9,
+          "room": null,
+          "depth": null,
+          "hp": 100,
+          "ore": 0,
+          "pests": 0,
+          "triangles": 32956,
+          "calls": 24
+        },
+        "inside": {
+          "day": 9,
+          "room": 0,
+          "depth": 1,
+          "hp": 100,
+          "ore": 0,
+          "pests": 0,
+          "triangles": 85728,
+          "calls": 35
+        }
+      },
+      "errors": []
+    },
+    "terrainWorker": {
+      "checked": 4,
+      "buffers": 24,
+      "bytes": 648416
+    },
+    "ledger": "Riverbend hire, Clock location, touch and keyboard baskets, pause, short landscape and dismissal passed"
+  }
+}
