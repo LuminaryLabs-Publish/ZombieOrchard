@@ -1,0 +1,752 @@
+{
+  "runtime": "7883ed5498b08e8e13883ab24bf9be8e75a5884c",
+  "comparison": "SHA-256 of sorted sha256sum output over dist using identical paths on each run, excluding the two unchanged music files.",
+  "verification": [
+    [
+      "Frame delivery",
+      "Proposed release targets are 60 FPS at desktop 1080p and 30 FPS on a named midrange phone. Record actual viewport, internal resolution, browser, GPU and tier. Measure p50, p95 and p99 frame time, including the transition. Aim for p95 at or below 16.7 ms and 33.3 ms respectively."
+    ],
+    [
+      "Loading and residency",
+      "Compare bytes to first control, time to first visible scene, shader compilation, texture memory, warm restarts and peak heap against the pinned game. Set per-device ceilings from measured baselines before expansion. Repeat ten starts and returns. Reject accumulating actors, textures or input listeners."
+    ],
+    [
+      "Stress route",
+      "Profile the opening, repeated skip, running through foliage, camera zoom, an occupied yard, 32 active attackers, wet terrain, an east mine return and rapid cross-plot travel. Run cold and warm at least three times per tier. Record dropped frames and the slowest shot."
+    ],
+    [
+      "Cost recovery",
+      "Use mipmaps, instancing, material atlases, shared immutable geometry, pooled effects, bounded texture residency and simpler distant rigs. Reduce distant detail or update cadence first. Repeat the same shot and inspect hands, cloth, shadow contact, fog and silhouette before accepting any savings."
+    ],
+    [
+      "Campaign comparison",
+      "Run the repository test suite, model audit, browser opening and earned saves. Revisit 19 wins across 95 nights, 18 paid clock routes, all three slots, practice, Night 5 settlement, endless defense, ward renewal, failed extraction and historical saves. Compare gameplay after the intentional starting-position change at matched milestones."
+    ],
+    [
+      "World comparison",
+      "Repeat 50,000 seeded neighborhood surveys and 6,000 expedition simulations across all 18 sites. Track unreachable exits, seam defects, soft locks, invalid transactions, save failures and unintended reward changes. A legitimate defeat is a valid result. Also play fresh unassisted routes."
+    ]
+  ],
+  "reviews": [
+    {
+      "id": "P1",
+      "focus": "The first minute",
+      "check": "Start cold with no instructions. Compare watching and skipping. Check the barn reveal, first apple, gate and heart, then revisit all later routes for regressions.",
+      "disposition": "completed",
+      "repair": "Resolve windfall conflicts on the original tree. Block repeats across skip. Honor the device motion default. Repeat starts also use the porch.",
+      "evidence": {
+        "id": "P1",
+        "distChecksumListSHA256": "7d5de867d2e34c4a21c2e6163c88f28a4032df6491ca8a53ecbcff083eb4a28e",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": "Legacy journey only in P1. Barn departure was added to the full campaign comparison in P2."
+      }
+    },
+    {
+      "id": "P2",
+      "focus": "Choices and progression",
+      "check": "Compare starting resources, price, pressure, attack timing, earned rewards and Night 5 outcomes. Exercise ward renewal, exposed nights, the clock, failed descent and recovery.",
+      "disposition": "completed",
+      "repair": "Replay fresh departures with the actual pickup and a walk to the heart collider. Drive work poses from the held action. Keep game rules responsible for all commits.",
+      "evidence": {
+        "id": "P2",
+        "distChecksumListSHA256": "cb74f3b6230b54f783faad6eb6ff1d4ac399dc969d2376993960c31d0a7cb990",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "focus": "Motion, material and mood",
+      "check": "Replay paired cameras at matching times. Compare silhouettes before textures. Inspect eyes, seams, wet surfaces, ground contacts, cues, weather and shadow movement.",
+      "disposition": "completed",
+      "repair": "Reinspect both barn stamps and the running opening. Connect rain to the clothing, add time-bound dust and filtered contact sounds. Carry work and hit state across the actor families.",
+      "evidence": {
+        "id": "P3",
+        "distChecksumListSHA256": "e85a3977e3f400c4811b275164a75241ceaf2d803d6f42a7e1b8e05ae2939ad0",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "focus": "Performance and access",
+      "check": "Repeat under constrained memory, crowded night waves, rapid travel, inputs interrupted by menus, small screens and reduced motion. Repair the measured bottleneck and compare quality again.",
+      "disposition": "completed, device timing open",
+      "repair": "Use projected detail thresholds, trim actor decorations and skip invisible pickup geometry. Keep opaque chart coverage on unknown tiles. Avoid distant unseen groups and lower pixel density under sustained load. Refit rear inspection. Add tests for timing recovery.",
+      "evidence": {
+        "id": "P4",
+        "distChecksumListSHA256": "39aafd4cb72fb7dd632042d1844d00f362ce2815bf4a43ca5fb1ddfe5518251b",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "focus": "Release candidate",
+      "check": "Build from a clean source copy. Reopen all accepted goals and check the package, save migration, catalog manifest, first entry, final night, return play, capture links and rollback.",
+      "disposition": "completed, device timing open",
+      "repair": "Provide direct transfer on failed camera compilation. Exercise handoff in npm test. Verify family membership and per-view receipts. Publish material, siege, reduced-motion and performance tests.",
+      "evidence": {
+        "id": "P5",
+        "distChecksumListSHA256": "6a72be030ae0e66c5689b82f84a117501eb40d9d6376a4150582be32f917d5b3",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        }
+      }
+    }
+  ],
+  "audits": [
+    {
+      "id": "A1",
+      "focus": "Start with the original brief",
+      "check": "Trace each of the five promises through its owning factory, a built result, a player action and a matching release capture. Compare the chosen farmer and first apple with the approved opening.",
+      "after": "verified deployment",
+      "register": [
+        {
+          "step": "01  Framework",
+          "decision": "checked",
+          "evidence": "Shared Framework master and tracker. Seven responsibilities retained in plan.jsonl.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check scope, authorized main, immutable Actions."
+        },
+        {
+          "step": "02  Kit retrieval",
+          "decision": "checked",
+          "evidence": "Pinned bundled engine, local game kits and licenses. See domains.json.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare vendor source and hashes to the pin."
+        },
+        {
+          "step": "03  Engine knowledge",
+          "decision": "checked",
+          "evidence": "20 Sequence recipes plus the existing renderer and gameplay adapters.",
+          "correction": "No additional correction identified.",
+          "recheck": "Load all scenes. Parse their inputs and verify first-light.mjs."
+        },
+        {
+          "step": "04  Production spine",
+          "decision": "checked",
+          "evidence": "plan.jsonl, live project spine and this audit matrix.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match the original five promises to current results and limitations."
+        },
+        {
+          "step": "05  Game definition",
+          "decision": "checked",
+          "evidence": "First harvest optional. Existing five-night and endless choices retained.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare the game state after every exit."
+        },
+        {
+          "step": "06  Repository review",
+          "decision": "checked",
+          "evidence": "Before revision 3bae093, candidate 7883ed5, unmodified workflow and soundtrack IDs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check repository tree and declared game, test, tool and evidence paths."
+        },
+        {
+          "step": "07  Campaign",
+          "decision": "checked",
+          "evidence": "19 wins and reloads, 95 nights, 18 clock routes from each departure.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match earned fixtures. Check the three slots, defenses, ward, loss and recovery."
+        },
+        {
+          "step": "08  All domains",
+          "decision": "checked",
+          "evidence": "Pinned engine domain replay and 114 source files. Simulated XR and loopback only.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match domain record after a clean build."
+        },
+        {
+          "step": "09  Master plan",
+          "decision": "checked",
+          "evidence": "Two-model opening followed by the remaining 1,508 designs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare pilot receipts to the scene decisions."
+        },
+        {
+          "step": "10  Execution",
+          "decision": "checked",
+          "evidence": "20 active scenes, 24 families, 440 rigs, 2,290 material slots.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check poses and clearance. Regenerate the catalog on clean source."
+        },
+        {
+          "step": "11  Integration",
+          "decision": "checked",
+          "evidence": "Same yard, departure, map, progression, camera fallback and interrupted input.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check build identity, first action, reload and clock route."
+        },
+        {
+          "step": "12  Quality",
+          "decision": "partial",
+          "evidence": "Seven angles per model and 560 additional LOD images. Browser lighting and touch checks. Hardware performance and independent playtest remain open.",
+          "correction": "Measure sustained physical device timing and first-time player comprehension.",
+          "recheck": "Recheck receipt coverage and invalid cases. Keep device acceptance open."
+        },
+        {
+          "step": "13  Five reviews",
+          "decision": "checked",
+          "evidence": "P1 to P5 replay histories. Consecutive distinct package digests.",
+          "correction": "No additional correction identified.",
+          "recheck": "Retain only current evidence for the release package."
+        },
+        {
+          "step": "14  Deployment",
+          "decision": "checked",
+          "evidence": "Build and deployment jobs succeeded. 115 served files matched GitHub. The two existing music tracks were excluded.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match live checks to runtime revision 7883ed5 and workflow blob."
+        },
+        {
+          "step": "15  Three audits",
+          "decision": "checked",
+          "evidence": "Three separate clean builds with preserved limitations.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare all package digests to P5."
+        }
+      ],
+      "disposition": "automated verification completed, hardware and independent player checks open",
+      "execution": "Clean candidate. Replayed visual goals and 440 actor rigs, 60 contacts, 3,600 fits.",
+      "proof": "materials.json",
+      "evidence": {
+        "id": "A1",
+        "distChecksumListSHA256": "6a72be030ae0e66c5689b82f84a117501eb40d9d6376a4150582be32f917d5b3",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        },
+        "verifiedReceipts": {
+          "verified": 11130,
+          "full": 10570,
+          "lean": 560
+        },
+        "negativeControls": "Nexus Sequence inspection replay · one complete fixture accepted, seven invalid fixtures held",
+        "domainRecord": "domains.json"
+      }
+    },
+    {
+      "id": "A2",
+      "focus": "Start from clean source",
+      "check": "Recover the pinned inputs, rebuild, compare package hashes and repeat on the weakest supported physical device. Check cold caches, old saves, current saves, failure paths and recovery.",
+      "after": "verified deployment",
+      "register": [
+        {
+          "step": "01  Framework",
+          "decision": "checked",
+          "evidence": "Shared Framework master and tracker. Seven responsibilities retained in plan.jsonl.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check scope, authorized main, immutable Actions."
+        },
+        {
+          "step": "02  Kit retrieval",
+          "decision": "checked",
+          "evidence": "Pinned bundled engine, local game kits and licenses. See domains.json.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare vendor source and hashes to the pin."
+        },
+        {
+          "step": "03  Engine knowledge",
+          "decision": "checked",
+          "evidence": "20 Sequence recipes plus the existing renderer and gameplay adapters.",
+          "correction": "No additional correction identified.",
+          "recheck": "Load all scenes. Parse their inputs and verify first-light.mjs."
+        },
+        {
+          "step": "04  Production spine",
+          "decision": "checked",
+          "evidence": "plan.jsonl, live project spine and this audit matrix.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match the original five promises to current results and limitations."
+        },
+        {
+          "step": "05  Game definition",
+          "decision": "checked",
+          "evidence": "First harvest optional. Existing five-night and endless choices retained.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare the game state after every exit."
+        },
+        {
+          "step": "06  Repository review",
+          "decision": "checked",
+          "evidence": "Before revision 3bae093, candidate 7883ed5, unmodified workflow and soundtrack IDs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check repository tree and declared game, test, tool and evidence paths."
+        },
+        {
+          "step": "07  Campaign",
+          "decision": "checked",
+          "evidence": "19 wins and reloads, 95 nights, 18 clock routes from each departure.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match earned fixtures. Check the three slots, defenses, ward, loss and recovery."
+        },
+        {
+          "step": "08  All domains",
+          "decision": "checked",
+          "evidence": "Pinned engine domain replay and 114 source files. Simulated XR and loopback only.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match domain record after a clean build."
+        },
+        {
+          "step": "09  Master plan",
+          "decision": "checked",
+          "evidence": "Two-model opening followed by the remaining 1,508 designs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare pilot receipts to the scene decisions."
+        },
+        {
+          "step": "10  Execution",
+          "decision": "checked",
+          "evidence": "20 active scenes, 24 families, 440 rigs, 2,290 material slots.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check poses and clearance. Regenerate the catalog on clean source."
+        },
+        {
+          "step": "11  Integration",
+          "decision": "checked",
+          "evidence": "Same yard, departure, map, progression, camera fallback and interrupted input.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check build identity, first action, reload and clock route."
+        },
+        {
+          "step": "12  Quality",
+          "decision": "partial",
+          "evidence": "Seven angles per model and 560 additional LOD images. Browser lighting and touch checks. Hardware performance and independent playtest remain open.",
+          "correction": "Measure sustained physical device timing and first-time player comprehension.",
+          "recheck": "Recheck receipt coverage and invalid cases. Keep device acceptance open."
+        },
+        {
+          "step": "13  Five reviews",
+          "decision": "checked",
+          "evidence": "P1 to P5 replay histories. Consecutive distinct package digests.",
+          "correction": "No additional correction identified.",
+          "recheck": "Retain only current evidence for the release package."
+        },
+        {
+          "step": "14  Deployment",
+          "decision": "checked",
+          "evidence": "Build and deployment jobs succeeded. 115 served files matched GitHub. The two existing music tracks were excluded.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match live checks to runtime revision 7883ed5 and workflow blob."
+        },
+        {
+          "step": "15  Three audits",
+          "decision": "checked",
+          "evidence": "Three separate clean builds with preserved limitations.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare all package digests to P5."
+        }
+      ],
+      "disposition": "automated verification completed, hardware and independent player checks open",
+      "execution": "Recreated 240 files by Git blob identity. Rebuilt all recipes twice. Reconciled the 11,130 original PNGs and reproduced every compressed record. Physical-device replay remains open.",
+      "proof": "coverage.json",
+      "evidence": {
+        "id": "A2",
+        "distChecksumListSHA256": "6a72be030ae0e66c5689b82f84a117501eb40d9d6376a4150582be32f917d5b3",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        },
+        "verifiedReceipts": {
+          "verified": 11130,
+          "full": 10570,
+          "lean": 560
+        },
+        "negativeControls": "Nexus Sequence inspection replay · one complete fixture accepted, seven invalid fixtures held",
+        "domainRecord": "domains.json"
+      }
+    },
+    {
+      "id": "A3",
+      "focus": "Start on the public site",
+      "check": "Enter through the real URL with fresh and returning profiles. Follow the served assets to the commit, verify cached and fresh loads, finish the campaign route and rehearse rollback on a disposable copy.",
+      "after": "verified deployment",
+      "register": [
+        {
+          "step": "01  Framework",
+          "decision": "checked",
+          "evidence": "Shared Framework master and tracker. Seven responsibilities retained in plan.jsonl.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check scope, authorized main, immutable Actions."
+        },
+        {
+          "step": "02  Kit retrieval",
+          "decision": "checked",
+          "evidence": "Pinned bundled engine, local game kits and licenses. See domains.json.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare vendor source and hashes to the pin."
+        },
+        {
+          "step": "03  Engine knowledge",
+          "decision": "checked",
+          "evidence": "20 Sequence recipes plus the existing renderer and gameplay adapters.",
+          "correction": "No additional correction identified.",
+          "recheck": "Load all scenes. Parse their inputs and verify first-light.mjs."
+        },
+        {
+          "step": "04  Production spine",
+          "decision": "checked",
+          "evidence": "plan.jsonl, live project spine and this audit matrix.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match the original five promises to current results and limitations."
+        },
+        {
+          "step": "05  Game definition",
+          "decision": "checked",
+          "evidence": "First harvest optional. Existing five-night and endless choices retained.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare the game state after every exit."
+        },
+        {
+          "step": "06  Repository review",
+          "decision": "checked",
+          "evidence": "Before revision 3bae093, candidate 7883ed5, unmodified workflow and soundtrack IDs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check repository tree and declared game, test, tool and evidence paths."
+        },
+        {
+          "step": "07  Campaign",
+          "decision": "checked",
+          "evidence": "19 wins and reloads, 95 nights, 18 clock routes from each departure.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match earned fixtures. Check the three slots, defenses, ward, loss and recovery."
+        },
+        {
+          "step": "08  All domains",
+          "decision": "checked",
+          "evidence": "Pinned engine domain replay and 114 source files. Simulated XR and loopback only.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match domain record after a clean build."
+        },
+        {
+          "step": "09  Master plan",
+          "decision": "checked",
+          "evidence": "Two-model opening followed by the remaining 1,508 designs.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare pilot receipts to the scene decisions."
+        },
+        {
+          "step": "10  Execution",
+          "decision": "checked",
+          "evidence": "20 active scenes, 24 families, 440 rigs, 2,290 material slots.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check poses and clearance. Regenerate the catalog on clean source."
+        },
+        {
+          "step": "11  Integration",
+          "decision": "checked",
+          "evidence": "Same yard, departure, map, progression, camera fallback and interrupted input.",
+          "correction": "No additional correction identified.",
+          "recheck": "Check build identity, first action, reload and clock route."
+        },
+        {
+          "step": "12  Quality",
+          "decision": "partial",
+          "evidence": "Seven angles per model and 560 additional LOD images. Browser lighting and touch checks. Hardware performance and independent playtest remain open.",
+          "correction": "Measure sustained physical device timing and first-time player comprehension.",
+          "recheck": "Recheck receipt coverage and invalid cases. Keep device acceptance open."
+        },
+        {
+          "step": "13  Five reviews",
+          "decision": "checked",
+          "evidence": "P1 to P5 replay histories. Consecutive distinct package digests.",
+          "correction": "No additional correction identified.",
+          "recheck": "Retain only current evidence for the release package."
+        },
+        {
+          "step": "14  Deployment",
+          "decision": "checked",
+          "evidence": "Build and deployment jobs succeeded. 115 served files matched GitHub. The two existing music tracks were excluded.",
+          "correction": "No additional correction identified.",
+          "recheck": "Match live checks to runtime revision 7883ed5 and workflow blob."
+        },
+        {
+          "step": "15  Three audits",
+          "decision": "checked",
+          "evidence": "Three separate clean builds with preserved limitations.",
+          "correction": "No additional correction identified.",
+          "recheck": "Compare all package digests to P5."
+        }
+      ],
+      "disposition": "automated verification completed, hardware and independent player checks open",
+      "execution": "Served assets, fresh profile, pickup, cached Continue, ten local return cycles and disposable rollback. Full campaign automation used the byte-matched local build.",
+      "proof": "online.json",
+      "evidence": {
+        "id": "A3",
+        "distChecksumListSHA256": "6a72be030ae0e66c5689b82f84a117501eb40d9d6376a4150582be32f917d5b3",
+        "pilotPair": [
+          51,
+          5
+        ],
+        "motionSamples": 601,
+        "exitComparisons": 10,
+        "matchingPriorFiles": 63,
+        "legacyRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "a6b01d5f8abf53263d7ab2d85858999319f366f14ccbb4cb30b84b0bfcac775a"
+        },
+        "barnRoute": {
+          "wins": 19,
+          "nights": 95,
+          "reloads": 19,
+          "year": 3,
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "paidClockSites": 18,
+          "minOre": 9,
+          "journeyHash": "2bb97db6f814964b072e3d0b8e18afd21f4116ae8d91ad63ac05250031f76d79",
+          "clockHash": "15af82ec4c547942cec14d95735ae1ba6b83ca8e2baf9be5966f33eccf3663db"
+        },
+        "verifiedReceipts": {
+          "verified": 11130,
+          "full": 10570,
+          "lean": 560
+        },
+        "negativeControls": "Nexus Sequence inspection replay · one complete fixture accepted, seven invalid fixtures held",
+        "domainRecord": "domains.json"
+      }
+    }
+  ]
+}

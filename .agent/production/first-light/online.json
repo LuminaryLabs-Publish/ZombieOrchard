@@ -1,0 +1,82 @@
+{
+  "url": "https://luminarylabs-publish.github.io/ZombieOrchard/",
+  "route": [
+    {
+      "label": "door",
+      "route": "active-session",
+      "seed": 76523496,
+      "elapsed": 2.75,
+      "warm": true,
+      "day": 1,
+      "frame": 0,
+      "picked": 0,
+      "doors": 2,
+      "hat": 0
+    },
+    {
+      "label": "brim",
+      "route": "active-session",
+      "seed": 76523496,
+      "elapsed": 6.25,
+      "warm": true,
+      "day": 1,
+      "frame": 0,
+      "picked": 0,
+      "doors": 2,
+      "hat": 1
+    },
+    {
+      "label": "play",
+      "route": "active-session",
+      "seed": 76523496,
+      "elapsed": null,
+      "warm": null,
+      "day": 1,
+      "frame": 0,
+      "picked": 0,
+      "doors": null,
+      "hat": null
+    },
+    {
+      "label": "picked",
+      "route": "active-session",
+      "seed": 76523496,
+      "elapsed": null,
+      "warm": null,
+      "day": 1,
+      "frame": 7,
+      "picked": 1,
+      "doors": null,
+      "hat": null
+    },
+    {
+      "label": "return",
+      "route": "active-session",
+      "seed": 76523496,
+      "elapsed": null,
+      "warm": null,
+      "day": 1,
+      "frame": 14,
+      "picked": 1,
+      "doors": null,
+      "hat": null
+    }
+  ],
+  "errors": [],
+  "view": [
+    860,
+    510
+  ],
+  "timing": "Controlled 250ms presentation frames, isolated browser storage, music disabled",
+  "browser": "158.0.8127.0",
+  "cold": {
+    "items": 105,
+    "cacheHits": 0,
+    "transferred": 980821
+  },
+  "warm": {
+    "items": 105,
+    "cacheHits": 53,
+    "transferred": 27508
+  }
+}

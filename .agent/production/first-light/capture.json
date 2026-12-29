@@ -1,0 +1,150 @@
+{
+  "file": "Zombie-Orchard-First-Light.mp4",
+  "sha256": "0c5a76e1b9be2dfe845874a2be2d0dc19075a435918356c4856532c0c668c98e",
+  "bytes": 6777149,
+  "runtime": "7883ed5498b08e8e13883ab24bf9be8e75a5884c",
+  "backend": "Chromium 158 / ANGLE SwiftShader WebGL 2 / high / music off",
+  "route": "Local matching dist, fresh profile, Play, ten-second shot, walk toward fruit, release S",
+  "seed": 9182,
+  "method": "Synchronous capture with a fixed presentation clock at i/24. No interpolation or live frame rate claim.",
+  "inputs": {
+    "Play": 0,
+    "S down": 245,
+    "S up": 254
+  },
+  "audio": "silent",
+  "stream": {
+    "codec_name": "h264",
+    "width": 832,
+    "height": 468,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "duration": "11.500000",
+    "nb_read_frames": "276",
+    "side_data_list": [
+      {}
+    ]
+  },
+  "sourceDistinct": 276,
+  "decodedDistinct": 276,
+  "decoded": 276,
+  "selectedFrames": [
+    {
+      "i": 0,
+      "elapsed": 0,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 0,
+      "tip": 0,
+      "z": -16.58762,
+      "scale": 1,
+      "detail": 1,
+      "sha256": "cecbba592c1d84f2313e84292fb296ab6b85bf7533f4ea3ad0e71ca12c805122"
+    },
+    {
+      "i": 24,
+      "elapsed": 1,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 0,
+      "tip": 0,
+      "z": -16.58762,
+      "scale": 1,
+      "detail": 1,
+      "sha256": "5fb83d6d53799aef93ad41e9d87746a0270cde95325b0cf144fffb5333434cf6"
+    },
+    {
+      "i": 80,
+      "elapsed": 3.333333333333334,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 1.29,
+      "tip": 0,
+      "z": -15.864466563883697,
+      "scale": 1,
+      "detail": 1,
+      "sha256": "1e6877bdf8009c34ca26b5a80ea8242a6008241554ffa745f0344fe1c9ebd1c7"
+    },
+    {
+      "i": 138,
+      "elapsed": 5.75,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 0.8258567113497719,
+      "tip": 0.8896631256677897,
+      "z": -14.180000000000001,
+      "scale": 1,
+      "detail": 2,
+      "sha256": "48e939e54918c308a910a24e541dae1aa31a980bd448ed48e6e9d00438888829"
+    },
+    {
+      "i": 150,
+      "elapsed": 6.25,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 0.31905553471660103,
+      "tip": 1,
+      "z": -14.180000000000001,
+      "scale": 1,
+      "detail": 2,
+      "sha256": "7e01ee9a93963d3c8df7ce91277f336c37c06bf3ba44a63fb660f954c29420f8"
+    },
+    {
+      "i": 200,
+      "elapsed": 8.333333333333334,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": 0,
+      "tip": 0,
+      "z": -14.180000000000001,
+      "scale": 1,
+      "detail": 1,
+      "sha256": "27cfc8a3c09c6622f4b622f14ec745d9b3ba6719bd71595ebcd0a080f31eeb35"
+    },
+    {
+      "i": 240,
+      "elapsed": null,
+      "frame": 0,
+      "picked": 0,
+      "seed": 9182,
+      "angle": null,
+      "tip": null,
+      "z": -14.18,
+      "scale": 1,
+      "detail": 0,
+      "sha256": "8210153dc21674fe65114963a463dde73eb2706e2ad3f3442062fef6d257bcb6"
+    },
+    {
+      "i": 255,
+      "elapsed": null,
+      "frame": 18,
+      "picked": 1,
+      "seed": 9182,
+      "angle": null,
+      "tip": null,
+      "z": -12.254999999999992,
+      "scale": 0.92,
+      "detail": 0,
+      "sha256": "fa3810a0239941365189c1aec2e7e1b8c14532167a64b11c9c8e975b756ddae4"
+    },
+    {
+      "i": 275,
+      "elapsed": null,
+      "frame": 43,
+      "picked": 1,
+      "seed": 9182,
+      "angle": null,
+      "tip": null,
+      "z": -12.254999999999992,
+      "scale": 0.86,
+      "detail": 0,
+      "sha256": "6eb8101f1b1de46cd9b3d7fad10308ad244cac9f25077526b103388f4c3f8f1c"
+    }
+  ]
+}

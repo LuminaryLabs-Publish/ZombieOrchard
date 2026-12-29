@@ -1,0 +1,223 @@
+{
+  "renderer": "SwiftShader",
+  "version": "158.0.8127.0",
+  "viewport": [
+    480,
+    320
+  ],
+  "seed": 9182,
+  "clock": "manual 250ms steps, JS submission cost only",
+  "errors": [],
+  "starts": [
+    {
+      "cycle": 1,
+      "issuedFirstMs": 1270,
+      "issuedSkipMs": 45,
+      "models": 32,
+      "resources": {
+        "geometries": 53,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 59,
+        "textures": 25
+      },
+      "titleModels": 32,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 19879160
+    },
+    {
+      "cycle": 2,
+      "issuedFirstMs": 1071,
+      "issuedSkipMs": 9,
+      "models": 34,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 34,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 20538680
+    },
+    {
+      "cycle": 3,
+      "issuedFirstMs": 1006,
+      "issuedSkipMs": 73,
+      "models": 36,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 36,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 21439172
+    },
+    {
+      "cycle": 4,
+      "issuedFirstMs": 732,
+      "issuedSkipMs": 15,
+      "models": 35,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 35,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 20028356
+    },
+    {
+      "cycle": 5,
+      "issuedFirstMs": 973,
+      "issuedSkipMs": 23,
+      "models": 36,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 36,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 22117424
+    },
+    {
+      "cycle": 6,
+      "issuedFirstMs": 612,
+      "issuedSkipMs": 10,
+      "models": 33,
+      "resources": {
+        "geometries": 58,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 59,
+        "textures": 25
+      },
+      "titleModels": 33,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 21788164
+    },
+    {
+      "cycle": 7,
+      "issuedFirstMs": 735,
+      "issuedSkipMs": 9,
+      "models": 35,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 35,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 21912452
+    },
+    {
+      "cycle": 8,
+      "issuedFirstMs": 713,
+      "issuedSkipMs": 7,
+      "models": 36,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 36,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 20678204
+    },
+    {
+      "cycle": 9,
+      "issuedFirstMs": 833,
+      "issuedSkipMs": 8,
+      "models": 34,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 34,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 20716724
+    },
+    {
+      "cycle": 10,
+      "issuedFirstMs": 1018,
+      "issuedSkipMs": 19,
+      "models": 36,
+      "resources": {
+        "geometries": 60,
+        "textures": 25
+      },
+      "back": {
+        "geometries": 61,
+        "textures": 25
+      },
+      "titleModels": 36,
+      "dom": {
+        "documents": 1,
+        "nodes": 212,
+        "jsEventListeners": 36
+      },
+      "usedHeap": 22345816
+    }
+  ]
+}

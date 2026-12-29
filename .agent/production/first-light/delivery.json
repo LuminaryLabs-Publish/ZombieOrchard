@@ -1,0 +1,172 @@
+{
+  "original": "3bae0932fab6b5a86d3e8463e1425b046a3c25cd",
+  "branches": "main",
+  "releases": [
+    {
+      "revision": "40d76d7f1f52759b7d2bf398490d1b39d29943b7",
+      "run": "https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52459770382",
+      "result": "success",
+      "jobs": [
+        [
+          "Build static site",
+          "success",
+          [
+            "Set up job",
+            "Checkout",
+            "Setup Node",
+            "Test",
+            "Build",
+            "Upload artifact",
+            "Post Setup Node",
+            "Post Checkout",
+            "Complete job"
+          ]
+        ],
+        [
+          "Deploy to GitHub Pages",
+          "success",
+          [
+            "Set up job",
+            "Configure Pages",
+            "Deploy",
+            "Complete job"
+          ]
+        ]
+      ]
+    },
+    {
+      "revision": "798b243a2bacc11a2eddac4a84b7b14305c0cbb9",
+      "run": "https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52461093012",
+      "result": "success",
+      "jobs": [
+        [
+          "Build static site",
+          "success",
+          [
+            "Set up job",
+            "Checkout",
+            "Setup Node",
+            "Test",
+            "Build",
+            "Upload artifact",
+            "Post Setup Node",
+            "Post Checkout",
+            "Complete job"
+          ]
+        ],
+        [
+          "Deploy to GitHub Pages",
+          "success",
+          [
+            "Set up job",
+            "Configure Pages",
+            "Deploy",
+            "Complete job"
+          ]
+        ]
+      ]
+    },
+    {
+      "revision": "7883ed5498b08e8e13883ab24bf9be8e75a5884c",
+      "run": "https://github.com/LuminaryLabs-Publish/ZombieOrchard/actions/runs/52462087879",
+      "result": "success",
+      "jobs": [
+        [
+          "Build static site",
+          "success",
+          [
+            "Set up job",
+            "Checkout",
+            "Setup Node",
+            "Test",
+            "Build",
+            "Upload artifact",
+            "Post Setup Node",
+            "Post Checkout",
+            "Complete job"
+          ]
+        ],
+        [
+          "Deploy to GitHub Pages",
+          "success",
+          [
+            "Set up job",
+            "Configure Pages",
+            "Deploy",
+            "Complete job"
+          ]
+        ]
+      ]
+    }
+  ],
+  "workflow": "2532acdfb94fe786eae0b40da8927ec803a553a6",
+  "workflowPath": ".github/workflows/deploy-pages.yml",
+  "auditPaths": [
+    "clean candidate",
+    "recovered from matching Git objects",
+    "clean candidate checked against Pages"
+  ],
+  "volume": "115 files including index.html, excluding both unchanged MP3s",
+  "engine": "ca2a2584b3d173b245a11101ecf7abd0c8fd968b",
+  "scope": "Runtime commit. Later evidence-only commits do not change the package.",
+  "recovered": {
+    "unchanged": 138,
+    "candidate": 102
+  },
+  "rollback": {
+    "revision": "3bae0932fab6b5a86d3e8463e1425b046a3c25cd",
+    "disposable": true,
+    "build": "matched",
+    "npmTest": "passed",
+    "journey": {
+      "attempts": 19,
+      "won": 19,
+      "reloads": 19,
+      "nights": 95,
+      "events": {
+        "ruin": 12,
+        "rescue": 19,
+        "ford": 11,
+        "press": 7,
+        "frost": 11,
+        "rot": 5
+      },
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "mutations": true,
+      "restored": 18,
+      "year": 3,
+      "roles": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "facilities": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cultivars": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "neighborhoods": {
+    "neighborhoods": 50000,
+    "edges": 199996,
+    "mines": 14420,
+    "repairs": 403444,
+    "flatTrees": 24.37244990892532,
+    "mountainTrees": 3.6325023084025854
+  }
+}
